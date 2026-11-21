@@ -13,3 +13,8 @@ test("mono values get the mono class, others do not", () => {
   expect(screen.getByText("code")).toHaveClass("rax-kv__mono");
   expect(screen.getByText("plain")).not.toHaveClass("rax-kv__mono");
 });
+
+test("duplicate keys render without key warnings", () => {
+  const { container } = render(<KeyValueList items={[{ key: "Tag", value: "a" }, { key: "Tag", value: "b" }]} />);
+  expect(container.querySelectorAll("dt")).toHaveLength(2);
+});

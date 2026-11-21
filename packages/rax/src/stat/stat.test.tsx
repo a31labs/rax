@@ -6,5 +6,5 @@ test("Stat shows label and value; StatGrid is a group of them", () => {
   render(<StatGrid><Stat label="Uptime" value="99.9%" /><Stat label="Errors" value={4} /></StatGrid>);
   expect(screen.getByText("Uptime")).toBeInTheDocument();
   expect(screen.getByText("99.9%")).toBeInTheDocument();
-  expect(screen.getAllByText(/Uptime|Errors/)).toHaveLength(2);
+  expect(screen.getByRole("group")).toContainElement(screen.getByText("Errors"));
 });

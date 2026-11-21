@@ -1,7 +1,6 @@
 @layer rax {
-  .rax-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
-  .rax-stat { padding: 16px 20px; border-inline-end: 1px solid var(--rax-line); }
-  .rax-stat:last-child { border-inline-end: 0; }
+  .rax-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1px; background: var(--rax-line); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
+  .rax-stat { padding: 16px 20px; background: var(--rax-surface); }
   .rax-stat__label { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   .rax-stat__value { font-size: var(--rax-fs-title); font-weight: 700; font-variant-numeric: tabular-nums; }
 }
