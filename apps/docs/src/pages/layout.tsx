@@ -19,14 +19,14 @@ export function LayoutPage() {
           <Panel title="Title only">Body content.</Panel>
           <Panel title="Billing" description="Manage your plan and invoices." actions={<Button>Edit</Button>}>Body content.</Panel>
           <Panel title="Danger zone" footer={<><span style={left}><Button variant="danger">Delete project</Button></span><Button variant="ghost">Cancel</Button><Button>Save</Button></>}>Body content.</Panel>
-          <Panel title="Flush" flush>Content that supplies its own padding, such as a table.</Panel>
+          <Panel title="Flush" flush><div style={{ padding: "12px 20px" }}>Row one, edge to edge</div><div style={{ padding: "12px 20px", borderTop: "1px solid var(--rax-line)" }}>Row two, edge to edge</div></Panel>
         </div>
       </Frames>
       <h2>StatGrid</h2>
       <Frames>
         <StatGrid>
           <Stat label="Uptime" value="99.98%" />
-          <Stat label="Requests" value="1,284,031" />
+          <Stat label="Requests" value="1.28M" />
           <Stat label="p95 latency" value="182 ms" />
           <Stat label="Errors" value="37" />
         </StatGrid>

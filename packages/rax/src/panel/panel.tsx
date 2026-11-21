@@ -7,7 +7,7 @@ export function Panel({ title, description, actions, footer, flush, children, cl
   const titleId = useId();
   return (
     <section aria-labelledby={title ? titleId : undefined} {...rest} className={cx("rax-panel", className)}>
-      {(title || actions) && (
+      {(title || description || actions) && (
         <header className="rax-panel__head">
           <div className="rax-panel__heading">
             {title && <h2 id={titleId} className="rax-panel__title">{title}</h2>}

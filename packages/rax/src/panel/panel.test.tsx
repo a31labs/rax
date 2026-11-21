@@ -30,3 +30,8 @@ test("no footer element without footer; flush drops body padding via modifier", 
   expect(container.querySelector(".rax-panel__foot")).toBeNull();
   expect(container.querySelector(".rax-panel__body")).toHaveClass("rax-panel__body--flush");
 });
+
+test("description alone still renders the head", () => {
+  render(<Panel description="Only desc">b</Panel>);
+  expect(screen.getByText("Only desc")).toBeInTheDocument();
+});
