@@ -1,0 +1,15 @@
+@layer rax {
+  .rax-seg { display: inline-flex; width: max-content; border: 1px solid var(--rax-line-strong); border-radius: var(--rax-r-ctl); overflow: clip; }
+  .rax-seg__item {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--rax-h-ctl) - 2px); padding: 0 12px;
+    font: inherit; font-size: var(--rax-fs); font-weight: 500; border: 0; background: var(--rax-surface); color: var(--rax-ink-2); cursor: pointer;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+  .rax-seg__item + .rax-seg__item { border-left: 1px solid var(--rax-line-strong); }
+  .rax-seg__item svg { width: 16px; height: 16px; }
+  .rax-seg__item:is(:hover, [data-state="hover"]) { background: var(--rax-surface-2); color: var(--rax-ink); }
+  .rax-seg__item:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-seg__item[data-pressed] { background: var(--rax-surface-3); color: var(--rax-ink); }
+
+  @media (prefers-reduced-motion: reduce) { .rax-seg__item { transition: none; } }
+}

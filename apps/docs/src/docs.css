@@ -9,8 +9,8 @@
   .docs-main { padding: 16px 24px; min-width: 0; }
   .docs-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
   .docs-bar-group { display: flex; gap: 4px; align-items: center; font-size: var(--rax-fs-sm); }
-  .docs-bar button { font: inherit; color: var(--rax-ink); background: var(--rax-surface); border: 1px solid var(--rax-line-strong); padding: 4px 8px; cursor: pointer; }
-  .docs-bar button[aria-pressed="true"] { background: var(--rax-accent); color: var(--rax-accent-ink); border-color: var(--rax-accent); }
+  .docs-bar-group button { font: inherit; color: var(--rax-ink); background: var(--rax-surface); border: 1px solid var(--rax-line-strong); padding: 4px 8px; cursor: pointer; }
+  .docs-bar-group button[aria-pressed="true"] { background: var(--rax-accent); color: var(--rax-accent-ink); border-color: var(--rax-accent); }
   .docs-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .docs-frame { padding: 16px; background: var(--rax-bg); color: var(--rax-ink); border: 1px solid var(--rax-line); }
   .docs-tokens { border-collapse: collapse; width: 100%; font-size: var(--rax-fs-sm); }

@@ -4,6 +4,7 @@ import { FieldPage } from "./pages/field";
 import { SelectPage } from "./pages/select";
 import { ChoicesPage } from "./pages/choices";
 import { DisplayPage } from "./pages/display";
+import { NavigationPage } from "./pages/navigation";
 import { Tokens } from "./pages/Tokens";
 
 export type DocPage = { slug: string; title: string; group: "Foundations" | "Primitives" | "Patterns" | "Screens"; Component: ComponentType };
@@ -14,4 +15,5 @@ export const pages: DocPage[] = [{ slug: "tokens", title: "Tokens", group: "Foun
   { slug: "select", title: "Select", group: "Primitives", Component: SelectPage },
   { slug: "choices", title: "Checkbox, Radio, Switch", group: "Primitives", Component: ChoicesPage },
   { slug: "display", title: "Badge, Alert, Kbd, Avatar, Skeleton, Separator", group: "Primitives", Component: DisplayPage },
+  { slug: "navigation", title: "Tabs, Segmented control, Breadcrumbs", group: "Primitives", Component: NavigationPage },
 ];
