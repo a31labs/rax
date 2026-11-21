@@ -1,10 +1,10 @@
 import { Badge, type BadgeProps } from "@a31labs/rax/badge";
 import { Button } from "@a31labs/rax/button";
 import { type Column, DataTable } from "@a31labs/rax/data-table";
-import { Input } from "@a31labs/rax/input";
+import { FilterBar } from "@a31labs/rax/filter-bar";
 import { Pagination } from "@a31labs/rax/pagination";
 import { SegmentedControl } from "@a31labs/rax/segmented-control";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Frames } from "../Frames";
 
 type Status = "Healthy" | "Degraded" | "Failing" | "Paused";
@@ -45,7 +45,7 @@ function Interactive() {
   return (
     <div style={col}>
       <div style={bar}>
-        <Input type="search" aria-label="Filter services" placeholder="Filter services" value={query} onChange={(e) => setQuery(e.target.value)} style={{ maxWidth: 220 }} />
+        <FilterBar query={query} onQueryChange={setQuery} placeholder="Filter services" />
         <SegmentedControl label="Table state" value={view} onValueChange={setView} items={views} />
       </div>
       <DataTable
@@ -65,6 +65,46 @@ function Interactive() {
 function Paged() {
   const [selected, setSelected] = useState(() => new Set<string>());
   return <DataTable {...base} pageSize={3} selectable selected={selected} onSelectedChange={setSelected} />;
+}
+
+type Sort = { id: string; desc: boolean } | null;
+const SERVER_PAGE = 3;
+// Fake server: filters, sorts and slices on a timer.
+function loadServices(q: string, sort: Sort, page: number) {
+  return new Promise<{ rows: Service[]; total: number }>((resolve) => setTimeout(() => {
+    const col = columns.find((c) => c.id === sort?.id);
+    const hit = services.filter((s) => `${s.id} ${s.region} ${s.status}`.toLowerCase().includes(q.toLowerCase()));
+    if (col?.sortValue && sort) {
+      const val = col.sortValue;
+      const has = hit.filter((s) => val(s) != null), none = hit.filter((s) => val(s) == null);
+      has.sort((a, b) => (val(a)! < val(b)! ? -1 : 1) * (sort.desc ? -1 : 1));
+      hit.splice(0, hit.length, ...has, ...none);
+    }
+    resolve({ rows: hit.slice(page * SERVER_PAGE, (page + 1) * SERVER_PAGE), total: hit.length });
+  }, 400));
+}
+
+function ServerData() {
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<Sort>(null);
+  const [page, setPage] = useState(0);
+  const [data, setData] = useState<{ key: string; rows: Service[]; total: number } | null>(null);
+  const key = JSON.stringify([query, sort, page]);
+  const fresh = data?.key === key ? data : null;
+  useEffect(() => {
+    let live = true;
+    loadServices(query, sort, page).then((d) => live && setData({ key, ...d }));
+    return () => { live = false; };
+  }, [key, query, sort, page]);
+  return (
+    <div style={col}>
+      <FilterBar query={query} onQueryChange={(q) => { setQuery(q); setPage(0); }} placeholder="Filter services" />
+      <DataTable
+        {...base} rows={fresh?.rows ?? []} state={fresh ? "ready" : "loading"} pageSize={SERVER_PAGE}
+        manual={{ sort, onSortChange: (s) => { setSort(s); setPage(0); }, page, pageCount: Math.max(1, Math.ceil((fresh?.total ?? 0) / SERVER_PAGE)), onPageChange: setPage, total: fresh?.total ?? 0 }}
+      />
+    </div>
+  );
 }
 
 export function DataTablePage() {
@@ -100,6 +140,11 @@ export function DataTablePage() {
           <Pagination page={3} pageCount={3} onPageChange={() => {}} />
         </div>
       </Frames>
+      <h2>Server data</h2>
+      <p>With <code>manual</code>, rows render exactly as given and the table only reports sort and page intent. Here a fake loader answers after 400 ms; the filter bar debounces by 200 ms.</p>
+      <Frames><ServerData /></Frames>
+      <pre><code>{`<DataTable label="Services" rows={pageRows} columns={columns} getRowId={(s) => s.id}
+  manual={{ sort, onSortChange: setSort, page, pageCount, onPageChange: setPage, total }} />`}</code></pre>
       <pre><code>{`import { DataTable, type Column } from "@a31labs/rax/data-table";
 
 const columns: Column<Service>[] = [

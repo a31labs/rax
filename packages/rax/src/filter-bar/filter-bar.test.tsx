@@ -1,0 +1,34 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { FilterBar } from "./filter-bar";
+
+afterEach(() => vi.useRealTimers());
+
+test("FilterBar debounces by 200ms", () => {
+  vi.useFakeTimers();
+  const onQueryChange = vi.fn();
+  render(<FilterBar query="" onQueryChange={onQueryChange} placeholder="Filter services" />);
+  const input = screen.getByRole("searchbox", { name: "Filter services" });
+  fireEvent.change(input, { target: { value: "w" } });
+  fireEvent.change(input, { target: { value: "wo" } });
+  fireEvent.change(input, { target: { value: "wor" } });
+  expect(input).toHaveValue("wor"); // input stays responsive
+  act(() => { vi.advanceTimersByTime(150); });
+  expect(onQueryChange).not.toHaveBeenCalled();
+  act(() => { vi.advanceTimersByTime(50); });
+  expect(onQueryChange).toHaveBeenCalledTimes(1);
+  expect(onQueryChange).toHaveBeenCalledWith("wor");
+});
+
+test("syncs when query changes externally and clears the timer on unmount", () => {
+  vi.useFakeTimers();
+  const onQueryChange = vi.fn();
+  const { rerender, unmount } = render(<FilterBar query="" onQueryChange={onQueryChange} />);
+  rerender(<FilterBar query="reset" onQueryChange={onQueryChange} />);
+  const input = screen.getByRole("searchbox");
+  expect(input).toHaveValue("reset");
+  fireEvent.change(input, { target: { value: "x" } });
+  unmount();
+  act(() => { vi.advanceTimersByTime(500); });
+  expect(onQueryChange).not.toHaveBeenCalled();
+});

@@ -129,3 +129,36 @@ test("root spreads native props and takes ref", () => {
   expect(ref.current).toHaveAttribute("data-x", "1");
   expect(ref.current).toHaveClass("rax-panel", "rax-data-table", "extra");
 });
+
+const manualProps = (o = {}) => ({ sort: null, onSortChange: vi.fn(), page: 0, pageCount: 3, onPageChange: vi.fn(), total: 60, ...o });
+
+test("manual mode reports sort intent and does not reorder", async () => {
+  const manual = manualProps();
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} manual={manual} />);
+  await userEvent.click(screen.getByRole("button", { name: /p95/ }));
+  expect(manual.onSortChange).toHaveBeenCalledWith({ id: "p95", desc: false });
+  expect(firstColumnTexts()).toEqual(["auth", "mailer", "search"]);
+  expect(screen.getByText(/of 60/)).toBeInTheDocument();
+});
+
+test("manual mode cycles asc to desc, reflects sort, ignores globalFilter, pages via callbacks", async () => {
+  const manual = manualProps({ sort: { id: "p95", desc: false } });
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} manual={manual} globalFilter="zzz" />);
+  expect(screen.getByRole("columnheader", { name: /p95/ })).toHaveAttribute("aria-sort", "ascending");
+  expect(firstColumnTexts()).toEqual(["auth", "mailer", "search"]);
+  await userEvent.click(screen.getByRole("button", { name: /p95/ }));
+  expect(manual.onSortChange).toHaveBeenCalledWith({ id: "p95", desc: true });
+  await userEvent.click(screen.getByRole("button", { name: /next/i }));
+  expect(manual.onPageChange).toHaveBeenCalledWith(1);
+});
+
+test("row checkbox name uses the first column sort value, else the id", () => {
+  const named = [{ id: "r1", name: "Gateway", desc: "", p95: 1 }];
+  render(<DataTable label="S" rows={named} columns={cols} getRowId={(r) => r.id} selectable />);
+  expect(screen.getByRole("checkbox", { name: "Select Gateway" })).toBeInTheDocument();
+});
+
+test("density attribute is always set", () => {
+  render(<DataTable label="S" rows={rows} columns={cols} getRowId={(r) => r.id} />);
+  expect(document.querySelector(".rax-data-table")).toHaveAttribute("data-density", "default");
+});

@@ -131,6 +131,14 @@
     }
   }
 
+  :root[data-density="default"], [data-density="default"] {
+    --rax-h-ctl: 40px;
+    --rax-h-ctl-sm: 32px;
+    --rax-px-ctl: 16px;
+    --rax-row-h: 48px;
+    --rax-cell-px: 16px;
+  }
+
   :root[data-density="compact"], [data-density="compact"] {
     --rax-h-ctl: 30px;
     --rax-h-ctl-sm: 26px;

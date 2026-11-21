@@ -50,6 +50,7 @@
     "./copy-field": { "types": "./dist/copy-field/index.d.ts", "import": "./dist/copy-field/index.js" },
     "./pagination": { "types": "./dist/pagination/index.d.ts", "import": "./dist/pagination/index.js" },
     "./data-table": { "types": "./dist/data-table/index.d.ts", "import": "./dist/data-table/index.js" },
+    "./filter-bar": { "types": "./dist/filter-bar/index.d.ts", "import": "./dist/filter-bar/index.js" },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./compat/shadcn.css": "./dist/compat/shadcn.css"
