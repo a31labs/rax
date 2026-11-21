@@ -17,8 +17,9 @@ export function parseBlocks() {
   let seenRoot = 0;
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const s = sel!.trim();
-    // only the first (top-level) :root is light; later :root blocks sit in @media rules
-    const key = s === ":root" ? (seenRoot++ ? null : "light") : s.includes('data-mode="dark"') ? "dark" : s.startsWith(":root:not") ? "darkMedia" : null;
+    // the first plain :root (inputs) and the light role scope are light; later :root blocks sit in @media rules
+    const key = s.startsWith(":root:not") ? "darkMedia" : s === ":root" ? (seenRoot++ ? null : "light")
+      : s === ':root, [data-mode="light"]' ? "light" : s.includes('data-mode="dark"') ? "dark" : null;
     if (!key) continue;
     for (const [, name, value] of body!.matchAll(/(--rax-[\w-]+)\s*:\s*([^;]+);/g)) blocks[key][name!] = value!.trim().replace(/\s+/g, " ");
   }
