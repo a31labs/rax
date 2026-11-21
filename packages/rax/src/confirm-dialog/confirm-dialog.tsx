@@ -13,6 +13,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const confirm = async () => {
+    if (pending) return;
     setPending(true); setError(null);
     try { await onConfirm(); onOpenChange(false); }
     catch (e) { setError(e instanceof Error ? e.message : "Something went wrong"); }
