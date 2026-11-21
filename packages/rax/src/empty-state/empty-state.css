@@ -1,0 +1,7 @@
+@layer rax {
+  .rax-empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 48px 20px; }
+  .rax-empty p { margin: 0; }
+  .rax-empty__title { font-weight: 700; font-size: var(--rax-fs-h); }
+  .rax-empty__desc { color: var(--rax-ink-2); max-width: 48ch; }
+  .rax-empty__action { margin-top: 8px; }
+}

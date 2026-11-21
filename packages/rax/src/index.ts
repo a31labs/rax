@@ -18,3 +18,4 @@ export { Alert, type AlertProps } from "./alert";
 export { Tabs, TabPanel, type TabsProps } from "./tabs";
 export { SegmentedControl, type SegmentedControlProps } from "./segmented-control";
 export { Breadcrumbs, type BreadcrumbsProps } from "./breadcrumbs";
+export { Panel, type PanelProps } from "./panel";
