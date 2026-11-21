@@ -54,3 +54,11 @@ test("font-family rule allows var() and catches literals", () => {
   expect("font-family: var(--rax-mono)").not.toMatch(FONT_LITERAL);
   expect('font-family: "Inter"').toMatch(FONT_LITERAL);
 });
+
+test("coarse-pointer sizes come after, and cover, both density blocks", () => {
+  const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
+  const coarse = css.indexOf("@media (pointer: coarse)");
+  expect(coarse).toBeGreaterThan(css.indexOf('[data-density="compact"] {'));
+  expect(coarse).toBeGreaterThan(css.indexOf('[data-density="default"] {'));
+  expect(css.slice(coarse)).toContain(':root, [data-density="default"], [data-density="compact"] {');
+});
