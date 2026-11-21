@@ -11,10 +11,9 @@
   .rax-btn--sm { height: var(--rax-h-ctl-sm); padding: 0 calc(var(--rax-px-ctl) - 4px); font-size: var(--rax-fs-sm); }
   .rax-btn--icon { width: var(--rax-h-ctl); padding: 0; }
   .rax-btn--icon.rax-btn--sm { width: var(--rax-h-ctl-sm); }
-  .rax-btn:active:not(:disabled), .rax-btn[data-state="active"]:not(:disabled) { transform: translateY(1px); }
+  .rax-btn:active:not(:disabled):not(.rax-btn--loading), .rax-btn[data-state="active"]:not(:disabled):not(.rax-btn--loading) { transform: translateY(1px); }
   .rax-btn[data-state="focus"] { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
-  .rax-btn:disabled, .rax-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-  .rax-btn--loading:active { transform: none; }
+  .rax-btn:disabled, .rax-btn[aria-disabled="true"]:not(.rax-btn--loading) { opacity: 0.5; cursor: not-allowed; }
 
   .rax-btn--primary { background: var(--rax-accent); color: var(--rax-accent-ink); }
   .rax-btn--primary:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--primary[data-state="hover"] {

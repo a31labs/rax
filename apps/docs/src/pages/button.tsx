@@ -20,7 +20,9 @@ function Matrix({ size }: { size: "default" | "sm" }) {
           {states.map((s) => (
             <Button key={s.name} variant={v} size={size} {...s.props}>{s.name}</Button>
           ))}
-          <IconButton variant={v} size={size} label={`Close ${v}`} icon={<X aria-hidden />} />
+          {states.slice(0, 1).concat(states.slice(1)).map((s) => (
+            <IconButton key={s.name} variant={v} size={size} label={`Close ${v} ${s.name.toLowerCase()}`} icon={<X aria-hidden />} {...s.props} />
+          ))}
         </div>
       ))}
     </div>

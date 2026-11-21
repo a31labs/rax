@@ -27,7 +27,9 @@ test("loading: busy, ignores clicks, spinner only after 100ms", () => {
   fireEvent.click(b); fireEvent.click(b);
   expect(onClick).not.toHaveBeenCalled();
   expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByRole("button", { name: "Save" })).toBe(b);
   act(() => vi.advanceTimersByTime(100));
+  expect(screen.getByRole("button", { name: "Save" })).toBe(b);
   expect(screen.getByRole("status")).toBeInTheDocument();
   expect(screen.getByText("Save")).toBeInTheDocument();
 });
@@ -36,4 +38,10 @@ test("IconButton requires and exposes its label", () => {
   const b = screen.getByRole("button", { name: "Delete" });
   expect(b).toHaveAttribute("title", "Delete");
   expect(b).toHaveClass("rax-btn--icon");
+});
+test("a loading submit button does not submit its form", () => {
+  const spy = vi.fn((e: { preventDefault(): void }) => e.preventDefault());
+  render(<form onSubmit={spy}><Button type="submit" loading>Save</Button></form>);
+  fireEvent.click(screen.getByRole("button"));
+  expect(spy).not.toHaveBeenCalled();
 });
