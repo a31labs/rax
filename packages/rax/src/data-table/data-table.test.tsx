@@ -218,6 +218,8 @@ test("resize handles: arrow keys switch to fixed widths, double-click returns to
   // jsdom measures 0px, so the column starts at the 64px minimum
   expect(handle).toHaveAttribute("aria-valuenow", "80");
   expect(screen.getByRole("table")).toHaveClass("rax-table--fixed");
+  // the leftover width goes to a header cell too, so the header background reaches the right edge
+  expect(screen.getByRole("table").querySelector("thead tr")!.lastElementChild).toHaveProperty("tagName", "TH");
   await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
   expect(handle).toHaveAttribute("aria-valuenow", "64"); // clamped
   await userEvent.dblClick(handle);

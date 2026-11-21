@@ -12,12 +12,13 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp, Columns3 } from "lucide-react";
 import { type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useMemo, useRef, useState } from "react";
 import { Alert } from "../alert";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { EmptyState } from "../empty-state";
+import { IconButton } from "../icon-button";
 import { cx } from "../lib/cx";
 import { Pagination } from "../pagination";
 import { Panel, type PanelProps } from "../panel";
@@ -104,8 +105,11 @@ export function DataTable<Row extends RowData>({
   const hideable = columns.filter((c, i) => i > 0 && c.hideable);
   const shown = columns.filter((c, i) => i === 0 || !(c.hideable && hiddenIds.has(c.id)));
   const widthOf = (id: string) => (drag?.id === id ? drag.width : layout.widths[id]);
-  // automatic layout until the first resize; from then on every shown column has a width and a filler takes the rest
+  // automatic layout until the first resize; from then on every shown column has a width and the tail column takes the rest
   const fixed = !!resizable && shown.some((c) => widthOf(c.id) != null);
+  // tail column: fills the leftover width after a resize and holds the Columns menu at the end of the header row
+  const tail = fixed || hideable.length > 0;
+  const tailMin = hideable.length > 0 ? 48 : 0;
   const customised = layout.hidden !== null || Object.keys(layout.widths).length > 0;
   const defs = useMemo<ColumnDef<typeof features, Row>[]>(() => columns.map((c) => ({
     id: c.id,
@@ -148,8 +152,8 @@ export function DataTable<Row extends RowData>({
   const selectedCount = manual ? selected.size : rows.filter((r) => selected.has(getRowId(r))).length;
   const hidden = manual ? 0 : selectedCount - visibleSelected;
   const allVisible = visibleIds.length > 0 && visibleSelected === visibleIds.length;
-  const colSpan = shown.length + (selectable ? 1 : 0) + (fixed ? 1 : 0);
-  const filler = fixed && <td className="rax-col-fill" aria-hidden="true" />;
+  const colSpan = shown.length + (selectable ? 1 : 0) + (tail ? 1 : 0);
+  const filler = tail && <td className="rax-col-tail" aria-hidden="true" />;
 
   // widths of every shown column, measuring the ones still on automatic layout
   const frozenWidths = () => {
@@ -264,9 +268,9 @@ export function DataTable<Row extends RowData>({
   const pageIndex = manual ? manual.page : table.state.pagination.pageIndex;
   const pageCount = manual ? manual.pageCount : table.getPageCount();
   const headers = new Map(table.getHeaderGroups()[0]!.headers.map((h) => [h.id, h]));
-  const total = fixed ? shown.reduce((sum, c) => sum + (widthOf(c.id) ?? MIN_W), selectable ? 48 : 0) : 0;
+  const total = fixed ? shown.reduce((sum, c) => sum + (widthOf(c.id) ?? MIN_W), (selectable ? 48 : 0) + tailMin) : 0;
   const columnMenu = hideable.length > 0 && (
-    <Popover trigger={<Button size="sm">Columns</Button>} side="bottom">
+    <Popover trigger={<IconButton size="sm" variant="ghost" label="Columns" icon={<Columns3 aria-hidden />} />} side="bottom">
       <div className="rax-table-cols" role="group" aria-label={`${label} columns`}>
         {hideable.map((c) => <Checkbox key={c.id} label={c.header} checked={!hiddenIds.has(c.id)} onCheckedChange={(on) => toggleColumn(c.id, on)} />)}
         {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null })}>Reset columns</Button>}
@@ -274,7 +278,7 @@ export function DataTable<Row extends RowData>({
     </Popover>
   );
   return (
-    <Panel {...rest} actions={actions || columnMenu ? <>{actions}{columnMenu}</> : undefined} flush data-density={density} className={cx("rax-data-table", className)}>
+    <Panel {...rest} actions={actions} flush data-density={density} className={cx("rax-data-table", className)}>
       <div className="rax-table-scroll">
         <table aria-label={label} aria-busy={state === "loading" || undefined} style={fixed ? { width: `max(100%, ${total}px)` } : undefined}
           className={cx("rax-table", columnRules && "rax-table--rules", fixed && "rax-table--fixed")}>
@@ -312,7 +316,8 @@ export function DataTable<Row extends RowData>({
                   </th>
                 );
               })}
-              {filler}
+              {/* role none: not a column header, the menu button stays reachable */}
+              {tail && <th className="rax-col-tail" role="none">{columnMenu}</th>}
             </tr>
           </thead>
           <tbody>{body}</tbody>

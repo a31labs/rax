@@ -71,7 +71,7 @@ function Layout() {
   const [opened, setOpened] = useState<string | null>(null);
   return (
     <div className="docs-stack docs-stack--fill">
-      <p className="docs-note">Drag a header edge (or focus it and use the arrow keys) to resize; double-click resets. The Columns menu hides columns (p95 starts hidden), Requests sorts descending first, and the layout is stored under <code>storageKey</code>.</p>
+      <p className="docs-note">Drag a header edge (or focus it and use the arrow keys) to resize; double-click resets. The button at the end of the header row hides columns (p95 starts hidden), Requests sorts descending first, and the layout is stored under <code>storageKey</code>.</p>
       <DataTable {...base} label="Services" title="Services" columns={layoutColumns} resizable storageKey="docs-services"
         rowHref={(s) => `#/services/${s.id}`} onRowNavigate={(_, s) => setOpened(s.id)} />
       <p role="status">{opened ? `Opened ${opened} (Ctrl/⌘-click or middle-click opens a new tab)` : "Click a row to open it."}</p>
