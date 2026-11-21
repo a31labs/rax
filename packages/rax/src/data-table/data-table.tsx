@@ -35,11 +35,18 @@ export type DataTableProps<Row> = {
   rows: Row[]; columns: Column<Row>[]; getRowId: (row: Row) => string;
   state?: "ready" | "loading" | "error"; error?: string; onRetry?: () => void;
   empty?: { title: string; description?: string; action?: ReactNode };
+  /** Adds row checkboxes. Select-all acts on every row matching the filter, across pages. */
   selectable?: boolean; selected?: Set<string>; onSelectedChange?: (s: Set<string>) => void;
+  /** Filters rows in the browser. The default filter searches columns that have a `sortValue`. */
   globalFilter?: string; filterFn?: (row: Row, query: string) => boolean;
   pageSize?: number;            // default 25
   columnRules?: boolean;        // default false
   density?: "default" | "compact";
+  /** Server-driven data: `rows` render as given; sorting, filtering and paging are only reported. `page` is 0-based. */
+  manual?: {
+    sort: { id: string; desc: boolean } | null; onSortChange: (s: { id: string; desc: boolean } | null) => void;
+    page: number; pageCount: number; onPageChange: (p: number) => void; total: number;
+  };
   label: string;                // accessible table name
 } & Omit<PanelProps, "children" | "footer" | "flush">;
 
@@ -64,7 +71,7 @@ const NO_SELECTION = new Set<string>();
 
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
-  globalFilter = "", filterFn, pageSize = 25, columnRules = false, density = "default", label, className, ...rest
+  globalFilter = "", filterFn, pageSize = 25, columnRules = false, density = "default", manual, label, className, ...rest
 }: DataTableProps<Row>) {
   const defs = useMemo<ColumnDef<typeof features, Row>[]>(() => columns.map((c) => ({
     id: c.id,
@@ -86,14 +93,20 @@ export function DataTable<Row extends RowData>({
     features, data: rows, columns: defs, getRowId: (r: Row) => getRowId(r),
     enableSortingRemoval: false,
     initialState: { pagination: { pageIndex: 0, pageSize } },
-    state: { globalFilter },
+    ...(manual && { manualSorting: true, manualFiltering: true, manualPagination: true }),
+    state: { globalFilter, ...(manual && { sorting: manual.sort ? [manual.sort] : [] }) },
+    ...(manual && { onSortingChange: (u: unknown) => {
+      const cur = manual.sort ? [manual.sort] : [];
+      const next = (typeof u === "function" ? u(cur) : u) as typeof cur;
+      manual.onSortChange(next[0] ?? null);
+    } }),
     onGlobalFilterChange: () => {}, // owned by the app
     // run the filter once per row: only the first column takes part
     getColumnCanGlobalFilter: (col) => col.id === columns[0]?.id,
     globalFilterFn: (row: TRow<typeof features, Row>, _id: string, q: string) => match(row.original, q),
   });
 
-  const visible = table.getFilteredRowModel().rows;
+  const visible = manual ? table.getRowModel().rows : table.getFilteredRowModel().rows;
   const pageRows = table.getRowModel().rows;
   const visibleIds = visible.map((r) => r.id);
   const visibleSelected = visibleIds.filter((id) => selected.has(id)).length;
@@ -141,7 +154,7 @@ export function DataTable<Row extends RowData>({
         <tr key={r.id} aria-selected={selectable ? isSel : undefined}>
           {selectable && (
             <td className="rax-col-check">
-              <Checkbox aria-label={`Select ${r.id}`} checked={isSel} onCheckedChange={(on) => toggle(r.id, on)} />
+              <Checkbox aria-label={`Select ${String(columns[0]?.sortValue?.(r.original) ?? r.id)}`} checked={isSel} onCheckedChange={(on) => toggle(r.id, on)} />
             </td>
           )}
           {columns.map((c, i) => {
@@ -159,10 +172,11 @@ export function DataTable<Row extends RowData>({
     });
   }
 
-  const { pageIndex } = table.state.pagination;
-  const pageCount = table.getPageCount();
+  const pageIndex = manual ? manual.page : table.state.pagination.pageIndex;
+  const pageCount = manual ? manual.pageCount : table.getPageCount();
+  const goTo = (p: number) => (manual ? manual.onPageChange(p - 1) : table.setPageIndex(p - 1));
   return (
-    <Panel {...rest} flush data-density={density === "compact" ? "compact" : undefined} className={cx("rax-data-table", className)}>
+    <Panel {...rest} flush data-density={density} className={cx("rax-data-table", className)}>
       <div className="rax-table-scroll">
         <table aria-label={label} aria-busy={state === "loading" || undefined} className={cx("rax-table", columnRules && "rax-table--rules")}>
           <thead>
@@ -193,10 +207,10 @@ export function DataTable<Row extends RowData>({
       {ready && rows.length > 0 && (
         <div className="rax-table-foot">
           <span className="rax-table-foot__counts">
-            <span>{visible.length} of {rows.length} {label.toLowerCase()}</span>
+            <span>{visible.length} of {manual ? manual.total : rows.length} {label.toLowerCase()}</span>
             {selectedCount > 0 && <span>{hidden > 0 ? `${selectedCount} selected, ${hidden} hidden by filter` : `${selectedCount} selected`}</span>}
           </span>
-          {pageCount > 1 && <Pagination page={pageIndex + 1} pageCount={pageCount} onPageChange={(p) => table.setPageIndex(p - 1)} />}
+          {pageCount > 1 && <Pagination page={pageIndex + 1} pageCount={pageCount} onPageChange={goTo} />}
         </div>
       )}
     </Panel>

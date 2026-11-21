@@ -1,0 +1,7 @@
+@layer rax {
+  .rax-filter-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .rax-filter-bar__search { flex: 1 1 220px; max-width: 320px; }
+  @media (max-width: 640px) {
+    .rax-filter-bar__search { flex-basis: 100%; max-width: none; }
+  }
+}
