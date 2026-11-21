@@ -126,7 +126,7 @@ export function Home() {
     <ToastProvider>
       <div className="docs-home">
         <section className="docs-hero">
-          <h1>Calm components for data-heavy apps.</h1>
+          <h1>Calm components for data&#8209;heavy apps.</h1>
           <p>Rax is a small React 19 system with flat surfaces, strong contrast and one accent you choose, in light and dark.</p>
           <div className="docs-hero__actions">
             <a className="rax-btn rax-btn--primary" href="#/components/button">Browse components</a>
