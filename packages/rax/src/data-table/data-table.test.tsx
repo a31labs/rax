@@ -1,7 +1,7 @@
 import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { type Column, DataTable } from "./data-table";
+import { type Column, DataTable, safeHref } from "./data-table";
 import { parseLayout } from "./use-table-layout";
 
 type Row = { id: string; name: string; desc: string; p95: number | null };
@@ -243,4 +243,16 @@ test("rowHref: row clicks navigate, modifier and middle clicks open a tab, contr
   expect(open).toHaveBeenCalledTimes(2);
   await userEvent.click(within(row).getByRole("checkbox"));
   expect(nav).toHaveBeenCalledTimes(2); // selecting is not navigating
+});
+
+test("rowHref only accepts http(s) and relative URLs", async () => {
+  expect(safeHref("/s/a")).toBe("/s/a");
+  expect(safeHref("https://example.com/x")).toBe("https://example.com/x");
+  for (const bad of ["javascript:alert(1)", " JavaScript:alert(1)", "data:text/html,x", "vbscript:x"]) expect(safeHref(bad), bad).toBeUndefined();
+  const nav = vi.fn();
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} rowHref={() => "javascript:alert(1)"} onRowNavigate={nav} />);
+  const row = screen.getByRole("row", { name: /auth/ });
+  expect(within(row).queryByRole("link")).toBeNull();
+  await userEvent.click(within(row).getAllByRole("cell")[1]!);
+  expect(nav).not.toHaveBeenCalled();
 });

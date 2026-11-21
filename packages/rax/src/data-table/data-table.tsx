@@ -86,6 +86,11 @@ const clampW = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
 // clicks on these keep their own meaning inside a linked row
 const INTERACTIVE = "a, button, input, select, textarea, label, [role=checkbox], [role=separator]";
 const newTab = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey;
+// rowHref may come from user data: only http(s) and relative URLs become links (no javascript:, data:, ...)
+export const safeHref = (href: string | undefined) => {
+  if (!href) return undefined;
+  try { return ["http:", "https:"].includes(new URL(href, location.href).protocol) ? href : undefined; } catch { return undefined; }
+};
 
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
@@ -220,7 +225,7 @@ export function DataTable<Row extends RowData>({
   } else {
     body = pageRows.map((r) => {
       const isSel = selectable && selected.has(r.id);
-      const href = rowHref?.(r.original);
+      const href = safeHref(rowHref?.(r.original));
       const link = href ? {
         className: "rax-row-link",
         onClick: (e: MouseEvent) => { if (!(e.target as Element).closest(INTERACTIVE) && !getSelection()?.toString()) go(href, r.original, newTab(e)); },
