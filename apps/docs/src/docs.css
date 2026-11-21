@@ -63,3 +63,12 @@
     .docs-inbox__list { border-right: 0; border-bottom: 1px solid var(--rax-line); }
   }
 }
+
+.docs-rules { max-width: 860px; line-height: 1.5; }
+.docs-rules h1 { font-size: var(--rax-fs-title); margin: 0 0 16px; }
+.docs-rules h2 { font-size: var(--rax-fs-h); margin: 32px 0 8px; }
+.docs-rules h3, .docs-rules h4 { font-size: var(--rax-fs); margin: 24px 0 8px; }
+.docs-rules pre { overflow: auto; padding: 12px 16px; background: var(--rax-surface-2); border: 1px solid var(--rax-line); border-radius: var(--rax-r-ctl); }
+.docs-rules code { font-family: var(--rax-mono); font-size: var(--rax-fs-sm); }
+.docs-rules table { border-collapse: collapse; display: block; overflow-x: auto; }
+.docs-rules th, .docs-rules td { border: 1px solid var(--rax-line); padding: 6px 12px; text-align: left; }

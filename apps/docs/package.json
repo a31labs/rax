@@ -12,6 +12,7 @@
   "dependencies": {
     "@a31labs/rax": "workspace:*",
     "lucide-react": "^1",
+    "marked": "^18.2.1",
     "react": "^19",
     "react-dom": "^19"
   },
