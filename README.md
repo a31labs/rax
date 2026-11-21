@@ -18,7 +18,7 @@ import { Button } from "@a31labs/rax/button";
 ```
 
 - Rules for people and coding agents: [`packages/rax/DESIGN.md`](packages/rax/DESIGN.md) (also shipped in the package).
-- Docs app with every state in light and dark: `pnpm --filter docs dev`, deployed to GitHub Pages at `/rax/`.
+- Docs app with every state in light and dark: `pnpm --filter docs dev`; `pnpm --filter docs build` writes a static site to `apps/docs/dist` (set `DOCS_BASE=/sub/path/` when it is not served from the root).
 - Workspace: `pnpm install`, `pnpm check` (lint, typecheck, test, build).
 - Releases use changesets: add one with `pnpm changeset`.
 

@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
-  base: process.env.DOCS_BASE ?? "/", // Pages workflow sets /rax/
+  base: process.env.DOCS_BASE ?? "/", // set DOCS_BASE when the docs are served from a sub-path
   plugins: [react()],
   resolve: {
     // always reflect source CSS, no package rebuild needed
