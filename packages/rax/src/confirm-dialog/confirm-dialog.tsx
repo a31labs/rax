@@ -1,3 +1,4 @@
+import { isToastPress } from "../lib/toast-press";
 import { AlertDialog as A } from "@base-ui/react/alert-dialog";
 import { useRef, useState } from "react";
 import { Alert } from "../alert";
@@ -20,7 +21,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
     finally { setPending(false); }
   };
   return (
-    <A.Root open={open} onOpenChange={(o) => { if (!pending) { setError(null); onOpenChange(o); } }}>
+    <A.Root open={open} onOpenChange={(o, d) => { if (!isToastPress(d) && !pending) { setError(null); onOpenChange(o); } }}>
       <A.Portal container={container}>
         <A.Backdrop className="rax-scrim" />
         <A.Popup className="rax-dialog" initialFocus={cancel}>

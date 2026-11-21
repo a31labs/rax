@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { ToastProvider, useToast } from "../toast";
@@ -17,10 +17,14 @@ function Raise() {
 }
 
 test("toast raised while a modal dialog is open stays reachable and dismissable", async () => {
-  render(<ToastProvider><Dialog open onOpenChange={() => {}} title="Edit"><Raise /></Dialog></ToastProvider>);
+  const onOpenChange = vi.fn();
+  render(<ToastProvider><Dialog open onOpenChange={onOpenChange} title="Edit"><Raise /></Dialog></ToastProvider>);
   await userEvent.click(screen.getByText("go"));
   const dismiss = screen.getByRole("button", { name: "Dismiss" });
   expect(dismiss.closest("[aria-hidden='true'], [inert]")).toBeNull();
-  await userEvent.click(dismiss);
+  // full press sequence on the stack: a bare click is not treated as an outside press by Base UI
+  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) fireEvent(dismiss, new MouseEvent(type, { bubbles: true, button: 0, detail: 1 }));
+  fireEvent.click(dismiss, { detail: 1 });
   expect(screen.queryByText("Saved")).toBeNull();
+  expect(onOpenChange).not.toHaveBeenCalled();
 });

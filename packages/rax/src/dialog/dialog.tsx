@@ -1,3 +1,4 @@
+import { isToastPress } from "../lib/toast-press";
 import { Dialog as D } from "@base-ui/react/dialog";
 import type { ReactNode } from "react";
 
@@ -8,7 +9,7 @@ export type DialogProps = {
 
 export function Dialog({ open, onOpenChange, title, description, children, footer, modal = true, container, className }: DialogProps) {
   return (
-    <D.Root open={open} onOpenChange={(o) => onOpenChange(o)} modal={modal}>
+    <D.Root open={open} onOpenChange={(o, d) => { if (!isToastPress(d)) onOpenChange(o); }} modal={modal}>
       <D.Portal container={container}>
         <D.Backdrop className="rax-scrim" />
         <D.Popup className={["rax-dialog", className].filter(Boolean).join(" ")}>
