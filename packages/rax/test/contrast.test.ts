@@ -1,0 +1,43 @@
+// @vitest-environment node
+import { wcagContrast } from "culori";
+import { describe, expect, test } from "vitest";
+import { parseBlocks, readTokens } from "./tokens-parse";
+
+const contrast = (a: string | undefined, b: string | undefined) => wcagContrast(a!, b!);
+
+const PRESETS = {
+  blue: { h: 258, c: 0.2, al: 0.55, alDark: 0.66, inkL: 0.99, inkLDark: 0.16 },
+  teal: { h: 175, c: 0.13, al: 0.5, alDark: 0.72, inkL: 0.99, inkLDark: 0.16 },
+  yellow: { h: 88, c: 0.16, al: 0.8, alDark: 0.82, inkL: 0.16, inkLDark: 0.16 },
+  graphite: { h: 260, c: 0, al: 0.25, alDark: 0.9, inkL: 0.99, inkLDark: 0.16 },
+};
+
+test("media dark block mirrors the explicit dark block", () => {
+  const { dark, darkMedia } = parseBlocks();
+  expect(darkMedia).toEqual(dark);
+});
+
+for (const mode of ["light", "dark"] as const)
+  for (const [name, p] of Object.entries(PRESETS)) {
+    const t = readTokens(mode, p);
+    describe(`${mode} ${name}`, () => {
+      test("text", () => {
+        expect(contrast(t["--rax-ink"], t["--rax-surface"])).toBeGreaterThanOrEqual(7);
+        expect(contrast(t["--rax-ink-2"], t["--rax-surface"])).toBeGreaterThanOrEqual(7);
+        expect(contrast(t["--rax-ink-2"], t["--rax-surface-2"])).toBeGreaterThanOrEqual(7);
+        expect(contrast(t["--rax-ink-3"], t["--rax-surface"])).toBeGreaterThanOrEqual(4.5);
+      });
+      test("edges and focus", () => {
+        expect(contrast(t["--rax-edge"], t["--rax-surface"])).toBeGreaterThanOrEqual(3);
+        expect(contrast(t["--rax-focus"], t["--rax-surface"])).toBeGreaterThanOrEqual(3);
+        expect(contrast(t["--rax-focus"], t["--rax-bg"])).toBeGreaterThanOrEqual(3);
+      });
+      test("accent", () => {
+        expect(contrast(t["--rax-accent-ink"], t["--rax-accent"])).toBeGreaterThanOrEqual(4.5);
+      });
+      test("status ink on soft fill", () => {
+        for (const s of ["ok", "warn", "danger"])
+          expect(contrast(t[`--rax-${s}-ink`], t[`--rax-${s}-soft`])).toBeGreaterThanOrEqual(4.5);
+      });
+    });
+  }
