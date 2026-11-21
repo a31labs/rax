@@ -66,4 +66,7 @@ test("coarse-pointer sizes win the cascade over every density selector", () => {
   expect(densitySels.length).toBeGreaterThanOrEqual(4);
   // every density selector has an equal-specificity twin in the later coarse block, so source order decides
   for (const d of densitySels) expect(coarseSels.some((c) => c === d && spec(c) === spec(d)), d).toBe(true);
+  const body = css.slice(coarse).split("{")[2]!.split("}")[0]!;
+  for (const [k, v] of Object.entries({ "h-ctl": "44px", "h-ctl-sm": "40px", "px-ctl": "16px", "row-h": "48px", "cell-px": "16px" }))
+    expect(body, k).toMatch(new RegExp(`--rax-${k}:\\s*${v};`));
 });

@@ -153,6 +153,9 @@
     :root[data-density="default"], :root[data-density="compact"] {
       --rax-h-ctl: 44px;
       --rax-h-ctl-sm: 40px;
+      --rax-px-ctl: 16px;
+      --rax-row-h: 48px;
+      --rax-cell-px: 16px;
     }
   }
 
