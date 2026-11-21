@@ -1,5 +1,6 @@
 // Copies src/styles/** and src/*/*.css into dist, keeping relative paths.
 import { cpSync, readdirSync, mkdirSync } from "node:fs";
+/* global URL */
 const pkg = new URL("..", import.meta.url).pathname;
 const src = `${pkg}src`, dist = `${pkg}dist`;
 cpSync(`${src}/styles`, dist, { recursive: true });
