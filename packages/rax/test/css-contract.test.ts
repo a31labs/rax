@@ -46,7 +46,7 @@ test("no transition: all", () => { for (const f of allCss()) expect(read(f)).not
 test("tailwind bridge covers every role", () => {
   for (const role of ROLE_NAMES) expect(read("tailwind.css")).toContain(`var(--rax-${role})`);
 });
-test("shadcn compat maps every variable pgKuhl uses", () => {
+test("shadcn compat maps the common shadcn variables", () => {
   for (const v of ["background","foreground","card","card-foreground","popover","popover-foreground","primary","primary-foreground","secondary","secondary-foreground","muted","muted-foreground","accent","accent-foreground","destructive","destructive-foreground","border","input","ring","radius","font-sans","font-mono","sidebar","sidebar-foreground","sidebar-primary","sidebar-primary-foreground","sidebar-accent","sidebar-accent-foreground","sidebar-border","sidebar-ring"])
     expect(read("compat/shadcn.css")).toMatch(new RegExp(`--${v}:\\s*var\\(--rax-`));
 });
@@ -69,4 +69,18 @@ test("coarse-pointer sizes win the cascade over every density selector", () => {
   const body = css.slice(coarse).split("{")[2]!.split("}")[0]!;
   for (const [k, v] of Object.entries({ "h-ctl": "44px", "h-ctl-sm": "40px", "px-ctl": "16px", "row-h": "48px", "cell-px": "16px" }))
     expect(body, k).toMatch(new RegExp(`--rax-${k}:\\s*${v};`));
+});
+
+test("prefers-contrast: more wins over every mode scope", () => {
+  const css = strip(readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8"));
+  const at = css.indexOf("@media (prefers-contrast: more)");
+  const [sels, body] = css.slice(at).split("{").slice(1, 3).map((x) => x.split("}")[0]!);
+  const contrastSels = sels!.split(",").map((x) => x.trim());
+  const modeSels = [...css.slice(0, at).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((m) => /--rax-(ink-2|edge):/.test(m[2]!)).flatMap((m) => m[1]!.split(",").map((x) => x.trim()));
+  expect(modeSels.length).toBeGreaterThanOrEqual(5);
+  // identical selectors have identical specificity, and the contrast block comes later, so it wins in every scope
+  for (const s of modeSels) expect(contrastSels, s).toContain(s);
+  expect(body).toMatch(/--rax-ink-2:\s*var\(--rax-ink\);/);
+  expect(body).toMatch(/--rax-edge:\s*var\(--rax-ink\);/);
 });

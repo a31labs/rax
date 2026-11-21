@@ -10,16 +10,17 @@ pnpm add @a31labs/rax react react-dom lucide-react
 
 Peer dependencies: `react@^19`, `react-dom@^19`, `lucide-react@^1`.
 
-Import the CSS once, in this order, in your app's main stylesheet:
+Import the CSS once, at the top of your app's main stylesheet, in this order:
 
 ```css
-@import "@a31labs/rax/styles.css";    /* fonts, tokens, base, every component, all inside @layer rax */
-@import "@a31labs/rax/tailwind.css";  /* optional: Tailwind v4 theme mapped to Rax tokens */
+@import "@a31labs/rax/styles.css";    /* first: fonts, tokens, base, every component, all inside @layer rax */
+@import "tailwindcss";                /* only in apps that use Tailwind v4 */
+@import "@a31labs/rax/tailwind.css";  /* optional: Tailwind theme mapped to Rax tokens */
 
 :root { --rax-h: 258; --rax-c: 0.2; --rax-al: 0.55; --rax-al-dark: 0.66; }
 ```
 
-`styles.css` begins with `@layer theme, base, rax, components, utilities;`. In an app that uses Tailwind, Rax therefore sits below Tailwind's components and utilities, and your utility classes always win. Without Tailwind the layer still keeps your own CSS ahead of Rax whenever it is unlayered.
+Rax must come first. `styles.css` begins with `@layer theme, base, rax, components, utilities;`, and the first layer statement the browser sees fixes the order. With Rax first it sits below Tailwind's components and utilities, so your utility classes always win. If `tailwindcss` came first, `rax` would be appended as the last layer and override your utilities. Without Tailwind the layer still keeps your own CSS ahead of Rax whenever it is unlayered.
 
 Import components from a subpath, one per component:
 
@@ -262,7 +263,7 @@ A column is `{ id, header, cell, sortValue, numeric, subtitle }`. A `sortValue` 
 1. Install the package and import `@a31labs/rax/styles.css` (and optionally `tailwind.css`) as described in Setup.
 2. Set your accent inputs on `:root` (hue, chroma, lightness, ink lightness) and check contrast.
 3. Choose how modes are switched: set `data-mode` on `<html>`, or keep an existing `.dark` class, which Rax also honours.
-4. Apps with shadcn-style variables (`--background`, `--primary`, `--border`, ...): import `@a31labs/rax/compat/shadcn.css` after the app's own `:root` block. It points those variable names at Rax roles, so existing components pick up the new look without edits.
+4. Apps with shadcn-style variables (`--background`, `--primary`, `--border`, ...): delete the app's own variable blocks (the `:root { --background: ... }` and `.dark { ... }` rules), then add `@import "@a31labs/rax/compat/shadcn.css";` with the other imports at the top of the stylesheet (an `@import` cannot come after rules). It points those variable names at Rax roles, so existing components pick up the new look without edits.
 5. Apps with hand-written components: skip the compat file and replace local components with Rax ones page by page, starting with Button, Field and Input, then tables and overlays. Remove the old CSS as each one goes.
 6. Review each migrated page in light and dark.
 

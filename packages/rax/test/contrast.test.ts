@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import { wcagContrast } from "culori";
 import { describe, expect, test } from "vitest";
 import { parseBlocks, readTokens } from "./tokens-parse";
@@ -51,4 +52,13 @@ test("light tokens ignore @media :root overrides", () => {
   expect(t["--rax-ink-2"]).not.toBe(t["--rax-ink"]);
   expect(t["--rax-edge"]).not.toBe(t["--rax-ink"]);
   expect(parseBlocks().light["--rax-edge"]).toMatch(/^oklch\(/);
+});
+
+test("shadcn compat: destructive foreground reads on destructive in both modes", () => {
+  const compat = readFileSync(new URL("../src/styles/compat/shadcn.css", import.meta.url), "utf8");
+  const role = (v: string) => new RegExp(`--${v}:\\s*var\\((--rax-[\\w-]+)\\)`).exec(compat)![1]!;
+  for (const mode of ["light", "dark"] as const) {
+    const t = readTokens(mode);
+    expect(contrast(t[role("destructive-foreground")], t[role("destructive")]), mode).toBeGreaterThanOrEqual(4.5);
+  }
 });
