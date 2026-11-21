@@ -14,8 +14,8 @@ export function Menu({ trigger, items, container, defaultOpen }: MenuProps) {
       <M.Portal container={container}>
         <M.Positioner sideOffset={6} align="start" className="rax-float-pos">
           <M.Popup className="rax-float rax-menu">
-            {items.map((it) => (
-              <M.Item key={it.label} onClick={it.onSelect} className={cx("rax-menu__item", it.danger && "rax-menu__item--danger")}>{it.label}</M.Item>
+            {items.map((it, i) => (
+              <M.Item key={`${i}-${it.label}`} onClick={it.onSelect} className={cx("rax-menu__item", it.danger && "rax-menu__item--danger")}>{it.label}</M.Item>
             ))}
           </M.Popup>
         </M.Positioner>

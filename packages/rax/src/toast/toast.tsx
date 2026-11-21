@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { createContext, type ReactNode, use, useCallback, useMemo, useRef, useState } from "react";
 import { Button } from "../button";
 import { IconButton } from "../icon-button";
@@ -17,7 +18,7 @@ export function useToast(): Ctx {
 
 export function Toast({ title, description, tone = "info", action, onDismiss, className }: ToastInput & { onDismiss?: () => void; className?: string }) {
   return (
-    <div role="status" className={cx("rax-toast", `rax-toast--${tone}`, className)}>
+    <div className={cx("rax-toast", `rax-toast--${tone}`, className)}>
       <span className="rax-toast__glyph" aria-hidden />
       <div className="rax-toast__text">
         <strong>{title}</strong>
@@ -39,9 +40,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={value}>
       {children}
-      <div className="rax-toast-stack">
-        {toasts.map(({ id, ...t }) => <Toast key={id} {...t} onDismiss={() => dismiss(id)} />)}
-      </div>
+      {/* Portaled to body, rendered from the start: a persistent polite live region that modal dialogs do not inert. */}
+      {typeof document !== "undefined" && createPortal(
+        <div role="status" aria-live="polite" className="rax-toast-stack">
+          {toasts.map(({ id, ...t }) => <Toast key={id} {...t} onDismiss={() => dismiss(id)} />)}
+        </div>, document.body)}
     </ToastContext>
   );
 }

@@ -7,7 +7,7 @@
   .rax-toast__glyph { flex: none; width: 16px; height: 16px; margin-top: 3px; background: var(--tone-ink); mask: var(--g) center / contain no-repeat; }
   .rax-toast__text { flex: 1; min-width: 0; display: grid; gap: 4px; justify-items: start; }
   .rax-toast__desc { color: var(--rax-ink-2); }
-  .rax-toast--info { --g: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cmask id='m'%3E%3Crect width='16' height='16' fill='white'/%3E%3Cpath d='M8 7v4M8 4.8v.1' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/mask%3E%3Ccircle cx='8' cy='8' r='7' mask='url(%23m)'/%3E%3C/svg%3E"); }
+  .rax-toast--info { --g: var(--rax-g-info); }
   .rax-toast--ok { --g: var(--rax-g-ok); --tone-ink: var(--rax-ok-ink); }
   .rax-toast--warn { --g: var(--rax-g-warn); --tone-ink: var(--rax-warn-ink); }
   .rax-toast--danger { --g: var(--rax-g-danger); --tone-ink: var(--rax-danger-ink); }
