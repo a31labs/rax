@@ -41,3 +41,10 @@ for (const mode of ["light", "dark"] as const)
       });
     });
   }
+
+test("light tokens ignore @media :root overrides", () => {
+  const t = readTokens("light");
+  expect(t["--rax-ink-2"]).not.toBe(t["--rax-ink"]);
+  expect(t["--rax-edge"]).not.toBe(t["--rax-ink"]);
+  expect(parseBlocks().light["--rax-edge"]).toMatch(/^oklch\(/);
+});

@@ -14,9 +14,11 @@ const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "
 // ponytail: regex parser, fine for our own tokens file; switch to postcss if it grows conditionals.
 export function parseBlocks() {
   const blocks = { light: {}, dark: {}, darkMedia: {} } as Record<"light" | "dark" | "darkMedia", Record<string, string>>;
+  let seenRoot = 0;
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const s = sel!.trim();
-    const key = s === ":root" ? "light" : s.includes('data-mode="dark"') ? "dark" : s.startsWith(":root:not") ? "darkMedia" : null;
+    // only the first (top-level) :root is light; later :root blocks sit in @media rules
+    const key = s === ":root" ? (seenRoot++ ? null : "light") : s.includes('data-mode="dark"') ? "dark" : s.startsWith(":root:not") ? "darkMedia" : null;
     if (!key) continue;
     for (const [, name, value] of body!.matchAll(/(--rax-[\w-]+)\s*:\s*([^;]+);/g)) blocks[key][name!] = value!.trim().replace(/\s+/g, " ");
   }
