@@ -1,0 +1,12 @@
+@layer rax {
+  .rax-field { display: grid; gap: 8px; }
+  .rax-label { font-size: var(--rax-fs); font-weight: 500; color: var(--rax-ink); }
+  .rax-hint { margin: 0; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .rax-field--error .rax-hint {
+    display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--rax-danger-ink);
+  }
+  .rax-field--error .rax-hint::before {
+    content: ""; flex: none; width: 1em; height: 1em; background: currentColor;
+    mask: var(--rax-g-danger) center / contain no-repeat;
+  }
+}
