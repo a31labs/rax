@@ -1,1 +1,1 @@
-export default ["packages/rax"];
+export default ["packages/rax", "apps/docs"];
