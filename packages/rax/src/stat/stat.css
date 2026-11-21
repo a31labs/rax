@@ -1,8 +1,8 @@
 @layer rax {
-  .rax-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
+  .rax-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
   /* dividers per cell; the grid clips the ones that would touch the outer border */
   .rax-stat { min-width: 0; padding: 16px 20px; box-shadow: 1px 0 0 var(--rax-line), 0 1px 0 var(--rax-line); }
   .rax-stat:last-child { box-shadow: 0 1px 0 var(--rax-line); }
   .rax-stat__label { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
-  .rax-stat__value { font-size: var(--rax-fs-title); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .rax-stat__value { font-size: var(--rax-fs-title); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 }
