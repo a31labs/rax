@@ -14,11 +14,13 @@ const ON: Record<string, string> = {
 
 type Rgb = [number, number, number];
 // Resolve any CSS colour to sRGB via canvas (browser handles oklch/color-mix).
+const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 function toRgb(css: string): Rgb | null {
-  const ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) return null;
+  // an unparsable colour leaves fillStyle unchanged, so probe with two different sentinels
+  ctx.fillStyle = "#000"; ctx.fillStyle = css; const a = ctx.fillStyle;
+  ctx.fillStyle = "#fff"; ctx.fillStyle = css; if (a !== ctx.fillStyle) return null;
   ctx.clearRect(0, 0, 1, 1);
-  ctx.fillStyle = css;
   ctx.fillRect(0, 0, 1, 1);
   const d = ctx.getImageData(0, 0, 1, 1).data;
   return [d[0]!, d[1]!, d[2]!];

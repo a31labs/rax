@@ -12,8 +12,9 @@ export const PRESETS: Record<string, Accent> = {
 export const DEFAULT_SETTINGS: Settings = { mode: "light", accent: PRESETS.blue!, density: "default" };
 const KEY = "rax-docs";
 
-export function loadSettings(storage: Storage = localStorage): Settings {
+export function loadSettings(storage?: Storage): Settings {
   try {
+    storage ??= localStorage;
     const raw = JSON.parse(storage.getItem(KEY) ?? "null");
     if (!raw || typeof raw !== "object") return DEFAULT_SETTINGS;
     const a = { ...DEFAULT_SETTINGS.accent, ...raw.accent };
@@ -27,8 +28,8 @@ export function loadSettings(storage: Storage = localStorage): Settings {
   }
 }
 
-export function saveSettings(s: Settings, storage: Storage = localStorage): void {
-  try { storage.setItem(KEY, JSON.stringify(s)); } catch { /* blocked storage: settings stay in memory */ }
+export function saveSettings(s: Settings, storage?: Storage): void {
+  try { (storage ?? localStorage).setItem(KEY, JSON.stringify(s)); } catch { /* blocked storage: settings stay in memory */ }
 }
 
 export function applySettings(s: Settings, root: HTMLElement = document.documentElement): void {
