@@ -1,0 +1,16 @@
+@layer rax {
+  .rax-accordion { background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
+  .rax-accordion__item + .rax-accordion__item { border-top: 1px solid var(--rax-line); }
+  .rax-accordion__header { margin: 0; font-size: var(--rax-fs); }
+  .rax-accordion__trigger {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: var(--rax-h-ctl); padding: 12px 20px;
+    border: 0; background: none; color: var(--rax-ink); font: inherit; font-weight: 600; text-align: start; cursor: pointer;
+    transition: background-color 100ms ease;
+  }
+  .rax-accordion__trigger:is(:hover, [data-state="hover"]) { background: var(--rax-surface-2); }
+  .rax-accordion__trigger:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-accordion__chevron { flex: none; width: 16px; height: 16px; color: var(--rax-ink-2); transition: transform 100ms ease; }
+  .rax-accordion__trigger[data-panel-open] .rax-accordion__chevron { transform: rotate(180deg); }
+  .rax-accordion__panel { padding: 0 20px 16px; color: var(--rax-ink); }
+  @media (prefers-reduced-motion: reduce) { .rax-accordion__trigger, .rax-accordion__chevron { transition: none; } }
+}

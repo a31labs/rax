@@ -1,0 +1,10 @@
+@layer rax {
+  .rax-selection-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px 8px 16px;
+    background: var(--rax-surface-2); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel);
+  }
+  .rax-selection-bar--sticky { position: sticky; bottom: 0; z-index: 1; }
+  .rax-selection-bar__count { font-size: var(--rax-fs); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rax-selection-bar__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rax-selection-bar__clear { margin-left: auto; }
+}

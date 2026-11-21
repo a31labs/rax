@@ -1,0 +1,11 @@
+@layer rax {
+  .rax-code { position: relative; min-width: 0; background: var(--rax-surface-2); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: hidden; }
+  .rax-code__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 4px 4px 16px; border-bottom: 1px solid var(--rax-line); }
+  .rax-code__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-ink-2); }
+  .rax-code > .rax-code__copy { position: absolute; top: 4px; right: 4px; background: var(--rax-surface-2); }
+  .rax-code__pre { margin: 0; padding: 12px 16px; overflow-x: auto; font-family: var(--rax-mono); font-size: var(--rax-fs-sm); line-height: 1.5; color: var(--rax-ink); white-space: pre; }
+  .rax-code > .rax-code__copy ~ .rax-code__pre { padding-right: 88px; }
+  .rax-code__pre:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-code__pre code { font: inherit; }
+  .rax-code--wrap .rax-code__pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,15 @@
+@layer rax {
+  .rax-progress { display: grid; gap: 8px; min-width: 0; }
+  .rax-progress__head { display: flex; justify-content: space-between; gap: 12px; font-size: var(--rax-fs-sm); }
+  .rax-progress__label { font-weight: 500; color: var(--rax-ink); min-width: 0; overflow-wrap: anywhere; }
+  .rax-progress__value { margin-left: auto; color: var(--rax-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rax-progress__track { height: 8px; border-radius: 999px; background: var(--rax-surface-3); overflow: hidden; }
+  .rax-progress__fill { height: 100%; background: var(--fill, var(--rax-accent)); transform-origin: left; transition: transform 200ms ease-out; }
+  .rax-progress--ok { --fill: var(--rax-ok); }
+  .rax-progress--warn { --fill: var(--rax-warn); }
+  .rax-progress--danger { --fill: var(--rax-danger); }
+  .rax-progress--indeterminate .rax-progress__fill { opacity: 0.6; animation: rax-pulse 1.4s ease-in-out infinite; }
+  @keyframes rax-pulse { 50% { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .rax-progress__fill { transition: none; } .rax-progress--indeterminate .rax-progress__fill { animation: none; } }
+  @media (forced-colors: active) { .rax-progress__track { border: 1px solid CanvasText; } .rax-progress__fill { background: Highlight; } }
+}

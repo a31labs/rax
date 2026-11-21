@@ -1,0 +1,6 @@
+@layer rax {
+  .rax-spark { display: inline-block; vertical-align: middle; flex: none; color: var(--rax-accent); overflow: visible; }
+  .rax-spark__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .rax-spark__area { fill: var(--rax-accent-soft); stroke: none; }
+  @media (forced-colors: active) { .rax-spark__line { stroke: CanvasText; } .rax-spark__area { fill: none; } }
+}

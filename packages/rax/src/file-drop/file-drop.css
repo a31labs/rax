@@ -1,0 +1,22 @@
+@layer rax {
+  .rax-file-drop {
+    display: grid; gap: 8px; padding: 4px; box-sizing: border-box;
+    background: var(--rax-surface); border: 1px dashed var(--rax-edge); border-radius: var(--rax-r-panel);
+    transition: border-color 100ms ease, background-color 100ms ease;
+  }
+  .rax-file-drop:hover:not(.rax-file-drop--disabled) { border-color: var(--rax-ink-3); }
+  .rax-file-drop--over { border-color: var(--rax-accent); background: var(--rax-accent-soft); }
+  .rax-file-drop:has(.rax-file-drop__target:focus-visible) { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+  .rax-file-drop--disabled { opacity: 0.55; }
+  .rax-file-drop > :not(.rax-file-drop__target) { margin: 0 12px 8px; }
+  .rax-file-drop__target {
+    display: grid; justify-items: center; gap: 4px; width: 100%; padding: 24px 16px; border: 0; border-radius: var(--rax-r-ctl);
+    background: none; font: inherit; color: var(--rax-ink); text-align: center; cursor: pointer; outline: none;
+  }
+  .rax-file-drop__target:disabled { cursor: not-allowed; }
+  .rax-file-drop__icon { width: 20px; height: 20px; color: var(--rax-ink-2); }
+  .rax-file-drop__label { font-size: var(--rax-fs); font-weight: 500; }
+  .rax-file-drop__hint { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .rax-file-drop__error { display: flex; align-items: center; gap: 6px; font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-danger-ink); }
+  .rax-file-drop__error::before { content: ""; flex: none; width: 1em; height: 1em; background: currentColor; mask: var(--rax-g-danger) center / contain no-repeat; }
+}
