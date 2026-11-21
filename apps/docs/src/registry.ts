@@ -10,6 +10,8 @@ import { OverlaysPage } from "./pages/overlays";
 import { ToastPage } from "./pages/toast";
 import { AppShellPage } from "./pages/app-shell";
 import { DataTablePage } from "./pages/data-table";
+import { WorkspaceScreen } from "./screens/Workspace";
+import { InboxScreen } from "./screens/Inbox";
 import { Tokens } from "./pages/Tokens";
 
 export type DocPage = { slug: string; title: string; group: "Foundations" | "Primitives" | "Patterns" | "Screens"; Component: ComponentType };
@@ -26,4 +28,6 @@ export const pages: DocPage[] = [{ slug: "tokens", title: "Tokens", group: "Foun
   { slug: "toast", title: "Toast", group: "Primitives", Component: ToastPage },
   { slug: "app-shell", title: "AppShell, TopNav", group: "Patterns", Component: AppShellPage },
   { slug: "data-table", title: "DataTable, Pagination", group: "Patterns", Component: DataTablePage },
+  { slug: "workspace", title: "Workspace", group: "Screens", Component: WorkspaceScreen },
+  { slug: "inbox", title: "Inbox", group: "Screens", Component: InboxScreen },
 ];
