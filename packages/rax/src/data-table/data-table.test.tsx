@@ -1,0 +1,131 @@
+import userEvent from "@testing-library/user-event";
+import { render, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { type Column, DataTable } from "./data-table";
+
+type Row = { id: string; name: string; desc: string; p95: number | null };
+const rows: Row[] = [
+  { id: "auth", name: "auth", desc: "Sessions and tokens", p95: 31 },
+  { id: "mailer", name: "mailer", desc: "Outbound email", p95: null },
+  { id: "search", name: "search", desc: "Full-text index", p95: 87 },
+];
+const cols: Column<Row>[] = [
+  { id: "name", header: "Service", cell: (r) => r.name, subtitle: (r) => r.desc, sortValue: (r) => r.name },
+  { id: "p95", header: "p95", cell: (r) => (r.p95 == null ? null : `${r.p95} ms`), sortValue: (r) => r.p95, numeric: true },
+];
+const firstColumnTexts = () =>
+  screen.getAllByRole("row").slice(1).map((tr) => tr.querySelector(".rax-cell-main")!.textContent);
+
+test("sorting puts empty values last in both directions", async () => {
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} />);
+  await userEvent.click(screen.getByRole("button", { name: /p95/ }));
+  expect(firstColumnTexts()).toEqual(["auth", "search", "mailer"]);
+  expect(screen.getByRole("columnheader", { name: /p95/ })).toHaveAttribute("aria-sort", "ascending");
+  await userEvent.click(screen.getByRole("button", { name: /p95/ }));
+  expect(firstColumnTexts()).toEqual(["search", "auth", "mailer"]);
+  expect(screen.getByRole("columnheader", { name: /p95/ })).toHaveAttribute("aria-sort", "descending");
+  await userEvent.click(screen.getByRole("button", { name: /p95/ }));
+  expect(firstColumnTexts()).toEqual(["auth", "search", "mailer"]); // asc → desc → asc, never unsorted
+});
+
+test("missing values render a dash", () => {
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} />);
+  const cell = within(screen.getByRole("row", { name: /mailer/ })).getAllByRole("cell")[1]!;
+  expect(cell).toHaveTextContent(/^–$/);
+  expect(cell).toHaveClass("rax-cell-empty");
+});
+
+test("subtitle sits on the same line as the name", () => {
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} />);
+  const cell = within(screen.getByRole("row", { name: /auth/ })).getAllByRole("cell")[0]!;
+  const main = cell.querySelector(".rax-cell-main")!;
+  const sub = cell.querySelector(".rax-cell-sub")!;
+  expect(main.tagName).toBe("SPAN");
+  expect(sub.tagName).toBe("SPAN");
+  expect(main.nextElementSibling).toBe(sub);
+  expect(sub).toHaveTextContent("Sessions and tokens");
+});
+
+test("select all only adds visible rows; hidden selections are counted", async () => {
+  const onSelectedChange = vi.fn();
+  const props = { label: "Services", rows, columns: cols, getRowId: (r: Row) => r.id, selectable: true, onSelectedChange };
+  const { rerender } = render(<DataTable {...props} selected={new Set(["auth", "mailer", "search"])} globalFilter="" />);
+  rerender(<DataTable {...props} selected={new Set(["auth", "mailer", "search"])} globalFilter="auth" />);
+  expect(screen.getByText("1 of 3 services")).toBeInTheDocument();
+  expect(screen.getByText("3 selected, 2 hidden by filter")).toBeInTheDocument();
+  const all = screen.getByRole("checkbox", { name: "Select all" });
+  expect(all).toHaveAttribute("aria-checked", "true"); // the only visible row is selected
+  await userEvent.click(all);
+  expect(onSelectedChange).toHaveBeenLastCalledWith(new Set(["mailer", "search"]));
+
+  // nothing visible selected: select all adds only the visible row
+  rerender(<DataTable {...props} selected={new Set(["mailer"])} globalFilter="h" />); // auth, search visible; mailer hidden
+  expect(screen.getByRole("checkbox", { name: "Select all" })).toHaveAttribute("aria-checked", "false");
+  expect(screen.getByText("1 selected, 1 hidden by filter")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+  expect(onSelectedChange).toHaveBeenLastCalledWith(new Set(["mailer", "auth", "search"]));
+});
+
+test("header checkbox is mixed when some visible rows are selected; rows toggle and mark selection", async () => {
+  const onSelectedChange = vi.fn();
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} selectable selected={new Set(["auth"])} onSelectedChange={onSelectedChange} />);
+  expect(screen.getByRole("checkbox", { name: "Select all" })).toHaveAttribute("aria-checked", "mixed");
+  expect(screen.getByRole("row", { name: /auth/ })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByText("1 selected")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("checkbox", { name: "Select search" }));
+  expect(onSelectedChange).toHaveBeenLastCalledWith(new Set(["auth", "search"]));
+  await userEvent.click(screen.getByRole("checkbox", { name: "Select auth" }));
+  expect(onSelectedChange).toHaveBeenLastCalledWith(new Set());
+});
+
+test("custom filterFn decides visibility", () => {
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} globalFilter="email" filterFn={(r, q) => r.desc.toLowerCase().includes(q)} />);
+  expect(firstColumnTexts()).toEqual(["mailer"]);
+});
+
+test("states: loading skeleton, empty, error with retry", async () => {
+  const props = { label: "Services", columns: cols, getRowId: (r: Row) => r.id };
+  const { rerender, container } = render(<DataTable {...props} rows={rows} state="loading" />);
+  expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+  expect(container.querySelectorAll("tbody tr")).toHaveLength(5);
+  expect(container.querySelectorAll("tbody .rax-skeleton").length).toBeGreaterThan(0);
+
+  rerender(<DataTable {...props} rows={[]} empty={{ title: "No services yet", description: "Create one." }} />);
+  expect(screen.getByText("No services yet")).toBeInTheDocument();
+
+  const onRetry = vi.fn();
+  rerender(<DataTable {...props} rows={rows} state="error" error="Could not load services." onRetry={onRetry} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Could not load services.");
+  await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(onRetry).toHaveBeenCalledOnce();
+});
+
+test("column rules are off by default", () => {
+  const { rerender } = render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} />);
+  expect(screen.getByRole("table")).not.toHaveClass("rax-table--rules");
+  rerender(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} columnRules />);
+  expect(screen.getByRole("table")).toHaveClass("rax-table--rules");
+});
+
+test("table scrolls inside its panel, is labelled and supports compact density", () => {
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} density="compact" />);
+  const table = screen.getByRole("table", { name: "Services" });
+  expect(table.parentElement).toHaveClass("rax-table-scroll");
+  expect(table.closest(".rax-panel")).toHaveAttribute("data-density", "compact");
+});
+
+test("paginates with pageSize and the Pagination controls", async () => {
+  const many = Array.from({ length: 5 }, (_, i) => ({ id: `s${i}`, name: `s${i}`, desc: "", p95: i }));
+  render(<DataTable label="Services" rows={many} columns={cols} getRowId={(r) => r.id} pageSize={2} />);
+  expect(firstColumnTexts()).toEqual(["s0", "s1"]);
+  expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(firstColumnTexts()).toEqual(["s2", "s3"]);
+});
+
+test("root spreads native props and takes ref", () => {
+  const ref = { current: null as HTMLElement | null };
+  render(<DataTable ref={ref} data-x="1" className="extra" label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} />);
+  expect(ref.current).toHaveAttribute("data-x", "1");
+  expect(ref.current).toHaveClass("rax-panel", "rax-data-table", "extra");
+});
