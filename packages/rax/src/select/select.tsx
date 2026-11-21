@@ -19,7 +19,7 @@ export type SelectProps<T extends string> = {
 
 export function Select<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, id, className, ...aria }: SelectProps<T>) {
   return (
-    <S.Root value={value} onValueChange={(v) => v !== null && onValueChange(v as T)} items={items} disabled={disabled} readOnly={readOnly} defaultOpen={defaultOpen}>
+    <S.Root value={value} onValueChange={(v) => v !== null && onValueChange(v as T)} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen}>
       <S.Trigger id={id} {...aria} className={cx("rax-select", className)}>
         <S.Value placeholder={placeholder} />
         <S.Icon className="rax-select__icon"><ChevronDown aria-hidden /></S.Icon>
