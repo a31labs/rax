@@ -20,3 +20,11 @@ test("applySettings writes attributes and accent inputs", () => {
   expect(document.documentElement.style.getPropertyValue("--rax-accent-ink-l")).toBe("0.99");
 });
 test("ignores corrupt stored JSON", () => { localStorage.setItem("rax-docs", "{"); expect(loadSettings(localStorage)).toEqual(DEFAULT_SETTINGS); });
+test("no-arg calls survive a throwing localStorage getter", () => {
+  const d = Object.getOwnPropertyDescriptor(window, "localStorage")!;
+  Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new DOMException("denied", "SecurityError"); } });
+  try {
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
+    expect(() => saveSettings(DEFAULT_SETTINGS)).not.toThrow();
+  } finally { Object.defineProperty(window, "localStorage", d); }
+});
