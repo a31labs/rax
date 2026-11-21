@@ -1,0 +1,23 @@
+import { Dialog as D } from "@base-ui/react/dialog";
+import type { ReactNode } from "react";
+
+export type DialogProps = {
+  open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string; children?: ReactNode; footer?: ReactNode;
+  modal?: boolean; container?: HTMLElement | null; className?: string;
+};
+
+export function Dialog({ open, onOpenChange, title, description, children, footer, modal = true, container, className }: DialogProps) {
+  return (
+    <D.Root open={open} onOpenChange={(o) => onOpenChange(o)} modal={modal}>
+      <D.Portal container={container}>
+        <D.Backdrop className="rax-scrim" />
+        <D.Popup className={["rax-dialog", className].filter(Boolean).join(" ")}>
+          <D.Title className="rax-dialog__title">{title}</D.Title>
+          {description && <D.Description className="rax-dialog__desc">{description}</D.Description>}
+          {children && <div className="rax-dialog__body">{children}</div>}
+          {footer && <div className="rax-dialog__foot">{footer}</div>}
+        </D.Popup>
+      </D.Portal>
+    </D.Root>
+  );
+}

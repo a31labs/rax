@@ -1,0 +1,18 @@
+@layer rax {
+  .rax-scrim { position: fixed; inset: 0; background: var(--rax-scrim); z-index: 50; transition: opacity 100ms ease; }
+  .rax-scrim[data-starting-style], .rax-scrim[data-ending-style] { opacity: 0; }
+  .rax-dialog {
+    position: fixed; z-index: 51; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(440px, calc(100vw - 32px)); padding: 20px; display: grid; gap: 12px;
+    background: var(--rax-surface); color: var(--rax-ink); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); box-shadow: var(--rax-shadow-float);
+    transition: opacity 100ms ease, transform 100ms ease;
+  }
+  .rax-dialog[data-starting-style], .rax-dialog[data-ending-style] { opacity: 0; transform: translate(-50%, -50%) scale(0.98); }
+  .rax-dialog__title { margin: 0; font-size: var(--rax-fs-lg, 1.125rem); font-weight: 600; }
+  .rax-dialog__desc { margin: 0; color: var(--rax-ink-2); font-size: var(--rax-fs); }
+  .rax-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .rax-scrim, .rax-dialog { transition: none; }
+    .rax-dialog[data-starting-style], .rax-dialog[data-ending-style] { transform: translate(-50%, -50%); }
+  }
+}

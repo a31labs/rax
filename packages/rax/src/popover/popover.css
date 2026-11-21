@@ -1,0 +1,6 @@
+@layer rax {
+  .rax-float-pos { z-index: 60; }
+  .rax-float { background: var(--rax-surface); color: var(--rax-ink); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); box-shadow: var(--rax-shadow-float); font-size: var(--rax-fs); }
+  .rax-popover { padding: 12px 14px; max-width: 320px; }
+  .rax-float:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+}

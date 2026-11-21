@@ -6,6 +6,8 @@ import { ChoicesPage } from "./pages/choices";
 import { DisplayPage } from "./pages/display";
 import { NavigationPage } from "./pages/navigation";
 import { LayoutPage } from "./pages/layout";
+import { OverlaysPage } from "./pages/overlays";
+import { ToastPage } from "./pages/toast";
 import { Tokens } from "./pages/Tokens";
 
 export type DocPage = { slug: string; title: string; group: "Foundations" | "Primitives" | "Patterns" | "Screens"; Component: ComponentType };
@@ -18,4 +20,6 @@ export const pages: DocPage[] = [{ slug: "tokens", title: "Tokens", group: "Foun
   { slug: "display", title: "Badge, Alert, Kbd, Avatar, Skeleton, Separator", group: "Primitives", Component: DisplayPage },
   { slug: "navigation", title: "Tabs, Segmented control, Breadcrumbs", group: "Primitives", Component: NavigationPage },
   { slug: "layout", title: "Panel, Stats, Key-value, Empty state, Page header", group: "Patterns", Component: LayoutPage },
+  { slug: "overlays", title: "Dialog, Popover, Menu, Tooltip, CopyField", group: "Primitives", Component: OverlaysPage },
+  { slug: "toast", title: "Toast", group: "Primitives", Component: ToastPage },
 ];

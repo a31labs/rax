@@ -1,0 +1,37 @@
+import { AlertDialog as A } from "@base-ui/react/alert-dialog";
+import { useRef, useState } from "react";
+import { Alert } from "../alert";
+import { Button } from "../button";
+
+export type ConfirmDialogProps = {
+  open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; confirmLabel: string; onConfirm: () => void | Promise<void>;
+  container?: HTMLElement | null;
+};
+
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, container }: ConfirmDialogProps) {
+  const cancel = useRef<HTMLButtonElement>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const confirm = async () => {
+    setPending(true); setError(null);
+    try { await onConfirm(); onOpenChange(false); }
+    catch (e) { setError(e instanceof Error ? e.message : "Something went wrong"); }
+    finally { setPending(false); }
+  };
+  return (
+    <A.Root open={open} onOpenChange={(o) => { if (!pending) { setError(null); onOpenChange(o); } }}>
+      <A.Portal container={container}>
+        <A.Backdrop className="rax-scrim" />
+        <A.Popup className="rax-dialog" initialFocus={cancel}>
+          <A.Title className="rax-dialog__title">{title}</A.Title>
+          <A.Description className="rax-dialog__desc">{description}</A.Description>
+          {error && <Alert tone="danger">{error}</Alert>}
+          <div className="rax-dialog__foot">
+            <A.Close ref={cancel} render={<Button variant="ghost" />}>Cancel</A.Close>
+            <Button variant="danger" loading={pending} onClick={confirm}>{confirmLabel}</Button>
+          </div>
+        </A.Popup>
+      </A.Portal>
+    </A.Root>
+  );
+}
