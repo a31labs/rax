@@ -28,6 +28,7 @@ function statements(src: string) {
 const firstStatement = (f: string) => statements(read(f))[0]!.head + ";";
 const topLevelRulesOutsideLayer = (f: string, layer: string) =>
   statements(read(f)).filter((s) => s.head !== `@layer ${layer}` && !s.head.startsWith("@import")).map((s) => s.head);
+const FONT_LITERAL = /font-family:\s*(?!var\()/i;
 const literals = (f: string, re: RegExp) => (strip(read(f)).match(new RegExp(re, "gi")) ?? []);
 
 test("layer order is declared first", () => {
@@ -39,7 +40,7 @@ test("every rule outside tokens lives in @layer rax", () => {
 });
 test("no literal colours or font families outside tokens.css", () => {
   for (const f of cssFilesExcept(["tokens.css"]))
-    expect(literals(f, /(oklch|rgb|hsl)\(|#[0-9a-f]{3,8}\b|font-family:\s*["a-z]/i), f).toEqual([]);
+    expect(literals(f, new RegExp(`(oklch|rgb|hsl)\\(|#[0-9a-f]{3,8}\\b|${FONT_LITERAL.source}`, "i")), f).toEqual([]);
 });
 test("no transition: all", () => { for (const f of allCss()) expect(read(f)).not.toMatch(/transition:\s*all/); });
 test("tailwind bridge covers every role", () => {
@@ -48,4 +49,8 @@ test("tailwind bridge covers every role", () => {
 test("shadcn compat maps every variable pgKuhl uses", () => {
   for (const v of ["background","foreground","card","card-foreground","popover","popover-foreground","primary","primary-foreground","secondary","secondary-foreground","muted","muted-foreground","accent","accent-foreground","destructive","destructive-foreground","border","input","ring","radius","font-sans","font-mono","sidebar","sidebar-foreground","sidebar-primary","sidebar-primary-foreground","sidebar-accent","sidebar-accent-foreground","sidebar-border","sidebar-ring"])
     expect(read("compat/shadcn.css")).toMatch(new RegExp(`--${v}:\\s*var\\(--rax-`));
+});
+test("font-family rule allows var() and catches literals", () => {
+  expect("font-family: var(--rax-mono)").not.toMatch(FONT_LITERAL);
+  expect('font-family: "Inter"').toMatch(FONT_LITERAL);
 });
