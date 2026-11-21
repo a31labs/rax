@@ -1,5 +1,6 @@
 @layer rax {
   .rax-skeleton { display: block; height: 10px; border-radius: 4px; background: var(--rax-surface-3); animation: rax-pulse 1.4s ease-in-out infinite; }
   @keyframes rax-pulse { 50% { opacity: 0.5; } }
+  @media (forced-colors: active) { .rax-skeleton { background: transparent; border: 1px solid CanvasText; opacity: 0.4; animation: none; } }
   @media (prefers-reduced-motion: reduce) { .rax-skeleton { animation: none; } }
 }
