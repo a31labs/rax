@@ -1,0 +1,51 @@
+// @vitest-environment node
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import { ROLE_NAMES } from "./tokens-parse";
+
+const root = new URL("../src", import.meta.url).pathname;
+const walk = (d: string): string[] =>
+  readdirSync(join(root, d), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith(".css") ? [join(d, e.name)] : []);
+const allCss = () => walk("");
+const cssFilesExcept = (ex: string[]) => allCss().filter((f) => !ex.includes(f.replace(/^styles\//, "")));
+const read = (f: string) => readFileSync(join(root, /^styles\//.test(f) ? f : `styles/${f}`), "utf8");
+const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
+
+// top-level statements: [prelude, hasBlock]
+function statements(src: string) {
+  const out: { head: string; block: boolean }[] = [];
+  let depth = 0, cur = "";
+  for (const ch of strip(src)) {
+    if (ch === "{") { if (!depth++) { out.push({ head: cur.trim(), block: true }); cur = ""; continue; } }
+    else if (ch === "}") { if (!--depth) continue; }
+    else if (ch === ";" && !depth) { out.push({ head: cur.trim(), block: false }); cur = ""; continue; }
+    if (!depth) cur += ch;
+  }
+  return out;
+}
+const firstStatement = (f: string) => statements(read(f))[0]!.head + ";";
+const topLevelRulesOutsideLayer = (f: string, layer: string) =>
+  statements(read(f)).filter((s) => s.head !== `@layer ${layer}` && !s.head.startsWith("@import")).map((s) => s.head);
+const literals = (f: string, re: RegExp) => (strip(read(f)).match(new RegExp(re, "gi")) ?? []);
+
+test("layer order is declared first", () => {
+  expect(firstStatement("styles.css")).toBe("@layer theme, base, rax, components, utilities;");
+});
+test("every rule outside tokens lives in @layer rax", () => {
+  for (const f of cssFilesExcept(["tokens.css", "tailwind.css", "compat/shadcn.css", "styles.css"]))
+    expect(topLevelRulesOutsideLayer(f, "rax"), f).toEqual([]);
+});
+test("no literal colours or font families outside tokens.css", () => {
+  for (const f of cssFilesExcept(["tokens.css"]))
+    expect(literals(f, /(oklch|rgb|hsl)\(|#[0-9a-f]{3,8}\b|font-family:\s*["a-z]/i), f).toEqual([]);
+});
+test("no transition: all", () => { for (const f of allCss()) expect(read(f)).not.toMatch(/transition:\s*all/); });
+test("tailwind bridge covers every role", () => {
+  for (const role of ROLE_NAMES) expect(read("tailwind.css")).toContain(`var(--rax-${role})`);
+});
+test("shadcn compat maps every variable pgKuhl uses", () => {
+  for (const v of ["background","foreground","card","card-foreground","popover","popover-foreground","primary","primary-foreground","secondary","secondary-foreground","muted","muted-foreground","accent","accent-foreground","destructive","destructive-foreground","border","input","ring","radius","font-sans","font-mono","sidebar","sidebar-foreground","sidebar-primary","sidebar-primary-foreground","sidebar-accent","sidebar-accent-foreground","sidebar-border","sidebar-ring"])
+    expect(read("compat/shadcn.css")).toMatch(new RegExp(`--${v}:\\s*var\\(--rax-`));
+});

@@ -1,0 +1,6 @@
+@layer theme, base, rax, components, utilities;
+@import "@fontsource-variable/inter";
+@import "@fontsource/red-hat-mono/400.css";
+@import "@fontsource/red-hat-mono/500.css";
+@import "./tokens.css";
+@import "./base.css";
