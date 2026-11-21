@@ -3,7 +3,9 @@
   html, body { overflow-x: clip; }
   body {
     margin: 0;
-    font: var(--rax-fs) / 1.5 var(--rax-font);
+    font-family: var(--rax-font);
+    font-size: var(--rax-fs);
+    line-height: 1.5;
     background: var(--rax-bg);
     color: var(--rax-ink);
   }
