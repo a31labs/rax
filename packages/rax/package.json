@@ -4,6 +4,7 @@
   "license": "MIT",
   "type": "module",
   "repository": "github:a31labs/rax",
+  "publishConfig": { "provenance": true, "access": "public" },
   "sideEffects": [
     "**/*.css"
   ],
