@@ -4,10 +4,21 @@
   "license": "MIT",
   "type": "module",
   "repository": "github:a31labs/rax",
-  "sideEffects": ["**/*.css"],
-  "files": ["dist", "DESIGN.md"],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "DESIGN.md"
+  ],
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./button": { "types": "./dist/button/index.d.ts", "import": "./dist/button/index.js" },
+    "./icon-button": { "types": "./dist/icon-button/index.d.ts", "import": "./dist/icon-button/index.js" },
+    "./spinner": { "types": "./dist/spinner/index.d.ts", "import": "./dist/spinner/index.js" },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./compat/shadcn.css": "./dist/compat/shadcn.css"
@@ -27,5 +38,14 @@
     "@fontsource-variable/inter": "^5",
     "@fontsource/red-hat-mono": "^5",
     "@tanstack/react-table": "^9.3"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "lucide-react": "^1.77.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

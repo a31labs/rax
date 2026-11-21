@@ -1,0 +1,11 @@
+@layer rax {
+  .rax-spinner {
+    display: inline-block; width: 1em; height: 1em; flex: none; box-sizing: border-box;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: rax-spin 0.7s linear infinite;
+  }
+  @keyframes rax-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .rax-spinner { animation: none; border-style: dotted; border-right-color: currentColor; }
+  }
+}

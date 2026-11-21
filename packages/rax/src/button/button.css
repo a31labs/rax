@@ -1,0 +1,40 @@
+@layer rax {
+  .rax-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+    height: var(--rax-h-ctl); padding: 0 var(--rax-px-ctl);
+    border: 1px solid transparent; border-radius: var(--rax-r-ctl);
+    font: inherit; font-size: var(--rax-fs); font-weight: 600; line-height: 1; white-space: nowrap;
+    cursor: pointer; user-select: none;
+    transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
+  }
+  .rax-btn svg { width: 16px; height: 16px; flex: none; }
+  .rax-btn--sm { height: var(--rax-h-ctl-sm); padding: 0 calc(var(--rax-px-ctl) - 4px); font-size: var(--rax-fs-sm); }
+  .rax-btn--icon { width: var(--rax-h-ctl); padding: 0; }
+  .rax-btn--icon.rax-btn--sm { width: var(--rax-h-ctl-sm); }
+  .rax-btn:active:not(:disabled), .rax-btn[data-state="active"]:not(:disabled) { transform: translateY(1px); }
+  .rax-btn[data-state="focus"] { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+  .rax-btn:disabled, .rax-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .rax-btn--loading:active { transform: none; }
+
+  .rax-btn--primary { background: var(--rax-accent); color: var(--rax-accent-ink); }
+  .rax-btn--primary:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--primary[data-state="hover"] {
+    background: color-mix(in oklab, var(--rax-accent) 88%, var(--rax-ink));
+  }
+  .rax-btn--secondary { background: var(--rax-surface); border-color: var(--rax-edge); color: var(--rax-ink); }
+  .rax-btn--secondary:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--secondary[data-state="hover"] {
+    background: var(--rax-surface-3);
+  }
+  .rax-btn--ghost { background: transparent; color: var(--rax-ink-2); }
+  .rax-btn--ghost:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--ghost[data-state="hover"] {
+    background: var(--rax-surface-3); color: var(--rax-ink);
+  }
+  .rax-btn--danger { background: var(--rax-danger-soft); color: var(--rax-danger-ink); border-color: var(--rax-danger); }
+  .rax-btn--danger:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--danger[data-state="hover"] {
+    background: var(--rax-danger); color: var(--rax-surface);
+  }
+
+  /* loading: label stays in flow (width unchanged) but hidden; spinner centred over it */
+  .rax-btn--loading { cursor: progress; }
+  .rax-btn__label { visibility: hidden; display: inline-flex; align-items: center; gap: 6px; }
+  .rax-btn__spinner { position: absolute; inset: 0; margin: auto; }
+}

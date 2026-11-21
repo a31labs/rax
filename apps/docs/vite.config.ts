@@ -6,7 +6,10 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     // always reflect source CSS, no package rebuild needed
-    alias: { "@a31labs/rax/styles.css": fileURLToPath(new URL("../../packages/rax/src/styles/styles.css", import.meta.url)) },
+    alias: [
+      { find: "@a31labs/rax/styles.css", replacement: fileURLToPath(new URL("../../packages/rax/src/styles/styles.css", import.meta.url)) },
+      { find: /^@a31labs\/rax\/([a-z-]+)$/, replacement: fileURLToPath(new URL("../../packages/rax/src/$1/index.ts", import.meta.url)) },
+    ],
   },
   test: { environment: "jsdom", include: ["src/**/*.test.{ts,tsx}"], css: false },
 });
