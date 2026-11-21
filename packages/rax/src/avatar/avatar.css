@@ -1,0 +1,6 @@
+@layer rax {
+  .rax-avatar {
+    width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--rax-surface-3); display: inline-grid; place-items: center;
+    font-size: var(--rax-fs-sm); font-weight: 600; color: var(--rax-ink-2); user-select: none;
+  }
+}

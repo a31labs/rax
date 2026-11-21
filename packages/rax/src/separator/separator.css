@@ -1,0 +1,5 @@
+@layer rax {
+  .rax-separator { flex: none; background: var(--rax-line); }
+  .rax-separator[data-orientation="horizontal"] { height: 1px; width: 100%; }
+  .rax-separator[data-orientation="vertical"] { width: 1px; align-self: stretch; }
+}
