@@ -4,13 +4,15 @@ import { cx } from "../lib/cx";
 export type FieldProps = { label: string; hint?: string; error?: string; className?: string; children: ReactElement<Record<string, unknown>> };
 
 export function Field({ label, hint, error, className, children }: FieldProps) {
-  const id = useId();
+  const gen = useId();
+  const id = (children.props.id as string | undefined) ?? gen;
   const note = error ?? hint;
   const noteId = `${id}-note`;
+  const described = [children.props["aria-describedby"], note ? noteId : undefined].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cx("rax-field", error && "rax-field--error", className)}>
       <label className="rax-label" htmlFor={id}>{label}</label>
-      {cloneElement(children, { id, "aria-describedby": note ? noteId : undefined, "aria-invalid": error ? true : undefined })}
+      {cloneElement(children, { id, "aria-describedby": described, "aria-invalid": error ? true : undefined })}
       {note && <p id={noteId} className="rax-hint">{note}</p>}
     </div>
   );

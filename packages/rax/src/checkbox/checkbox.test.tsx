@@ -1,5 +1,6 @@
+import userEvent from "@testing-library/user-event";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { Radio, RadioGroup } from "../radio";
 import { Checkbox } from "./checkbox";
 
@@ -17,4 +18,14 @@ test("RadioGroup selects one radio", () => {
   fireEvent.click(screen.getByRole("radio", { name: "B" }));
   expect(screen.getByRole("radio", { name: "B" })).toHaveAttribute("aria-checked", "true");
   expect(screen.getByRole("radio", { name: "A" })).toHaveAttribute("aria-checked", "false");
+});
+
+test("clicking the label text toggles Checkbox and selects Radio", async () => {
+  const onCheckedChange = vi.fn();
+  const onValueChange = vi.fn();
+  render(<><Checkbox label="Remember me" onCheckedChange={onCheckedChange} /><RadioGroup onValueChange={onValueChange}><Radio value="a" label="Plan A" /></RadioGroup></>);
+  await userEvent.click(screen.getByText("Remember me"));
+  expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
+  await userEvent.click(screen.getByText("Plan A"));
+  expect(onValueChange).toHaveBeenCalledWith("a", expect.anything());
 });

@@ -1,0 +1,3 @@
+@layer rax {
+  .rax-textarea { min-height: 96px; padding: 8px 10px; resize: vertical; }
+}

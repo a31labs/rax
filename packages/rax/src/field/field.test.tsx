@@ -26,3 +26,10 @@ test("useBlurValidation: silent until blur, then live", () => {
   rerender({ v: "https://x" });
   expect(result.current.error).toBeUndefined();
 });
+
+test("Field merges the child's describedby and keeps its id", () => {
+  render(<Field label="Name" hint="Hint"><Input id="mine" aria-describedby="extra" /></Field>);
+  const input = screen.getByLabelText("Name");
+  expect(input).toHaveAttribute("id", "mine");
+  expect(input.getAttribute("aria-describedby")).toMatch(/^extra .+-note$/);
+});
