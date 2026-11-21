@@ -28,3 +28,10 @@ test("toast raised while a modal dialog is open stays reachable and dismissable"
   expect(screen.queryByText("Saved")).toBeNull();
   expect(onOpenChange).not.toHaveBeenCalled();
 });
+
+test("Dialog takes ref and className on its popup", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<Dialog ref={ref} className="extra" open onOpenChange={() => {}} title="Edit">body</Dialog>);
+  expect(ref.current).toBe(screen.getByRole("dialog"));
+  expect(ref.current).toHaveClass("rax-dialog", "extra");
+});

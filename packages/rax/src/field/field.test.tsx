@@ -38,3 +38,9 @@ test("Field preserves the child's own aria-invalid when no error is set", () => 
   render(<Field label="Name"><Input aria-invalid /></Field>);
   expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true");
 });
+
+test("Field takes ref on its root", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<Field ref={ref} label="Name"><Input /></Field>);
+  expect(ref.current).toHaveClass("rax-field");
+});

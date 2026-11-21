@@ -1,15 +1,16 @@
 import { isToastPress } from "../lib/toast-press";
 import { AlertDialog as A } from "@base-ui/react/alert-dialog";
-import { useRef, useState } from "react";
+import { type Ref, useRef, useState } from "react";
+import { cx } from "../lib/cx";
 import { Alert } from "../alert";
 import { Button } from "../button";
 
 export type ConfirmDialogProps = {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; confirmLabel: string; onConfirm: () => void | Promise<void>;
-  container?: HTMLElement | null;
+  container?: HTMLElement | null; className?: string; ref?: Ref<HTMLDivElement>;
 };
 
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, container }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, container, className, ref }: ConfirmDialogProps) {
   const cancel = useRef<HTMLButtonElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +25,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
     <A.Root open={open} onOpenChange={(o, d) => { if (!isToastPress(d) && !pending) { setError(null); onOpenChange(o); } }}>
       <A.Portal container={container}>
         <A.Backdrop className="rax-scrim" />
-        <A.Popup className="rax-dialog" initialFocus={cancel}>
+        <A.Popup ref={ref} className={cx("rax-dialog", className)} initialFocus={cancel}>
           <A.Title className="rax-dialog__title">{title}</A.Title>
           <A.Description className="rax-dialog__desc">{description}</A.Description>
           {error && <Alert tone="danger">{error}</Alert>}

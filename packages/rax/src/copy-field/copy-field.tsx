@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { Button } from "../button";
 import { Input } from "../input";
+import { cx } from "../lib/cx";
 
-export type CopyFieldProps = { value: string; label: string };
+export type CopyFieldProps = { value: string; label: string } & Omit<ComponentProps<"div">, "children">;
 
-export function CopyField({ value, label }: CopyFieldProps) {
+export function CopyField({ value, label, className, ...rest }: CopyFieldProps) {
   const [state, setState] = useState<"idle" | "copied" | "blocked">("idle");
   const input = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -23,7 +24,7 @@ export function CopyField({ value, label }: CopyFieldProps) {
     }
   };
   return (
-    <div className="rax-copy">
+    <div {...rest} className={cx("rax-copy", className)}>
       <div className="rax-copy__row">
         <Input ref={input} mono readOnly value={value} aria-label={label} aria-describedby={state === "blocked" ? hintId : undefined} />
         <Button onClick={copy}>{state === "copied" ? "Copied" : "Copy"}</Button>

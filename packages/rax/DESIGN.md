@@ -158,7 +158,7 @@ Native input props plus `mono`. Surface fill, `edge` outline, hover outline `ink
 Native textarea props, styled like Input.
 
 #### Select, `@a31labs/rax/select`
-Props: `value`, `onValueChange`, `items` (`{ value, label }`), `placeholder`, `disabled`, `readOnly`, `id`. Same shape as Input; Base UI popup following the floating layer rules.
+Props: `value`, `onValueChange`, `items` (`{ value, label }`), `placeholder`, `disabled`, `readOnly`, `name`, `required`, `form`, `container`. `ref`, `id`, `onBlur`, `aria-*` and other native button props go to the trigger, so it works inside Field and with `useBlurValidation`; with `name` the value posts in a native form through a hidden input. Same shape as Input; the popup is a floating layer and opens above dialogs.
 
 #### Checkbox, Radio, `@a31labs/rax/checkbox` and `@a31labs/rax/radio`
 Props: `label` plus the Base UI root props; Radio comes with `RadioGroup`. 18px, `edge` outline, accent fill when checked, the label is part of the hit area.
