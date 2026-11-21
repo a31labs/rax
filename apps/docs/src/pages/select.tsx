@@ -1,34 +1,41 @@
-import { useState } from "react";
 import { Field } from "@a31labs/rax/field";
 import { Select } from "@a31labs/rax/select";
-import { Frames } from "../Frames";
+import { useState } from "react";
+import { ComponentPage, Host, Stack } from "../ComponentPage";
 
-const items = [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }];
+const items = [{ value: "small", label: "Small, 1 vCPU" }, { value: "medium", label: "Medium, 2 vCPU" }, { value: "large", label: "Large, 4 vCPU" }];
+const noop = () => {};
 
-function Demo() {
+function Live() {
   const [v, setV] = useState("medium");
-  const [e, setE] = useState("");
+  const [r, setR] = useState("");
   return (
-    <div style={{ display: "grid", gap: 20, maxWidth: 320 }}>
-      <Field label="Size" hint="Filled"><Select value={v} onValueChange={setV} items={items} /></Field>
-      <Field label="Empty"><Select value={e} onValueChange={setE} items={items} placeholder="Choose a size" /></Field>
-      <Field label="Focus"><Select value={v} onValueChange={setV} items={items} data-state="focus" /></Field>
-      <Field label="Hover"><Select value={v} onValueChange={setV} items={items} data-state="hover" /></Field>
-      <Field label="Read-only"><Select value={v} onValueChange={setV} items={items} readOnly /></Field>
-      <Field label="Disabled"><Select value={v} onValueChange={setV} items={items} disabled /></Field>
-      <Field label="Error" error="Choose a size"><Select value={e} onValueChange={setE} items={items} placeholder="Choose a size" /></Field>
-    </div>
+    <Stack narrow>
+      <Field label="Instance size"><Select value={v} onValueChange={setV} items={items} /></Field>
+      <Field label="Region"><Select value={r} onValueChange={setR} placeholder="Choose a region" items={[{ value: "eu", label: "eu-central" }, { value: "us", label: "us-east" }]} /></Field>
+    </Stack>
   );
 }
 
 export function SelectPage() {
   return (
-    <>
-      <p>Same shape as Input. The popup is a floating layer.</p>
-      <Frames><Demo /></Frames>
-      <h2>Open popup</h2>
-      <Frames><div style={{ minHeight: 190, maxWidth: 320 }}><Field label="Size"><Select value="medium" onValueChange={() => {}} items={items} defaultOpen /></Field></div></Frames>
-      <pre><code>{`<Select value={size} onValueChange={setSize} items={[{ value: "small", label: "Small" }]} />`}</code></pre>
-    </>
+    <ComponentPage
+      inUse={<Live />}
+      states={
+        <div className="docs-split">
+          <Stack narrow>
+            <Field label="Hover"><Select value="medium" onValueChange={noop} items={items} data-state="hover" /></Field>
+            <Field label="Focus"><Select value="medium" onValueChange={noop} items={items} data-state="focus" /></Field>
+            <Field label="Read-only"><Select value="medium" onValueChange={noop} items={items} readOnly /></Field>
+            <Field label="Disabled"><Select value="medium" onValueChange={noop} items={items} disabled /></Field>
+            <Field label="Error" error="Choose a size"><Select value="" onValueChange={noop} items={items} placeholder="Choose a size" /></Field>
+          </Stack>
+          <Host inline height={220}>{(c) => <Field label="Open"><Select defaultOpen container={c} value="medium" onValueChange={noop} items={items} /></Field>}</Host>
+        </div>
+      }
+      code={`<Field label="Instance size">
+  <Select value={size} onValueChange={setSize} items={[{ value: "small", label: "Small, 1 vCPU" }]} />
+</Field>`}
+    />
   );
 }
