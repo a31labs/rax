@@ -32,6 +32,7 @@
   }
 
   :root, [data-mode="light"] {
+    color-scheme: light;
     /* colour roles, light */
     --rax-bg: oklch(0.968 0.005 var(--rax-h));
     --rax-surface: oklch(1 0 0);
@@ -72,6 +73,7 @@
   }
 
   [data-mode="dark"], .dark {
+    color-scheme: dark;
     --rax-bg: oklch(0 0 0);
     --rax-surface: oklch(0.1 0.004 var(--rax-h));
     --rax-surface-2: oklch(0.155 0.006 var(--rax-h));
@@ -102,6 +104,7 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-mode="light"]):not(.light) {
+      color-scheme: dark;
       --rax-bg: oklch(0 0 0);
       --rax-surface: oklch(0.1 0.004 var(--rax-h));
       --rax-surface-2: oklch(0.155 0.006 var(--rax-h));

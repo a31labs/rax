@@ -22,7 +22,8 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--rax-h-ctl-sm);
     padding: 0 8px; border-radius: var(--rax-r-ctl); font-size: var(--rax-fs); color: var(--rax-ink); cursor: pointer; user-select: none;
   }
-  .rax-select__item[data-highlighted] { background: var(--rax-surface-3); outline: none; }
+  .rax-select__item[data-highlighted] { background: var(--rax-surface-3); }
+  .rax-select__item:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
   .rax-select__check svg { color: var(--rax-ink); }
   @media (prefers-reduced-motion: reduce) { .rax-select__popup { transition: none; } }
 }

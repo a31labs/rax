@@ -110,8 +110,9 @@ export function DataTable<Row extends RowData>({
   const pageRows = table.getRowModel().rows;
   const visibleIds = visible.map((r) => r.id);
   const visibleSelected = visibleIds.filter((id) => selected.has(id)).length;
-  const selectedCount = rows.filter((r) => selected.has(getRowId(r))).length;
-  const hidden = selectedCount - visibleSelected;
+  // manual: selections on other server pages count too
+  const selectedCount = manual ? selected.size : rows.filter((r) => selected.has(getRowId(r))).length;
+  const hidden = manual ? 0 : selectedCount - visibleSelected;
   const allVisible = visibleIds.length > 0 && visibleSelected === visibleIds.length;
   const colSpan = columns.length + (selectable ? 1 : 0);
 
@@ -174,7 +175,6 @@ export function DataTable<Row extends RowData>({
 
   const pageIndex = manual ? manual.page : table.state.pagination.pageIndex;
   const pageCount = manual ? manual.pageCount : table.getPageCount();
-  const goTo = (p: number) => (manual ? manual.onPageChange(p - 1) : table.setPageIndex(p - 1));
   return (
     <Panel {...rest} flush data-density={density} className={cx("rax-data-table", className)}>
       <div className="rax-table-scroll">
@@ -210,7 +210,7 @@ export function DataTable<Row extends RowData>({
             <span>{visible.length} of {manual ? manual.total : rows.length} {label.toLowerCase()}</span>
             {selectedCount > 0 && <span>{hidden > 0 ? `${selectedCount} selected, ${hidden} hidden by filter` : `${selectedCount} selected`}</span>}
           </span>
-          {pageCount > 1 && <Pagination aria-label={`${label} pagination`} page={pageIndex + 1} pageCount={pageCount} onPageChange={goTo} />}
+          {pageCount > 1 && <Pagination aria-label={`${label} pagination`} page={pageIndex} pageCount={pageCount} onPageChange={(p) => (manual ? manual.onPageChange(p) : table.setPageIndex(p))} />}
         </div>
       )}
     </Panel>

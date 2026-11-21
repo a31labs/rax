@@ -19,6 +19,6 @@ export function Tabs({ value, onValueChange, items, children, className, ...rest
   );
 }
 
-export function TabPanel({ value, className, ...rest }: { value: string } & Omit<React.ComponentProps<typeof T.Panel>, "value" | "className"> & { className?: string }) {
+export function TabPanel({ value, className, ...rest }: { value: string } & Omit<ComponentProps<typeof T.Panel>, "value" | "className"> & { className?: string }) {
   return <T.Panel {...rest} value={value} className={cx("rax-tabs__panel", className)} />;
 }

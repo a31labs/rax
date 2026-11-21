@@ -10,8 +10,10 @@ export type ButtonProps = {
 
 export function Button({ variant = "secondary", size = "default", loading, type = "button", className, children, onClick, ...rest }: ButtonProps) {
   const labelId = useId();
-  const stopWhileLoading = (e: MouseEvent<HTMLButtonElement>) => {
-    if (loading) e.preventDefault(); // also blocks form submit
+  // looks disabled, so acts disabled: loading or a caller's aria-disabled blocks clicks
+  const blocked = loading || rest["aria-disabled"] === true || rest["aria-disabled"] === "true";
+  const guard = (e: MouseEvent<HTMLButtonElement>) => {
+    if (blocked) e.preventDefault(); // also blocks form submit
     else onClick?.(e);
   };
   return (
@@ -19,9 +21,9 @@ export function Button({ variant = "secondary", size = "default", loading, type 
       type={type}
       {...rest}
       aria-busy={loading || undefined}
-      aria-disabled={loading || rest["aria-disabled"]}
+      aria-disabled={blocked || rest["aria-disabled"]}
       aria-labelledby={loading && !rest["aria-label"] ? labelId : rest["aria-labelledby"]}
-      onClick={stopWhileLoading}
+      onClick={guard}
       className={cx("rax-btn", `rax-btn--${variant}`, size === "sm" && "rax-btn--sm", loading && "rax-btn--loading", className)}
     >
       {loading ? <><span id={labelId} className="rax-btn__label">{children}</span><Spinner className="rax-btn__spinner" /></> : children}

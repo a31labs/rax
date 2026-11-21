@@ -29,7 +29,7 @@ export function CopyField({ value, label, className, ...rest }: CopyFieldProps) 
         <Input ref={input} mono readOnly value={value} aria-label={label} aria-describedby={state === "blocked" ? hintId : undefined} />
         <Button onClick={copy}>{state === "copied" ? "Copied" : "Copy"}</Button>
       </div>
-      {state === "blocked" && <p id={hintId} className="rax-copy__hint">Press Ctrl+C to copy</p>}
+      {state === "blocked" && <p id={hintId} className="rax-copy__hint">Press Ctrl+C or ⌘C to copy</p>}
     </div>
   );
 }

@@ -17,6 +17,13 @@ function Host({ height = 300, children }: { height?: number; children: (c: HTMLE
   return <div ref={setEl} style={{ position: "relative", height, overflow: "hidden", transform: "translateZ(0)" }}>{el && children(el)}</div>;
 }
 
+// Without a transform: the Select positions its popup against the viewport, as in an app.
+// The dialog and scrim are pinned to the host by docs CSS instead (.docs-host-inline).
+function InlineHost({ height = 300, children }: { height?: number; children: (c: HTMLElement | null) => ReactNode }) {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  return <div ref={setEl} className="docs-host-inline" style={{ height }}>{el && children(el)}</div>;
+}
+
 const noop = () => {};
 
 export function OverlaysPage() {
@@ -33,13 +40,13 @@ export function OverlaysPage() {
         )}</Host>
       </Frames>
       <h2>Select inside a Dialog</h2>
-      <p>The Select popup uses the floating layer, so it opens above the dialog.</p>
+      <p>The Select popup uses the floating layer (z-index 60, the dialog sits at 51), so it opens above the dialog.</p>
       <Frames>
-        <Host height={340}>{(c) => (
+        <InlineHost height={340}>{(c) => (
           <Dialog open onOpenChange={noop} modal={false} container={c} title="Change plan" footer={<Button variant="primary">Save</Button>}>
             <Field label="Size"><Select defaultOpen container={c} value="medium" onValueChange={noop} items={[{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }]} /></Field>
           </Dialog>
-        )}</Host>
+        )}</InlineHost>
       </Frames>
       <h2>ConfirmDialog</h2>
       <p>Focus starts on Cancel. A failed confirm stays open and shows the error.</p>
