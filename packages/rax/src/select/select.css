@@ -1,4 +1,14 @@
 @layer rax {
+  .rax-select {
+    width: 100%; height: var(--rax-h-ctl); padding: 0 10px; font: inherit; font-size: var(--rax-fs); color: var(--rax-ink);
+    background: var(--rax-surface); border: 1px solid var(--rax-edge); border-radius: var(--rax-r-ctl);
+    transition: border-color 100ms ease, background-color 100ms ease;
+  }
+  .rax-select:is(:hover, [data-state="hover"]):not([data-disabled]):not([data-readonly]) { border-color: var(--rax-ink-3); }
+  .rax-select:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+  .rax-select[data-readonly] { background: var(--rax-surface-2); cursor: default; }
+  .rax-select[data-disabled] { opacity: 0.55; cursor: not-allowed; }
+  .rax-select[aria-invalid="true"] { border-color: var(--rax-danger); }
   .rax-select { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
   .rax-select[data-placeholder] { color: var(--rax-ink-3); }
   .rax-select__icon svg, .rax-select__check svg { width: 16px; height: 16px; display: block; color: var(--rax-ink-3); }

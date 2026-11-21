@@ -12,7 +12,7 @@ export function Field({ label, hint, error, className, children }: FieldProps) {
   return (
     <div className={cx("rax-field", error && "rax-field--error", className)}>
       <label className="rax-label" htmlFor={id}>{label}</label>
-      {cloneElement(children, { id, "aria-describedby": described, "aria-invalid": error ? true : undefined })}
+      {cloneElement(children, { id, "aria-describedby": described, ...(error ? { "aria-invalid": true } : {}) })}
       {note && <p id={noteId} className="rax-hint">{note}</p>}
     </div>
   );

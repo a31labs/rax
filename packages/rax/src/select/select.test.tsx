@@ -12,3 +12,9 @@ test("Select calls onValueChange with the item value", async () => {
   fireEvent.keyDown(large, { key: "Enter" });
   expect(onValueChange).toHaveBeenCalledWith("large");
 });
+
+test("readOnly Select does not open", () => {
+  render(<Select value="small" onValueChange={() => {}} readOnly items={[{ value: "small", label: "Small" }]} />);
+  fireEvent.click(screen.getByRole("combobox"));
+  expect(screen.queryByRole("option")).toBeNull();
+});

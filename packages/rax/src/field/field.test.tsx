@@ -33,3 +33,8 @@ test("Field merges the child's describedby and keeps its id", () => {
   expect(input).toHaveAttribute("id", "mine");
   expect(input.getAttribute("aria-describedby")).toMatch(/^extra .+-note$/);
 });
+
+test("Field preserves the child's own aria-invalid when no error is set", () => {
+  render(<Field label="Name"><Input aria-invalid /></Field>);
+  expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true");
+});

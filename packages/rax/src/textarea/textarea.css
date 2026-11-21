@@ -1,3 +1,13 @@
 @layer rax {
-  .rax-textarea { min-height: 96px; padding: 8px 10px; resize: vertical; }
+  .rax-textarea {
+    width: 100%; min-height: 96px; padding: 8px 10px; resize: vertical; font: inherit; font-size: var(--rax-fs); color: var(--rax-ink);
+    background: var(--rax-surface); border: 1px solid var(--rax-edge); border-radius: var(--rax-r-ctl);
+    transition: border-color 100ms ease, background-color 100ms ease;
+  }
+  .rax-textarea::placeholder { color: var(--rax-ink-3); }
+  .rax-textarea:is(:hover, [data-state="hover"]):not(:disabled) { border-color: var(--rax-ink-3); }
+  .rax-textarea:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+  .rax-textarea:read-only:not(:disabled) { background: var(--rax-surface-2); }
+  .rax-textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+  .rax-textarea[aria-invalid="true"] { border-color: var(--rax-danger); }
 }
