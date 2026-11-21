@@ -141,7 +141,7 @@ export function DataTablePage() {
         </div>
       </Frames>
       <h2>Server data</h2>
-      <p>With <code>manual</code>, rows render exactly as given and the table only reports sort and page intent. Here a fake loader answers after 400 ms; the filter bar debounces by 200 ms.</p>
+      <p>With <code>manual</code>, rows render exactly as given and the table only reports sort and page intent. Here a fake loader answers after 400 ms; the filter bar debounces by 200&nbsp;ms.</p>
       <Frames><ServerData /></Frames>
       <pre><code>{`<DataTable label="Services" rows={pageRows} columns={columns} getRowId={(s) => s.id}
   manual={{ sort, onSortChange: setSort, page, pageCount, onPageChange: setPage, total }} />`}</code></pre>
