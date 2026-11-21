@@ -1,7 +1,9 @@
 @layer rax {
-  .rax-tabs__list { display: flex; overflow-x: auto; gap: 4px; border-bottom: 1px solid var(--rax-line); }
+  /* baseline as a 1px background, not a border: a tab overlapping a border with a negative margin overflows the
+     scroll container by 1px and shows a vertical scrollbar (overflow-x: auto forces overflow-y to auto too) */
+  .rax-tabs__list { display: flex; overflow-x: auto; gap: 4px; background: linear-gradient(var(--rax-line), var(--rax-line)) bottom / 100% 1px no-repeat; }
   .rax-tab {
-    height: var(--rax-h-ctl); padding: 0 14px; margin-bottom: -1px; font: inherit; font-size: var(--rax-fs); font-weight: 500; display: inline-grid; align-content: center;
+    height: var(--rax-h-ctl); padding: 0 14px; font: inherit; font-size: var(--rax-fs); font-weight: 500; display: inline-grid; align-content: center;
     border: 0; border-bottom: 3px solid transparent; border-radius: var(--rax-r-ctl) var(--rax-r-ctl) 0 0;
     background: none; color: var(--rax-ink-2); cursor: pointer;
     transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;

@@ -40,6 +40,29 @@
   }
   .rax-table-foot__counts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-variant-numeric: tabular-nums; }
 
-  @media (prefers-reduced-motion: reduce) { .rax-table tbody tr { transition: none; } }
+  /* resizable columns: automatic layout until the first resize, then fixed widths plus a filler column */
+  .rax-table--fixed { table-layout: fixed; }
+  .rax-table--fixed :is(th, td) { overflow: hidden; text-overflow: ellipsis; }
+  .rax-table .rax-col-fill { padding: 0; }
+  .rax-table th.rax-th--resizable { position: relative; }
+  .rax-th-resize { position: absolute; top: 0; right: 0; width: 12px; height: 100%; cursor: col-resize; touch-action: none; }
+  .rax-th-resize::after {
+    content: ""; position: absolute; top: 25%; bottom: 25%; right: 0; width: 2px; border-radius: 1px;
+    background: var(--rax-line-strong); opacity: 0; transition: opacity 100ms ease, background-color 100ms ease;
+  }
+  th:hover > .rax-th-resize::after, .rax-th-resize:focus-visible::after { opacity: 1; }
+  .rax-th-resize:is(:hover, :active)::after { background: var(--rax-accent); opacity: 1; }
+  .rax-th-resize:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+
+  /* whole-row links: the row is clickable, the first cell holds the real link */
+  .rax-table tbody tr.rax-row-link { cursor: pointer; }
+  .rax-cell-link { color: inherit; text-decoration: none; border-radius: var(--rax-r-check); }
+  .rax-row-link:hover .rax-cell-link { text-decoration: underline; }
+  .rax-cell-link:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+
+  .rax-table-cols { display: grid; gap: 10px; min-width: 180px; }
+  .rax-table-cols__reset { justify-self: start; }
+
+  @media (prefers-reduced-motion: reduce) { .rax-table tbody tr, .rax-th-resize::after { transition: none; } }
   @media (forced-colors: active) { .rax-table tbody tr[aria-selected="true"] > td:first-child { box-shadow: none; border-left: 3px solid Highlight; } }
 }

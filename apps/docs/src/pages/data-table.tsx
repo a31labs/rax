@@ -67,6 +67,20 @@ function Paged() {
   return <DataTable {...base} pageSize={3} selectable selected={selected} onSelectedChange={setSelected} />;
 }
 
+const layoutColumns: Column<Service>[] = columns.map((c) =>
+  c.id === "region" ? { ...c, hideable: true } : c.id === "req" ? { ...c, hideable: true, firstSort: "desc" } : c.id === "p95" ? { ...c, hideable: true, defaultHidden: true } : c);
+
+function Layout() {
+  const [opened, setOpened] = useState<string | null>(null);
+  return (
+    <div style={col}>
+      <DataTable {...base} label="Services" title="Services" columns={layoutColumns} resizable storageKey="docs-services"
+        rowHref={(s) => `#/services/${s.id}`} onRowNavigate={(_, s) => setOpened(s.id)} />
+      <p role="status">{opened ? `Opened ${opened} (Ctrl/⌘-click or middle-click opens a new tab)` : "Click a row to open it."}</p>
+    </div>
+  );
+}
+
 type Sort = { id: string; desc: boolean } | null;
 const SERVER_PAGE = 3;
 // Fake server: filters, sorts and slices on a timer.
@@ -140,6 +154,17 @@ export function DataTablePage() {
           <Pagination aria-label="Last page" page={2} pageCount={3} onPageChange={() => {}} />
         </div>
       </Frames>
+      <h2>Columns, widths and row links</h2>
+      <p>Drag a header edge (or focus it and press the arrow keys) to resize; double-click an edge for automatic widths again. The Columns menu shows and hides columns; p95 starts hidden and Requests sorts descending first. With <code>storageKey</code> both frames share one stored layout, so it survives a reload. Rows link to <code>rowHref</code>.</p>
+      <Frames><Layout /></Frames>
+      <pre><code>{`const columns: Column<Service>[] = [
+  { id: "name", header: "Service", cell: (s) => s.name, sortValue: (s) => s.name },
+  { id: "req", header: "Requests", cell: (s) => s.req, sortValue: (s) => s.req, numeric: true, firstSort: "desc", hideable: true },
+  { id: "p95", header: "p95", cell: (s) => s.p95, sortValue: (s) => s.p95, numeric: true, hideable: true, defaultHidden: true },
+];
+
+<DataTable label="Services" rows={rows} columns={columns} getRowId={(s) => s.id}
+  resizable storageKey="services" rowHref={(s) => \`/services/\${s.id}\`} onRowNavigate={(href) => router.push(href)} />`}</code></pre>
       <h2>Server data</h2>
       <p>With <code>manual</code>, rows render exactly as given and the table only reports sort and page intent. Here a fake loader answers after 400 ms; the filter bar debounces by 200&nbsp;ms.</p>
       <Frames><ServerData /></Frames>

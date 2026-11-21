@@ -1,0 +1,17 @@
+@layer rax {
+  .rax-color { display: flex; gap: 8px; width: 100%; }
+  .rax-color .rax-input { flex: 1; min-width: 0; }
+  .rax-color__swatch {
+    flex: none; width: var(--rax-h-ctl); height: var(--rax-h-ctl); padding: 3px; box-sizing: border-box; cursor: pointer;
+    background: var(--rax-surface); border: 1px solid var(--rax-edge); border-radius: var(--rax-r-ctl);
+    transition: border-color 100ms ease;
+  }
+  .rax-color__swatch:hover:not(:disabled) { border-color: var(--rax-ink-3); }
+  .rax-color__swatch:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+  .rax-color__swatch:disabled { opacity: 0.55; cursor: not-allowed; }
+  .rax-color__swatch::-webkit-color-swatch-wrapper { padding: 0; }
+  .rax-color__swatch::-webkit-color-swatch { border: 0; border-radius: var(--rax-r-badge); }
+  .rax-color__swatch::-moz-color-swatch { border: 0; border-radius: var(--rax-r-badge); }
+  .rax-color__swatch[data-empty]::-webkit-color-swatch { opacity: 0; }
+  .rax-color__swatch[data-empty]::-moz-color-swatch { opacity: 0; }
+}

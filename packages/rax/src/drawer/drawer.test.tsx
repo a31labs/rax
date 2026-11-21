@@ -1,0 +1,29 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test, vi } from "vitest";
+import { Drawer } from "./drawer";
+
+test("Escape and the close button call onOpenChange(false)", async () => {
+  const onOpenChange = vi.fn();
+  render(<Drawer open onOpenChange={onOpenChange} title="Filters">body</Drawer>);
+  await userEvent.keyboard("{Escape}");
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  onOpenChange.mockClear();
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+});
+
+test("labelled dialog with description, body and footer; ref and className on the sheet", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<Drawer ref={ref} className="extra" side="left" open onOpenChange={() => {}} title="Menu" description="Go places" footer={<button>Save</button>}>links</Drawer>);
+  const d = screen.getByRole("dialog", { name: "Menu" });
+  expect(d).toHaveAccessibleDescription("Go places");
+  expect(ref.current).toBe(d);
+  expect(d).toHaveClass("rax-drawer", "rax-drawer--left", "extra");
+  expect(screen.getByRole("button", { name: "Save" }).closest(".rax-drawer__foot")).not.toBeNull();
+});
+
+test("closed drawer renders nothing", () => {
+  render(<Drawer open={false} onOpenChange={() => {}} title="Menu">links</Drawer>);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

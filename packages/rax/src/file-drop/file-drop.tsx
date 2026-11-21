@@ -1,0 +1,59 @@
+import { Upload } from "lucide-react";
+import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
+import { cx } from "../lib/cx";
+
+export type FileDropProps = {
+  onFiles: (files: File[]) => void;
+  accept?: string;
+  multiple?: boolean;
+  /** Bytes. Larger files are rejected with an inline error. */
+  maxSize?: number;
+  disabled?: boolean;
+  label?: string;
+  hint?: string;
+  children?: ReactNode; // custom preview, below the target
+} & Omit<ComponentProps<"div">, "children" | "onDrop">;
+
+const size = (b: number) => (b >= 1e6 ? `${+(b / 1e6).toFixed(1)} MB` : b >= 1e3 ? `${+(b / 1e3).toFixed(1)} KB` : `${b} bytes`);
+// Dropped files bypass the picker's accept filter, so check it here too.
+const accepts = (f: File, accept?: string) => !accept || accept.split(",").some((a) => {
+  const t = a.trim().toLowerCase();
+  return t.startsWith(".") ? f.name.toLowerCase().endsWith(t) : t.endsWith("/*") ? f.type.startsWith(t.slice(0, -1)) : f.type === t;
+});
+
+export function FileDrop({ onFiles, accept, multiple, maxSize, disabled, label, hint, children, className, ...rest }: FileDropProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const [error, setError] = useState<string>();
+  const labelId = useId(), hintId = useId(), errId = useId();
+
+  const take = (list: FileList | null) => {
+    const files = [...(list ?? [])].slice(0, multiple ? undefined : 1);
+    const errors: string[] = [], ok: File[] = [];
+    for (const f of files) {
+      if (!accepts(f, accept)) errors.push(`${f.name} is not an accepted file type.`);
+      else if (maxSize !== undefined && f.size > maxSize) errors.push(`${f.name} is larger than ${size(maxSize)}.`);
+      else ok.push(f);
+    }
+    setError(errors.join(" ") || undefined);
+    if (ok.length) onFiles(ok);
+  };
+
+  return (
+    <div {...rest} className={cx("rax-file-drop", over && "rax-file-drop--over", disabled && "rax-file-drop--disabled", className)}
+      onDragOver={(e) => { if (disabled) return; e.preventDefault(); setOver(true); }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
+      onDrop={(e) => { if (disabled) return; e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
+      <button type="button" className="rax-file-drop__target" disabled={disabled} onClick={() => input.current?.click()} aria-labelledby={labelId}
+        aria-describedby={[hint && hintId, error && errId].filter(Boolean).join(" ") || undefined}>
+        <Upload aria-hidden className="rax-file-drop__icon" />
+        <span id={labelId} className="rax-file-drop__label">{label ?? (multiple ? "Choose files or drop them here" : "Choose a file or drop it here")}</span>
+        {hint && <span id={hintId} className="rax-file-drop__hint">{hint}</span>}
+      </button>
+      <input ref={input} type="file" hidden accept={accept} multiple={multiple} disabled={disabled} tabIndex={-1}
+        onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
+      {error && <p id={errId} role="alert" className="rax-file-drop__error">{error}</p>}
+      {children}
+    </div>
+  );
+}

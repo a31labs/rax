@@ -1,0 +1,9 @@
+@layer rax {
+  .rax-search { position: relative; display: flex; align-items: center; min-width: 0; }
+  .rax-search__input { padding-left: 36px; padding-right: calc(var(--rax-h-ctl-sm) + 8px); }
+  .rax-search__input::-webkit-search-cancel-button, .rax-search__input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+  .rax-search__lead { position: absolute; left: 12px; display: flex; color: var(--rax-ink-3); pointer-events: none; }
+  .rax-search__icon { width: 16px; height: 16px; }
+  .rax-search__lead .rax-spinner + .rax-search__icon { display: none; }
+  .rax-search__clear { position: absolute; right: 4px; }
+}

@@ -1,0 +1,49 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { FileDrop } from "./file-drop";
+
+const file = (name: string, bytes: number, type = "text/csv") => new File(["x".repeat(bytes)], name, { type });
+const picker = (c: HTMLElement) => c.querySelector<HTMLInputElement>("input[type=file]")!;
+
+test("the target button opens the native picker", () => {
+  const { container } = render(<FileDrop onFiles={() => {}} hint="CSV up to 1 KB" />);
+  const click = vi.spyOn(picker(container), "click");
+  const target = screen.getByRole("button", { name: "Choose a file or drop it here" });
+  expect(target).toHaveAccessibleDescription("CSV up to 1 KB");
+  fireEvent.click(target);
+  expect(click).toHaveBeenCalled();
+});
+
+test("picked files go to onFiles and the input resets so the same file can be picked again", () => {
+  const onFiles = vi.fn();
+  const { container } = render(<FileDrop multiple onFiles={onFiles} />);
+  const a = file("a.csv", 3), b = file("b.csv", 3);
+  fireEvent.change(picker(container), { target: { files: [a, b] } });
+  expect(onFiles).toHaveBeenCalledWith([a, b]);
+  expect(picker(container).value).toBe("");
+});
+
+test("drag-over highlights; drop rejects oversize and wrong-type files by name", () => {
+  const onFiles = vi.fn();
+  const { container } = render(<FileDrop multiple accept=".csv,image/*" maxSize={10} onFiles={onFiles} />);
+  const zone = container.firstElementChild!;
+  fireEvent.dragOver(zone);
+  expect(zone).toHaveClass("rax-file-drop--over");
+  const ok = file("ok.csv", 5), big = file("big.csv", 50), png = file("p.png", 5, "image/png"), exe = file("x.exe", 5, "application/x-msdownload");
+  fireEvent.drop(zone, { dataTransfer: { files: [ok, big, png, exe] } });
+  expect(zone).not.toHaveClass("rax-file-drop--over");
+  expect(onFiles).toHaveBeenCalledWith([ok, png]);
+  expect(screen.getByRole("alert")).toHaveTextContent("big.csv is larger than 10 bytes. x.exe is not an accepted file type.");
+});
+
+test("single mode takes one file; disabled ignores drops", () => {
+  const onFiles = vi.fn();
+  const { container, rerender } = render(<FileDrop onFiles={onFiles} />);
+  const a = file("a.csv", 1);
+  fireEvent.drop(container.firstElementChild!, { dataTransfer: { files: [a, file("b.csv", 1)] } });
+  expect(onFiles).toHaveBeenCalledWith([a]);
+  rerender(<FileDrop disabled onFiles={onFiles} />);
+  fireEvent.drop(container.firstElementChild!, { dataTransfer: { files: [a] } });
+  expect(onFiles).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button")).toBeDisabled();
+});
