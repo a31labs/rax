@@ -2,8 +2,10 @@ import { Button } from "@a31labs/rax/button";
 import { ConfirmDialog } from "@a31labs/rax/confirm-dialog";
 import { CopyField } from "@a31labs/rax/copy-field";
 import { Dialog } from "@a31labs/rax/dialog";
+import { Field } from "@a31labs/rax/field";
 import { Menu } from "@a31labs/rax/menu";
 import { Popover } from "@a31labs/rax/popover";
+import { Select } from "@a31labs/rax/select";
 import { Tooltip } from "@a31labs/rax/tooltip";
 import { type ReactNode, useState } from "react";
 import { Frames } from "../Frames";
@@ -27,6 +29,15 @@ export function OverlaysPage() {
           <Dialog open onOpenChange={noop} modal={false} container={c} title="Rename project" description="Choose a name your team will recognise."
             footer={<><Button variant="ghost">Cancel</Button><Button variant="primary">Save</Button></>}>
             <input className="rax-input" defaultValue="Billing API" aria-label="Project name" />
+          </Dialog>
+        )}</Host>
+      </Frames>
+      <h2>Select inside a Dialog</h2>
+      <p>The Select popup uses the floating layer, so it opens above the dialog.</p>
+      <Frames>
+        <Host height={340}>{(c) => (
+          <Dialog open onOpenChange={noop} modal={false} container={c} title="Change plan" footer={<Button variant="primary">Save</Button>}>
+            <Field label="Size"><Select defaultOpen container={c} value="medium" onValueChange={noop} items={[{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }]} /></Field>
           </Dialog>
         )}</Host>
       </Frames>

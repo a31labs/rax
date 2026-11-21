@@ -1,5 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { Field, useBlurValidation } from "../field";
 import { expect, test, vi } from "vitest";
+import { Dialog } from "../dialog";
 import { Select } from "./select";
 
 test("Select calls onValueChange with the item value", async () => {
@@ -17,4 +21,43 @@ test("readOnly Select does not open", () => {
   render(<Select value="small" onValueChange={() => {}} readOnly items={[{ value: "small", label: "Small" }]} />);
   fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
   expect(screen.queryByRole("option")).toBeNull();
+});
+
+test("Select popup inside a Dialog uses the floating layer above the dialog", async () => {
+  render(<Dialog open onOpenChange={() => {}} title="Edit"><Select defaultOpen value="small" onValueChange={() => {}} items={[{ value: "small", label: "Small" }]} /></Dialog>);
+  const option = await screen.findByRole("option", { name: "Small" });
+  expect(option.closest(".rax-float-pos")).not.toBeNull();
+  const z = (file: string, sel: string) => Number(new RegExp(`${sel.replace(".", "\\.")}\\s*\\{[^}]*z-index:\\s*(\\d+)`).exec(readFileSync(new URL(file, import.meta.url), "utf8"))![1]);
+  expect(z("../popover/popover.css", ".rax-float-pos")).toBeGreaterThan(z("../dialog/dialog.css", ".rax-dialog"));
+});
+
+function SizeForm() {
+  const [v, setV] = useState("");
+  const { error, onBlur } = useBlurValidation(v, (x) => (x ? undefined : "Choose a size"));
+  return (
+    <form aria-label="f">
+      <Field label="Size" error={error}><Select name="size" required value={v} onValueChange={setV} onBlur={onBlur} items={[{ value: "small", label: "Small" }]} /></Field>
+    </form>
+  );
+}
+
+test("Select works with Field and useBlurValidation and posts its value by name", async () => {
+  render(<SizeForm />);
+  const trigger = screen.getByLabelText("Size");
+  expect(trigger).not.toHaveAttribute("aria-invalid");
+  act(() => trigger.focus());
+  act(() => trigger.blur());
+  expect(trigger).toHaveAttribute("aria-invalid", "true");
+  expect(trigger).toHaveAccessibleDescription("Choose a size");
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  fireEvent.keyDown(await screen.findByRole("option", { name: "Small" }), { key: "Enter" });
+  expect(trigger).not.toHaveAttribute("aria-invalid");
+  expect(new FormData(screen.getByRole("form", { name: "f" }) as HTMLFormElement).get("size")).toBe("small");
+});
+
+test("Select forwards ref and className to the trigger", () => {
+  const ref = { current: null as HTMLButtonElement | null };
+  render(<Select ref={ref} className="extra" value="small" onValueChange={() => {}} items={[{ value: "small", label: "Small" }]} />);
+  expect(ref.current).toBe(screen.getByRole("combobox"));
+  expect(ref.current).toHaveClass("rax-select", "extra");
 });
