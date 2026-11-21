@@ -13,10 +13,12 @@ import { DataTablePage } from "./pages/data-table";
 import { WorkspaceScreen } from "./screens/Workspace";
 import { InboxScreen } from "./screens/Inbox";
 import { Tokens } from "./pages/Tokens";
+import { Rules } from "./pages/Rules";
 
 export type DocPage = { slug: string; title: string; group: "Foundations" | "Primitives" | "Patterns" | "Screens"; Component: ComponentType };
 
 export const pages: DocPage[] = [{ slug: "tokens", title: "Tokens", group: "Foundations", Component: Tokens },
+  { slug: "rules", title: "Rules", group: "Foundations", Component: Rules },
   { slug: "button", title: "Button", group: "Primitives", Component: ButtonPage },
   { slug: "field", title: "Field & Input", group: "Primitives", Component: FieldPage },
   { slug: "select", title: "Select", group: "Primitives", Component: SelectPage },

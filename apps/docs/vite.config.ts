@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  base: process.env.DOCS_BASE ?? "/", // Pages workflow sets /rax/
   plugins: [react()],
   resolve: {
     // always reflect source CSS, no package rebuild needed
