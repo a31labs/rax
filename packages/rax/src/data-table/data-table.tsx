@@ -35,9 +35,9 @@ export type DataTableProps<Row> = {
   rows: Row[]; columns: Column<Row>[]; getRowId: (row: Row) => string;
   state?: "ready" | "loading" | "error"; error?: string; onRetry?: () => void;
   empty?: { title: string; description?: string; action?: ReactNode };
-  /** Adds row checkboxes. Select-all acts on every row matching the filter, across pages. */
+  /** Adds row checkboxes. Select-all acts on every row matching the filter, across pages; in manual mode, on the current page only. */
   selectable?: boolean; selected?: Set<string>; onSelectedChange?: (s: Set<string>) => void;
-  /** Filters rows in the browser. The default filter searches columns that have a `sortValue`. */
+  /** Filters rows in the browser. The default filter searches columns that have a `sortValue`. Ignored in manual mode: the app owns filtering (e.g. via FilterBar). */
   globalFilter?: string; filterFn?: (row: Row, query: string) => boolean;
   pageSize?: number;            // default 25
   columnRules?: boolean;        // default false
