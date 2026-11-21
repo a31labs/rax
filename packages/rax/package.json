@@ -26,6 +26,7 @@
     "./segmented-control": { "types": "./dist/segmented-control/index.d.ts", "import": "./dist/segmented-control/index.js" },
     "./breadcrumbs": { "types": "./dist/breadcrumbs/index.d.ts", "import": "./dist/breadcrumbs/index.js" },
     "./panel": { "types": "./dist/panel/index.d.ts", "import": "./dist/panel/index.js" },
+    "./app-shell": { "types": "./dist/app-shell/index.d.ts", "import": "./dist/app-shell/index.js" },
     "./stat": { "types": "./dist/stat/index.d.ts", "import": "./dist/stat/index.js" },
     "./key-value-list": { "types": "./dist/key-value-list/index.d.ts", "import": "./dist/key-value-list/index.js" },
     "./empty-state": { "types": "./dist/empty-state/index.d.ts", "import": "./dist/empty-state/index.js" },

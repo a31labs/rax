@@ -1,0 +1,21 @@
+@layer rax {
+  .rax-shell__bar { display: flex; align-items: stretch; gap: 20px; min-height: 56px; padding: 0 16px; background: var(--rax-surface); border-bottom: 1px solid var(--rax-line); }
+  .rax-shell__brand { align-self: center; display: flex; align-items: center; gap: 8px; font-weight: 600; flex: none; }
+  .rax-nav { display: flex; gap: 4px; flex: 1 1 0; min-width: 0; contain: inline-size; overflow-x: auto; }
+  .rax-nav__item { display: flex; }
+  .rax-nav__link {
+    display: inline-grid; align-content: center; padding: 0 14px; white-space: nowrap; text-decoration: none;
+    border-top: 3px solid transparent; border-bottom: 3px solid transparent; border-radius: var(--rax-r-ctl) var(--rax-r-ctl) 0 0;
+    font-size: var(--rax-fs); font-weight: 500; color: var(--rax-ink-2);
+    transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
+  }
+  .rax-nav__link:is(:hover, [data-state="hover"]) { background: var(--rax-surface-2); color: var(--rax-ink); }
+  .rax-nav__link:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-nav__link[aria-current="page"] { color: var(--rax-ink); font-weight: 600; border-bottom-color: var(--rax-focus); }
+  .rax-nav__link > span::after { content: attr(data-label); display: block; height: 0; visibility: hidden; font-weight: 600; overflow: hidden; }
+  .rax-shell__actions { align-self: center; margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+  .rax-shell__main { padding: 24px 16px; }
+
+  @media (max-width: 639px) { .rax-nav { scrollbar-width: none; } }
+  @media (prefers-reduced-motion: reduce) { .rax-nav__link { transition: none; } }
+}
