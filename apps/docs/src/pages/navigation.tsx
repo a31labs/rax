@@ -39,17 +39,17 @@ export function NavigationPage() {
       <Frames><Demo /></Frames>
       <h3>Hover and focus (forced)</h3>
       <Frames>
-        <Tabs value="a" onValueChange={() => {}} items={[{ value: "a", label: "Selected" }, { value: "b", label: "Hover", state: "hover" }, { value: "c", label: "Focus", state: "focus" }]} />
+        <Tabs value="a" onValueChange={() => {}} items={[{ value: "a", label: "Selected" }, { value: "b", label: "Hover", attrs: { "data-state": "hover" } }, { value: "c", label: "Focus", attrs: { "data-state": "focus" } }]} />
       </Frames>
       <h2>Segmented control</h2>
       <Frames>
         <div style={col}>
-          <SegmentedControl label="Text" value="all" onValueChange={() => {}} items={[{ value: "all", label: "Selected" }, { value: "h", label: "Hover", state: "hover" }, { value: "f", label: "Focus", state: "focus" }]} />
-          <SegmentedControl label="Icons" value="list" onValueChange={() => {}} items={[{ value: "list", label: <List aria-hidden />, ariaLabel: "List view" }, { value: "grid", label: <LayoutGrid aria-hidden />, ariaLabel: "Grid view (hover)", state: "hover" }]} />
+          <SegmentedControl label="Text" value="all" onValueChange={() => {}} items={[{ value: "all", label: "Selected" }, { value: "h", label: "Hover", attrs: { "data-state": "hover" } }, { value: "f", label: "Focus", attrs: { "data-state": "focus" } }]} />
+          <SegmentedControl label="Icons" value="list" onValueChange={() => {}} items={[{ value: "list", label: <List aria-hidden />, ariaLabel: "List view" }, { value: "grid", label: <LayoutGrid aria-hidden />, ariaLabel: "Grid view (hover)", attrs: { "data-state": "hover" } }]} />
         </div>
       </Frames>
       <h2>Breadcrumbs</h2>
-      <Frames><Breadcrumbs items={[{ label: "Production", href: "#/navigation" }, { label: "Services" }]} /></Frames>
+      <Frames><Breadcrumbs items={[{ label: "Production", href: "#/navigation" }, { label: "Hover", href: "#/navigation", attrs: { "data-state": "hover" } }, { label: "Focus", href: "#/navigation", attrs: { "data-state": "focus" } }, { label: "Services" }]} /></Frames>
       <pre><code>{`<Tabs value={v} onValueChange={setV} items={[{ value: "a", label: "Overview" }]}>
   <TabPanel value="a">…</TabPanel>
 </Tabs>

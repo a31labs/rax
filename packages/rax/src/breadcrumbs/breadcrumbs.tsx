@@ -1,11 +1,11 @@
-import { Fragment } from "react";
+import { Fragment, type ComponentProps } from "react";
 import { cx } from "../lib/cx";
 
-export type BreadcrumbsProps = { items: { label: string; href?: string }[]; className?: string };
+export type BreadcrumbsProps = { items: { label: string; href?: string; attrs?: Record<`data-${string}`, string> }[] } & Omit<ComponentProps<"nav">, "children">;
 
-export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, className, ...rest }: BreadcrumbsProps) {
   return (
-    <nav aria-label="Breadcrumb" className={cx("rax-crumbs", className)}>
+    <nav aria-label="Breadcrumb" {...rest} className={cx("rax-crumbs", className)}>
       <ol>
         {items.map((it, i) => {
           const last = i === items.length - 1;
@@ -14,7 +14,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
               {i > 0 && <li aria-hidden className="rax-crumbs__sep">/</li>}
               <li>{last || !it.href
                 ? <span aria-current={last ? "page" : undefined} className={last ? "rax-crumbs__current" : undefined}>{it.label}</span>
-                : <a href={it.href}>{it.label}</a>}</li>
+                : <a href={it.href} {...it.attrs}>{it.label}</a>}</li>
             </Fragment>
           );
         })}

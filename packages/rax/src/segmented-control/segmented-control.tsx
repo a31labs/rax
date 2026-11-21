@@ -1,13 +1,13 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
 
 export type SegmentedControlProps<T extends string> = {
   value: T; onValueChange: (v: T) => void;
-  items: { value: T; label: ReactNode; ariaLabel?: string; state?: "hover" | "focus" }[];
+  items: { value: T; label: ReactNode; ariaLabel?: string; attrs?: Record<`data-${string}`, string> }[];
   label: string; className?: string;
-};
+} & Omit<ComponentProps<typeof ToggleGroup>, "value" | "onValueChange" | "className" | "children" | "aria-label">;
 
 export function SegmentedControl<T extends string>({ value, onValueChange, items, label, className, ...rest }: SegmentedControlProps<T>) {
   return (
@@ -20,7 +20,7 @@ export function SegmentedControl<T extends string>({ value, onValueChange, items
       className={cx("rax-seg", className)}
     >
       {items.map((i) => (
-        <Toggle key={i.value} value={i.value} aria-label={i.ariaLabel} data-state={i.state} className="rax-seg__item">{i.label}</Toggle>
+        <Toggle key={i.value} value={i.value} aria-label={i.ariaLabel} {...i.attrs} className="rax-seg__item">{i.label}</Toggle>
       ))}
     </ToggleGroup>
   );
