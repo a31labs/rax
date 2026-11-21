@@ -26,10 +26,21 @@ export function LayoutPage() {
       <Frames>
         <StatGrid>
           <Stat label="Uptime" value="99.98%" />
-          <Stat label="Requests" value="1.28M" />
+          <Stat label="Requests" value="1,284,031" />
           <Stat label="p95 latency" value="182 ms" />
           <Stat label="Errors" value="37" />
         </StatGrid>
+      </Frames>
+      <h3>Narrow container (wrapped, long value)</h3>
+      <Frames>
+        <div style={{ maxWidth: 300 }}>
+          <StatGrid>
+            <Stat label="Uptime" value="99.98%" />
+            <Stat label="Requests" value="1,284,031" />
+            <Stat label="p95 latency" value="182 ms" />
+            <Stat label="Checksum" value="0x9f8a7b6c5d4e3f2a1b0c" />
+          </StatGrid>
+        </div>
       </Frames>
       <h2>KeyValueList</h2>
       <Frames>
