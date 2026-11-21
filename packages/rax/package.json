@@ -40,6 +40,13 @@
     "./skeleton": { "types": "./dist/skeleton/index.d.ts", "import": "./dist/skeleton/index.js" },
     "./separator": { "types": "./dist/separator/index.d.ts", "import": "./dist/separator/index.js" },
     "./alert": { "types": "./dist/alert/index.d.ts", "import": "./dist/alert/index.js" },
+    "./dialog": { "types": "./dist/dialog/index.d.ts", "import": "./dist/dialog/index.js" },
+    "./confirm-dialog": { "types": "./dist/confirm-dialog/index.d.ts", "import": "./dist/confirm-dialog/index.js" },
+    "./popover": { "types": "./dist/popover/index.d.ts", "import": "./dist/popover/index.js" },
+    "./menu": { "types": "./dist/menu/index.d.ts", "import": "./dist/menu/index.js" },
+    "./tooltip": { "types": "./dist/tooltip/index.d.ts", "import": "./dist/tooltip/index.js" },
+    "./toast": { "types": "./dist/toast/index.d.ts", "import": "./dist/toast/index.js" },
+    "./copy-field": { "types": "./dist/copy-field/index.d.ts", "import": "./dist/copy-field/index.js" },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./compat/shadcn.css": "./dist/compat/shadcn.css"
