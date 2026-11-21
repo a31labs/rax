@@ -11,3 +11,10 @@ test("Menu onSelect fires via keyboard", async () => {
   fireEvent.keyDown(screen.getByRole("menuitem", { name: "Delete" }), { key: "Enter" });
   expect(onSelect).toHaveBeenCalled();
 });
+
+test("Menu takes ref and className on its popup", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<Menu ref={ref} className="extra" defaultOpen trigger={<button>Actions</button>} items={[{ label: "Rename", onSelect: () => {} }]} />);
+  expect(ref.current).toBe(screen.getByRole("menu"));
+  expect(ref.current).toHaveClass("rax-menu", "extra");
+});

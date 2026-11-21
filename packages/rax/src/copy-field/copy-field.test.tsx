@@ -24,3 +24,10 @@ test("CopyField shows Copied for 2 seconds", async () => {
   act(() => { vi.advanceTimersByTime(2000); });
   expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
 });
+
+test("CopyField root spreads native props and takes ref", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<CopyField ref={ref} className="extra" data-x="1" label="API key" value="k" />);
+  expect(ref.current).toHaveAttribute("data-x", "1");
+  expect(ref.current).toHaveClass("rax-copy", "extra");
+});

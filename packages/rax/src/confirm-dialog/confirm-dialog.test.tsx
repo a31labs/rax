@@ -35,3 +35,10 @@ test("pending: Escape keeps it open and double click confirms once", async () =>
   release();
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
 });
+
+test("ConfirmDialog takes ref and className on its popup", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<ConfirmDialog ref={ref} className="extra" open onOpenChange={() => {}} {...props} onConfirm={() => {}} />);
+  expect(ref.current).toBe(screen.getByRole("alertdialog"));
+  expect(ref.current).toHaveClass("rax-dialog", "extra");
+});
