@@ -1,0 +1,13 @@
+@layer rax {
+  .rax-alert {
+    display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--rax-r-ctl); font-size: var(--rax-fs); color: var(--rax-ink);
+    --tone: var(--rax-accent); background: var(--rax-accent-soft); border: 1px solid var(--rax-accent-line);
+  }
+  .rax-alert__title { display: block; font-weight: 600; }
+  .rax-alert__icon, .rax-alert__glyph { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--rax-ink); }
+  .rax-alert__glyph { background: var(--tone-ink, currentColor); mask: var(--g) center / contain no-repeat; }
+  .rax-alert--ok { --g: var(--rax-g-ok); --tone-ink: var(--rax-ok-ink); background: var(--rax-ok-soft); border-color: color-mix(in oklab, var(--rax-ok) 30%, transparent); }
+  .rax-alert--warn { --g: var(--rax-g-warn); --tone-ink: var(--rax-warn-ink); background: var(--rax-warn-soft); border-color: color-mix(in oklab, var(--rax-warn) 30%, transparent); }
+  .rax-alert--danger { --g: var(--rax-g-danger); --tone-ink: var(--rax-danger-ink); background: var(--rax-danger-soft); border-color: color-mix(in oklab, var(--rax-danger) 30%, transparent); }
+  @media (forced-colors: active) { .rax-alert__glyph { background: CanvasText; } }
+}

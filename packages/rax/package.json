@@ -26,6 +26,12 @@
     "./textarea": { "types": "./dist/textarea/index.d.ts", "import": "./dist/textarea/index.js" },
     "./input": { "types": "./dist/input/index.d.ts", "import": "./dist/input/index.js" },
     "./field": { "types": "./dist/field/index.d.ts", "import": "./dist/field/index.js" },
+    "./badge": { "types": "./dist/badge/index.d.ts", "import": "./dist/badge/index.js" },
+    "./kbd": { "types": "./dist/kbd/index.d.ts", "import": "./dist/kbd/index.js" },
+    "./avatar": { "types": "./dist/avatar/index.d.ts", "import": "./dist/avatar/index.js" },
+    "./skeleton": { "types": "./dist/skeleton/index.d.ts", "import": "./dist/skeleton/index.js" },
+    "./separator": { "types": "./dist/separator/index.d.ts", "import": "./dist/separator/index.js" },
+    "./alert": { "types": "./dist/alert/index.d.ts", "import": "./dist/alert/index.js" },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./compat/shadcn.css": "./dist/compat/shadcn.css"

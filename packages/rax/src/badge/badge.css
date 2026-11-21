@@ -1,0 +1,14 @@
+@layer rax {
+  .rax-badge {
+    display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box;
+    border-radius: var(--rax-r-badge); font-size: var(--rax-fs-sm); font-weight: 600; white-space: nowrap;
+    background: var(--rax-surface); color: var(--rax-ink-2); border: 1px solid var(--rax-line-strong);
+  }
+  .rax-badge__glyph { flex: none; width: 0.95em; height: 0.95em; background: currentColor; mask: var(--g) center / contain no-repeat; }
+  .rax-badge--ok { --g: var(--rax-g-ok); background: var(--rax-ok-soft); color: var(--rax-ok-ink); border-color: transparent; }
+  .rax-badge--warn { --g: var(--rax-g-warn); background: var(--rax-warn-soft); color: var(--rax-warn-ink); border-color: transparent; }
+  .rax-badge--danger { --g: var(--rax-g-danger); background: var(--rax-danger-soft); color: var(--rax-danger-ink); border-color: transparent; }
+  .rax-badge--idle { --g: var(--rax-g-idle); background: var(--rax-surface-3); color: var(--rax-ink-2); border-color: transparent; }
+  .rax-badge--accent { background: var(--rax-accent-soft); color: var(--rax-ink); border-color: var(--rax-accent-line); }
+  @media (forced-colors: active) { .rax-badge__glyph { background: CanvasText; } }
+}
