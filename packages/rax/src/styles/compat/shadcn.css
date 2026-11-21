@@ -1,0 +1,32 @@
+:root {
+  --background: var(--rax-bg);
+  --foreground: var(--rax-ink);
+  --card: var(--rax-surface);
+  --card-foreground: var(--rax-ink);
+  --popover: var(--rax-surface);
+  --popover-foreground: var(--rax-ink);
+  --primary: var(--rax-accent);
+  --primary-foreground: var(--rax-accent-ink);
+  --secondary: var(--rax-surface-2);
+  --secondary-foreground: var(--rax-ink);
+  --muted: var(--rax-surface-2);
+  --muted-foreground: var(--rax-ink-2);
+  --accent: var(--rax-surface-3);
+  --accent-foreground: var(--rax-ink);
+  --destructive: var(--rax-danger);
+  --destructive-foreground: var(--rax-ink);
+  --border: var(--rax-line);
+  --input: var(--rax-edge);
+  --ring: var(--rax-focus);
+  --radius: var(--rax-r-ctl);
+  --font-sans: var(--rax-font);
+  --font-mono: var(--rax-mono);
+  --sidebar: var(--rax-surface);
+  --sidebar-foreground: var(--rax-ink);
+  --sidebar-primary: var(--rax-accent);
+  --sidebar-primary-foreground: var(--rax-accent-ink);
+  --sidebar-accent: var(--rax-surface-3);
+  --sidebar-accent-foreground: var(--rax-ink);
+  --sidebar-border: var(--rax-line);
+  --sidebar-ring: var(--rax-focus);
+}
