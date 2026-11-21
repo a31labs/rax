@@ -1,4 +1,24 @@
 import type { ComponentType } from "react";
+import { SearchInputPage } from "./pages/search-input";
+import { ComboboxPage } from "./pages/combobox";
+import { TagInputPage } from "./pages/tag-input";
+import { ColorInputPage } from "./pages/color-input";
+import { FileDropPage } from "./pages/file-drop";
+import { TileGroupPage } from "./pages/tile-group";
+import { ChipGroupPage } from "./pages/chip-group";
+import { ThemeTogglePage } from "./pages/theme-toggle";
+import { StepsPage } from "./pages/steps";
+import { TimelinePage } from "./pages/timeline";
+import { ProgressPage } from "./pages/progress";
+import { SparklinePage } from "./pages/sparkline";
+import { BarListPage } from "./pages/bar-list";
+import { CodeBlockPage } from "./pages/code-block";
+import { RelativeTimePage } from "./pages/relative-time";
+import { AccordionPage } from "./pages/accordion";
+import { CardPage } from "./pages/card";
+import { DrawerPage } from "./pages/drawer";
+import { SelectionBarPage } from "./pages/selection-bar";
+import { SortableListPage } from "./pages/sortable-list";
 import { AlertPage } from "./pages/alert";
 import { AppShellPage } from "./pages/app-shell";
 import { AvatarPage } from "./pages/avatar";
@@ -91,6 +111,26 @@ export const pages: DocPage[] = [
   c("data-table", "Data table", "Data", "Sorting, filtering, selection and paging, on the client or the server.", DataTablePage),
   c("filter-bar", "Filter bar", "Data", "One row of filters above a table.", FilterBarPage),
   c("pagination", "Pagination", "Data", "Moves through pages of results.", PaginationPage),
+  c("search-input", "Search input", "Forms", "Text entry for filtering a list. Escape clears.", SearchInputPage),
+  c("combobox", "Combobox", "Forms", "Type to find one or several values in a longer list.", ComboboxPage),
+  c("tag-input", "Tag input", "Forms", "Free-form values entered as removable tags.", TagInputPage),
+  c("color-input", "Color input", "Forms", "A hex colour with a swatch.", ColorInputPage),
+  c("file-drop", "File drop", "Forms", "Drop or choose files, with type and size limits.", FileDropPage),
+  c("tile-group", "Tile group", "Forms", "One choice from a few options that need a description.", TileGroupPage),
+  c("chip-group", "Chip group", "Forms", "Pick several topics or filters, optionally ranked.", ChipGroupPage),
+  c("theme-toggle", "Theme toggle", "Actions", "Switches the page between light, dark and system.", ThemeTogglePage),
+  c("steps", "Steps", "Navigation", "Progress through a fixed sequence.", StepsPage),
+  c("timeline", "Timeline", "Display", "Activity over time, newest first.", TimelinePage),
+  c("progress", "Progress", "Display", "How far a task has come, or that it is running.", ProgressPage),
+  c("sparkline", "Sparkline", "Display", "A tiny trend line beside a figure.", SparklinePage),
+  c("bar-list", "Bar list", "Display", "Ranked values with proportional bars.", BarListPage),
+  c("code-block", "Code block", "Display", "A snippet with a copy button.", CodeBlockPage),
+  c("relative-time", "Relative time", "Display", "A time such as 5 minutes ago, with the exact date on hover.", RelativeTimePage),
+  c("accordion", "Accordion", "Layout", "Show and hide sections of content.", AccordionPage),
+  c("card", "Card", "Layout", "A linked or static summary of one item, in a grid.", CardPage),
+  c("drawer", "Drawer", "Overlays", "A sheet from the left or right edge. Focus is trapped.", DrawerPage),
+  c("selection-bar", "Selection bar", "Data", "Bulk actions for the current selection.", SelectionBarPage),
+  c("sortable-list", "Sortable list", "Data", "Reorder rows by drag or keyboard.", SortableListPage),
   { section: "screens", slug: "workspace", title: "Workspace", description: "A service dashboard built only from Rax.", Component: WorkspaceScreen },
   { section: "screens", slug: "inbox", title: "Inbox", description: "A local mail catcher: list, preview and tabs.", Component: InboxScreen },
   { section: "foundations", slug: "tokens", title: "Tokens", description: "Colour roles with their live values and contrast.", Component: Tokens },
@@ -101,6 +141,7 @@ export const pages: DocPage[] = [
 const OLD: Record<string, string> = {
   choices: "components/checkbox", display: "components/badge", navigation: "components/tabs",
   layout: "components/panel", overlays: "components/dialog",
+  inputs: "components/search-input", disclosure: "components/accordion", "data-display": "components/progress", collections: "components/tile-group",
 };
 
 export const href = (p: DocPage) => `#/${p.section}/${p.slug}`;

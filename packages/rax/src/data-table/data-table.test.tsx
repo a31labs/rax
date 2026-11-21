@@ -1,7 +1,8 @@
 import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
-import { type Column, DataTable } from "./data-table";
+import { afterEach, expect, test, vi } from "vitest";
+import { type Column, DataTable, safeHref } from "./data-table";
+import { parseLayout } from "./use-table-layout";
 
 type Row = { id: string; name: string; desc: string; p95: number | null };
 const rows: Row[] = [
@@ -166,4 +167,92 @@ test("without a density prop the table inherits an ancestor's density", () => {
 test("manual mode footer counts selections from other server pages", () => {
   render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} manual={manualProps()} selectable selected={new Set(["auth", "on-page-2"])} onSelectedChange={() => {}} />);
   expect(screen.getByText("2 selected")).toBeInTheDocument();
+});
+
+afterEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
+type Wide = Row & { region: string };
+const wide: Wide[] = rows.map((r, i) => ({ ...r, region: ["eu", "us", "ap"][i]! }));
+const wideCols: Column<Wide>[] = [
+  ...(cols as Column<Wide>[]),
+  { id: "region", header: "Region", cell: (r) => r.region, hideable: true, defaultHidden: true },
+];
+const headerNames = () => screen.getAllByRole("columnheader").map((h) => h.textContent);
+
+test("firstSort desc sorts descending on the first click", async () => {
+  const c: Column<Row>[] = [cols[0]!, { ...cols[1]!, firstSort: "desc" }];
+  render(<DataTable label="Services" rows={rows} columns={c} getRowId={(r) => r.id} />);
+  await userEvent.click(screen.getByRole("button", { name: /p95/ }));
+  expect(screen.getByRole("columnheader", { name: /p95/ })).toHaveAttribute("aria-sort", "descending");
+});
+
+test("Columns menu shows hideable columns, respects defaultHidden, persists and resets", async () => {
+  const { unmount } = render(<DataTable label="Services" storageKey="svc" rows={wide} columns={wideCols} getRowId={(r) => r.id} />);
+  expect(headerNames()).toEqual(["Service", "p95"]);
+  await userEvent.click(screen.getByRole("button", { name: "Columns" }));
+  const group = await screen.findByRole("group", { name: "Services columns" });
+  expect(within(group).queryByRole("checkbox", { name: "Service" })).toBeNull(); // first column is never hideable
+  await userEvent.click(within(group).getByRole("checkbox", { name: "Region" }));
+  expect(headerNames()).toEqual(["Service", "p95", "Region"]);
+  expect(JSON.parse(localStorage.getItem("rax-table:svc")!).hidden).toEqual([]);
+  unmount();
+  render(<DataTable label="Services" storageKey="svc" rows={wide} columns={wideCols} getRowId={(r) => r.id} />);
+  expect(headerNames()).toEqual(["Service", "p95", "Region"]); // restored
+  await userEvent.click(screen.getByRole("button", { name: "Columns" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Reset columns" }));
+  expect(headerNames()).toEqual(["Service", "p95"]);
+});
+
+test("stored layout is validated", () => {
+  expect(parseLayout("not json")).toBeNull();
+  expect(parseLayout(JSON.stringify({ widths: { a: 120, b: "x", c: -1 }, hidden: ["r", 3] }))).toEqual({ widths: { a: 120 }, hidden: ["r"] });
+  expect(parseLayout(JSON.stringify({}))).toEqual({ widths: {}, hidden: null });
+});
+
+test("resize handles: arrow keys switch to fixed widths, double-click returns to automatic", async () => {
+  render(<DataTable label="Services" resizable rows={rows} columns={cols} getRowId={(r) => r.id} />);
+  const handle = screen.getByRole("separator", { name: "Resize Service column" });
+  expect(handle).toHaveAttribute("aria-valuetext", "Automatic width");
+  expect(screen.getByRole("table")).not.toHaveClass("rax-table--fixed");
+  handle.focus();
+  await userEvent.keyboard("{ArrowRight}");
+  // jsdom measures 0px, so the column starts at the 64px minimum
+  expect(handle).toHaveAttribute("aria-valuenow", "80");
+  expect(screen.getByRole("table")).toHaveClass("rax-table--fixed");
+  await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+  expect(handle).toHaveAttribute("aria-valuenow", "64"); // clamped
+  await userEvent.dblClick(handle);
+  expect(screen.getByRole("table")).not.toHaveClass("rax-table--fixed");
+});
+
+test("rowHref: row clicks navigate, modifier and middle clicks open a tab, controls keep their meaning", async () => {
+  const nav = vi.fn();
+  const open = vi.spyOn(window, "open").mockReturnValue(null);
+  render(<DataTable label="Services" selectable rows={rows} columns={cols} getRowId={(r) => r.id} rowHref={(r) => `/s/${r.id}`} onRowNavigate={nav} />);
+  const row = screen.getByRole("row", { name: /search/ });
+  expect(within(row).getByRole("link", { name: "search" })).toHaveAttribute("href", "/s/search");
+  await userEvent.click(within(row).getAllByRole("cell")[2]!);
+  expect(nav).toHaveBeenCalledWith("/s/search", rows[2]);
+  await userEvent.click(within(row).getByRole("link"));
+  expect(nav).toHaveBeenCalledTimes(2); // the link routes through onRowNavigate too
+  const user = userEvent.setup(); // modifier state lives in one session
+  await user.keyboard("{Control>}");
+  await user.click(within(row).getAllByRole("cell")[2]!);
+  await user.keyboard("{/Control}");
+  expect(open).toHaveBeenCalledWith("/s/search", "_blank", "noopener");
+  await userEvent.pointer({ keys: "[MouseMiddle]", target: within(row).getAllByRole("cell")[2]! });
+  expect(open).toHaveBeenCalledTimes(2);
+  await userEvent.click(within(row).getByRole("checkbox"));
+  expect(nav).toHaveBeenCalledTimes(2); // selecting is not navigating
+});
+
+test("rowHref only accepts http(s) and relative URLs", async () => {
+  expect(safeHref("/s/a")).toBe("/s/a");
+  expect(safeHref("https://example.com/x")).toBe("https://example.com/x");
+  for (const bad of ["javascript:alert(1)", " JavaScript:alert(1)", "data:text/html,x", "vbscript:x"]) expect(safeHref(bad), bad).toBeUndefined();
+  const nav = vi.fn();
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} rowHref={() => "javascript:alert(1)"} onRowNavigate={nav} />);
+  const row = screen.getByRole("row", { name: /auth/ });
+  expect(within(row).queryByRole("link")).toBeNull();
+  await userEvent.click(within(row).getAllByRole("cell")[1]!);
+  expect(nav).not.toHaveBeenCalled();
 });

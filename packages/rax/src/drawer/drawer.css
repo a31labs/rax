@@ -1,0 +1,24 @@
+@layer rax {
+  /* the viewport only carries Base UI's swipe handlers; presses outside the sheet fall through to the scrim */
+  .rax-drawer-viewport { position: fixed; inset: 0; z-index: 51; display: flex; justify-content: flex-end; pointer-events: none; }
+  .rax-drawer-viewport--left { justify-content: flex-start; }
+  .rax-drawer {
+    --rax-drawer-off: 100%;
+    pointer-events: auto; box-sizing: border-box; width: min(400px, calc(100vw - 32px)); height: 100%; display: flex; flex-direction: column;
+    background: var(--rax-surface); color: var(--rax-ink); border-left: 1px solid var(--rax-line); box-shadow: var(--rax-shadow-float); outline: 0;
+    transform: translateX(var(--drawer-swipe-movement-x, 0px)); transition: transform 200ms ease-out, opacity 200ms ease-out;
+  }
+  .rax-drawer--left { --rax-drawer-off: -100%; border-left: 0; border-right: 1px solid var(--rax-line); }
+  .rax-drawer[data-starting-style], .rax-drawer[data-ending-style] { transform: translateX(var(--rax-drawer-off)); }
+  .rax-drawer[data-swiping] { transition: none; }
+  .rax-drawer__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--rax-line); }
+  .rax-drawer__heading { display: grid; gap: 4px; min-width: 0; padding-top: 6px; }
+  .rax-drawer__title { margin: 0; font-size: var(--rax-fs-h); font-weight: 700; line-height: 1.25; }
+  .rax-drawer__desc { margin: 0; color: var(--rax-ink-2); font-size: var(--rax-fs); }
+  .rax-drawer__body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px; }
+  .rax-drawer__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--rax-line); }
+  @media (prefers-reduced-motion: reduce) {
+    .rax-drawer { transition: opacity 100ms ease; }
+    .rax-drawer[data-starting-style], .rax-drawer[data-ending-style] { transform: none; opacity: 0; }
+  }
+}

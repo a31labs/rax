@@ -1,0 +1,29 @@
+@layer rax {
+  /* vertical is the base; horizontal applies only from 481px, so narrow screens always stack */
+  .rax-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .rax-steps__item { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding-bottom: 20px; }
+  .rax-steps__item:last-child { padding-bottom: 0; }
+  .rax-steps__item:not(:last-child)::after { content: ""; position: absolute; left: 11.5px; top: 30px; bottom: 6px; width: 1px; background: var(--rax-line); }
+  .rax-steps__item--done:not(:last-child)::after { background: var(--rax-accent); }
+  .rax-steps__marker {
+    box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font-size: var(--rax-fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
+    border: 1px solid var(--rax-edge); color: var(--rax-ink-2); background: var(--rax-surface);
+  }
+  .rax-steps__marker svg { width: 14px; height: 14px; }
+  .rax-steps__item--done .rax-steps__marker { background: var(--rax-accent); border-color: var(--rax-accent); color: var(--rax-accent-ink); }
+  .rax-steps__item--current .rax-steps__marker { border: 2px solid var(--rax-accent); color: var(--rax-ink); }
+  .rax-steps__text { display: grid; gap: 2px; min-width: 0; padding-top: 1px; }
+  .rax-steps__label { font-weight: 500; color: var(--rax-ink); }
+  .rax-steps__item--current .rax-steps__label { font-weight: 600; }
+  .rax-steps__desc { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .rax-steps__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (min-width: 481px) {
+    .rax-steps--horizontal { flex-direction: row; }
+    .rax-steps--horizontal .rax-steps__item { flex: 1; grid-template-columns: 24px; gap: 8px; padding: 0 8px 0 0; }
+    .rax-steps--horizontal .rax-steps__item:last-child { flex: 0 1 auto; }
+    .rax-steps--horizontal .rax-steps__item:not(:last-child)::after { left: 32px; right: 8px; top: 11.5px; bottom: auto; width: auto; height: 1px; }
+    .rax-steps--horizontal .rax-steps__text { grid-column: 1 / -1; width: max-content; max-width: 100%; }
+  }
+  @media (forced-colors: active) { .rax-steps__item--done .rax-steps__marker { background: Highlight; color: HighlightText; } }
+}

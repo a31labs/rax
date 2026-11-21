@@ -64,6 +64,21 @@ function Paged() {
   return <DataTable {...base} pageSize={3} selectable selected={selected} onSelectedChange={setSelected} />;
 }
 
+const layoutColumns: Column<Service>[] = columns.map((c) =>
+  c.id === "region" ? { ...c, hideable: true } : c.id === "req" ? { ...c, hideable: true, firstSort: "desc" } : c.id === "p95" ? { ...c, hideable: true, defaultHidden: true } : c);
+
+function Layout() {
+  const [opened, setOpened] = useState<string | null>(null);
+  return (
+    <div className="docs-stack docs-stack--fill">
+      <p className="docs-note">Drag a header edge (or focus it and use the arrow keys) to resize; double-click resets. The Columns menu hides columns (p95 starts hidden), Requests sorts descending first, and the layout is stored under <code>storageKey</code>.</p>
+      <DataTable {...base} label="Services" title="Services" columns={layoutColumns} resizable storageKey="docs-services"
+        rowHref={(s) => `#/services/${s.id}`} onRowNavigate={(_, s) => setOpened(s.id)} />
+      <p role="status">{opened ? `Opened ${opened} (Ctrl/⌘-click or middle-click opens a new tab)` : "Click a row to open it."}</p>
+    </div>
+  );
+}
+
 type Sort = { id: string; desc: boolean } | null;
 const SERVER_PAGE = 3;
 // Fake server: filters, sorts and slices on a timer.
@@ -107,8 +122,13 @@ function ServerData() {
 export function DataTablePage() {
   return (
     <ComponentPage
-      inUse={<Interactive />}
-      variants={<DataTable {...base} label="Compact services" density="compact" columnRules />}
+      inUse={<Layout />}
+      variants={
+        <div className="docs-stack docs-stack--fill">
+          <DataTable {...base} label="Compact services" density="compact" columnRules />
+          <DataTable {...base} label="Missing values" columns={[columns[0]!, columns[4]!]} />
+        </div>
+      }
       states={
         <div className="docs-stack docs-stack--fill">
           <DataTable {...base} label="Loading services" state="loading" selectable />
@@ -120,19 +140,27 @@ export function DataTablePage() {
 
 const columns: Column<Service>[] = [
   { id: "name", header: "Service", cell: (s) => s.name, subtitle: (s) => s.desc, sortValue: (s) => s.name },
-  { id: "p95", header: "p95", cell: (s) => s.p95 == null ? null : \`\${s.p95} ms\`, sortValue: (s) => s.p95, numeric: true },
+  { id: "req", header: "Requests", cell: (s) => s.req, sortValue: (s) => s.req, numeric: true, firstSort: "desc", hideable: true },
+  { id: "p95", header: "p95", cell: (s) => s.p95 == null ? null : \`\${s.p95} ms\`, sortValue: (s) => s.p95, numeric: true, hideable: true, defaultHidden: true },
 ];
 
 <DataTable label="Services" rows={rows} columns={columns} getRowId={(s) => s.id}
   state={isLoading ? "loading" : error ? "error" : "ready"} error="Could not load services." onRetry={refetch}
   empty={{ title: "No services yet", action: <Button>New service</Button> }}
   selectable selected={selected} onSelectedChange={setSelected}
-  globalFilter={query} pageSize={25} />
+  globalFilter={query} pageSize={25}
+  resizable storageKey="services" rowHref={(s) => \`/services/\${s.id}\`} onRowNavigate={(href) => router.push(href)} />
 
 // server data: rows render as given, the table reports sort and page intent
 <DataTable label="Services" rows={pageRows} columns={columns} getRowId={(s) => s.id}
   manual={{ sort, onSortChange: setSort, page, pageCount, onPageChange: setPage, total }} />`}
     >
+      <Section title="Filtering, loading and error" note="Type to filter and switch the table state. Selection survives filtering.">
+        <Interactive />
+      </Section>
+      <Section title="Selection across filtering" note="Filtered to us-east with worker (eu-central) and webhooks selected: the header checkbox is mixed and acts on visible rows only.">
+        <DataTable {...base} label="Filtered services" selectable selected={new Set(["worker", "webhooks"])} onSelectedChange={() => {}} globalFilter="us-east" />
+      </Section>
       <Section title="Pages" note="Three rows per page. Selection survives paging.">
         <Paged />
       </Section>

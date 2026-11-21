@@ -13,7 +13,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { ChevronUp } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useMemo, useRef, useState } from "react";
 import { Alert } from "../alert";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
@@ -21,7 +21,9 @@ import { EmptyState } from "../empty-state";
 import { cx } from "../lib/cx";
 import { Pagination } from "../pagination";
 import { Panel, type PanelProps } from "../panel";
+import { Popover } from "../popover";
 import { Skeleton } from "../skeleton";
+import { useTableLayout } from "./use-table-layout";
 
 export type Column<Row> = {
   id: string; header: string;
@@ -29,6 +31,9 @@ export type Column<Row> = {
   sortValue?: (row: Row) => string | number | null | undefined; // presence = sortable
   numeric?: boolean;                                              // right-aligned, tabular
   subtitle?: (row: Row) => ReactNode;                             // first column only, inline
+  firstSort?: "asc" | "desc";                                     // direction of the first click, default asc
+  hideable?: boolean;                                             // listed in the Columns menu (never the first column)
+  defaultHidden?: boolean;                                        // hidden until the user shows it
 };
 
 export type DataTableProps<Row> = {
@@ -48,6 +53,14 @@ export type DataTableProps<Row> = {
     page: number; pageCount: number; onPageChange: (p: number) => void; total: number;
   };
   label: string;                // accessible table name
+  /** Drag (or arrow keys on) the header edge to set column widths; double-click an edge to go back to automatic widths. */
+  resizable?: boolean;
+  /** Persists column widths and visibility in localStorage under `rax-table:<storageKey>`. */
+  storageKey?: string;
+  /** Makes whole rows links. Ctrl/⌘/Shift-click and middle-click open a new tab. */
+  rowHref?: (row: Row) => string | undefined;
+  /** Client-side navigation for plain clicks (e.g. a router's push). Default: `location.assign`. */
+  onRowNavigate?: (href: string, row: Row) => void;
 } & Omit<PanelProps, "children" | "footer" | "flush">;
 
 const features = tableFeatures({
@@ -68,11 +81,32 @@ const compare = (a: Value, b: Value) =>
   typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true });
 const isEmpty = (v: unknown) => v == null || v === "" || v === false;
 const NO_SELECTION = new Set<string>();
+const MIN_W = 64, MAX_W = 800, KEY_STEP = 16;
+const clampW = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
+// clicks on these keep their own meaning inside a linked row
+const INTERACTIVE = "a, button, input, select, textarea, label, [role=checkbox], [role=separator]";
+const newTab = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey;
+// rowHref may come from user data: only http(s) and relative URLs become links (no javascript:, data:, ...)
+export const safeHref = (href: string | undefined) => {
+  if (!href) return undefined;
+  try { return ["http:", "https:"].includes(new URL(href, location.href).protocol) ? href : undefined; } catch { return undefined; }
+};
 
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
-  globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label, className, ...rest
+  globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label,
+  resizable, storageKey, rowHref, onRowNavigate, actions, className, ...rest
 }: DataTableProps<Row>) {
+  const [layout, setLayout] = useTableLayout(storageKey);
+  const [drag, setDrag] = useState<{ id: string; width: number } | null>(null);
+  const thRefs = useRef(new Map<string, HTMLTableCellElement>());
+  const hiddenIds = new Set(layout.hidden ?? columns.filter((c) => c.defaultHidden).map((c) => c.id));
+  const hideable = columns.filter((c, i) => i > 0 && c.hideable);
+  const shown = columns.filter((c, i) => i === 0 || !(c.hideable && hiddenIds.has(c.id)));
+  const widthOf = (id: string) => (drag?.id === id ? drag.width : layout.widths[id]);
+  // automatic layout until the first resize; from then on every shown column has a width and a filler takes the rest
+  const fixed = !!resizable && shown.some((c) => widthOf(c.id) != null);
+  const customised = layout.hidden !== null || Object.keys(layout.widths).length > 0;
   const defs = useMemo<ColumnDef<typeof features, Row>[]>(() => columns.map((c) => ({
     id: c.id,
     header: c.header,
@@ -80,7 +114,7 @@ export function DataTable<Row extends RowData>({
     accessorFn: (r: Row) => c.sortValue?.(r) ?? undefined,
     enableSorting: !!c.sortValue,
     sortUndefined: "last",
-    sortDescFirst: false,
+    sortDescFirst: c.firstSort === "desc",
     sortFn: (a: TRow<typeof features, Row>, b: TRow<typeof features, Row>, id: string) => compare(a.getValue<Value>(id), b.getValue<Value>(id)),
   })), [columns]);
 
@@ -114,7 +148,46 @@ export function DataTable<Row extends RowData>({
   const selectedCount = manual ? selected.size : rows.filter((r) => selected.has(getRowId(r))).length;
   const hidden = manual ? 0 : selectedCount - visibleSelected;
   const allVisible = visibleIds.length > 0 && visibleSelected === visibleIds.length;
-  const colSpan = columns.length + (selectable ? 1 : 0);
+  const colSpan = shown.length + (selectable ? 1 : 0) + (fixed ? 1 : 0);
+  const filler = fixed && <td className="rax-col-fill" aria-hidden="true" />;
+
+  // widths of every shown column, measuring the ones still on automatic layout
+  const frozenWidths = () => {
+    const w = { ...layout.widths };
+    for (const c of shown) w[c.id] ??= clampW(thRefs.current.get(c.id)?.getBoundingClientRect().width ?? 0);
+    return w;
+  };
+  const resetWidths = () => setLayout({ ...layout, widths: {} });
+  const startResize = (id: string, e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const base = frozenWidths(), startX = e.clientX, start = base[id]!, el = e.currentTarget;
+    let width = start;
+    setLayout({ ...layout, widths: base });
+    el.setPointerCapture?.(e.pointerId);
+    const move = (ev: PointerEvent) => { width = clampW(start + ev.clientX - startX); setDrag({ id, width }); };
+    const up = () => {
+      el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+      setDrag(null);
+      setLayout({ ...layout, widths: { ...base, [id]: width } }); // committed once, so storage is written once per drag
+    };
+    el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  };
+  const keyResize = (id: string, e: KeyboardEvent) => {
+    const step = e.key === "ArrowRight" ? KEY_STEP : e.key === "ArrowLeft" ? -KEY_STEP : 0;
+    if (!step) return;
+    e.preventDefault();
+    const base = frozenWidths();
+    setLayout({ ...layout, widths: { ...base, [id]: clampW(base[id]! + step) } });
+  };
+  const toggleColumn = (id: string, on: boolean) =>
+    setLayout({ ...layout, hidden: on ? [...hiddenIds].filter((h) => h !== id) : [...hiddenIds, id] });
+
+  const go = (href: string, row: Row, tab: boolean) => {
+    if (tab) window.open(href, "_blank", "noopener");
+    else if (onRowNavigate) onRowNavigate(href, row);
+    else location.assign(href);
+  };
 
   const toggleAll = () => {
     const next = new Set(selected);
@@ -135,7 +208,8 @@ export function DataTable<Row extends RowData>({
     body = Array.from({ length: 5 }, (_, i) => (
       <tr key={i}>
         {selectable && <td className="rax-col-check" />}
-        {columns.map((c) => <td key={c.id} className={cx(c.numeric && "rax-num")}><Skeleton className="rax-table__skeleton" width={c.numeric ? "48px" : "60%"} /></td>)}
+        {shown.map((c) => <td key={c.id} className={cx(c.numeric && "rax-num")}><Skeleton className="rax-table__skeleton" width={c.numeric ? "48px" : "60%"} /></td>)}
+        {filler}
       </tr>
     ));
   } else if (state === "error") {
@@ -151,23 +225,37 @@ export function DataTable<Row extends RowData>({
   } else {
     body = pageRows.map((r) => {
       const isSel = selectable && selected.has(r.id);
+      const href = safeHref(rowHref?.(r.original));
+      const link = href ? {
+        className: "rax-row-link",
+        onClick: (e: MouseEvent) => { if (!(e.target as Element).closest(INTERACTIVE) && !getSelection()?.toString()) go(href, r.original, newTab(e)); },
+        onAuxClick: (e: MouseEvent) => { if (e.button === 1 && !(e.target as Element).closest(INTERACTIVE)) go(href, r.original, true); },
+      } : {};
       return (
-        <tr key={r.id} aria-selected={selectable ? isSel : undefined}>
+        <tr key={r.id} aria-selected={selectable ? isSel : undefined} {...link}>
           {selectable && (
             <td className="rax-col-check">
               <Checkbox aria-label={`Select ${String(columns[0]?.sortValue?.(r.original) ?? r.id)}`} checked={isSel} onCheckedChange={(on) => toggle(r.id, on)} />
             </td>
           )}
-          {columns.map((c, i) => {
+          {shown.map((c, i) => {
             const content = c.cell(r.original);
             const sub = i === 0 ? c.subtitle?.(r.original) : undefined;
             const missing = isEmpty(content);
+            let main: ReactNode = missing ? "–" : i === 0 ? <span className="rax-cell-main">{content}</span> : content;
+            // the first cell carries a real link, so keyboard and screen-reader users reach the row target too
+            if (href && i === 0) main = (
+              <a href={href} className="rax-cell-link" onClick={(e) => {
+                if (onRowNavigate && e.button === 0 && !newTab(e) && !e.altKey) { e.preventDefault(); onRowNavigate(href, r.original); }
+              }}>{main}</a>
+            );
             return (
               <td key={c.id} className={cx(c.numeric && "rax-num", missing && "rax-cell-empty")}>
-                {missing ? "–" : i === 0 ? <><span className="rax-cell-main">{content}</span>{!isEmpty(sub) && <span className="rax-cell-sub">{sub}</span>}</> : content}
+                {main}{i === 0 && !missing && !isEmpty(sub) && <span className="rax-cell-sub">{sub}</span>}
               </td>
             );
           })}
+          {filler}
         </tr>
       );
     });
@@ -175,10 +263,28 @@ export function DataTable<Row extends RowData>({
 
   const pageIndex = manual ? manual.page : table.state.pagination.pageIndex;
   const pageCount = manual ? manual.pageCount : table.getPageCount();
+  const headers = new Map(table.getHeaderGroups()[0]!.headers.map((h) => [h.id, h]));
+  const total = fixed ? shown.reduce((sum, c) => sum + (widthOf(c.id) ?? MIN_W), selectable ? 48 : 0) : 0;
+  const columnMenu = hideable.length > 0 && (
+    <Popover trigger={<Button size="sm">Columns</Button>} side="bottom">
+      <div className="rax-table-cols" role="group" aria-label={`${label} columns`}>
+        {hideable.map((c) => <Checkbox key={c.id} label={c.header} checked={!hiddenIds.has(c.id)} onCheckedChange={(on) => toggleColumn(c.id, on)} />)}
+        {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null })}>Reset columns</Button>}
+      </div>
+    </Popover>
+  );
   return (
-    <Panel {...rest} flush data-density={density} className={cx("rax-data-table", className)}>
+    <Panel {...rest} actions={actions || columnMenu ? <>{actions}{columnMenu}</> : undefined} flush data-density={density} className={cx("rax-data-table", className)}>
       <div className="rax-table-scroll">
-        <table aria-label={label} aria-busy={state === "loading" || undefined} className={cx("rax-table", columnRules && "rax-table--rules")}>
+        <table aria-label={label} aria-busy={state === "loading" || undefined} style={fixed ? { width: `max(100%, ${total}px)` } : undefined}
+          className={cx("rax-table", columnRules && "rax-table--rules", fixed && "rax-table--fixed")}>
+          {fixed && (
+            <colgroup>
+              {selectable && <col style={{ width: 48 }} />}
+              {shown.map((c) => <col key={c.id} style={{ width: widthOf(c.id) ?? MIN_W }} />)}
+              <col />
+            </colgroup>
+          )}
           <thead>
             <tr>
               {selectable && (
@@ -186,19 +292,27 @@ export function DataTable<Row extends RowData>({
                   <Checkbox aria-label="Select all" disabled={!ready || !visibleIds.length} checked={allVisible} indeterminate={visibleSelected > 0 && !allVisible} onCheckedChange={toggleAll} />
                 </th>
               )}
-              {table.getHeaderGroups()[0]!.headers.map((h, i) => {
-                const c = columns[i]!;
+              {shown.map((c) => {
+                const h = headers.get(c.id)!;
                 const sorted = h.column.getIsSorted();
+                const w = widthOf(c.id);
                 return (
-                  <th key={h.id} className={cx(c.numeric && "rax-num")} aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}>
+                  <th key={c.id} ref={(el) => { if (el) thRefs.current.set(c.id, el); else thRefs.current.delete(c.id); }}
+                    className={cx(c.numeric && "rax-num", resizable && "rax-th--resizable")} aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}>
                     {h.column.getCanSort() ? (
                       <button type="button" className="rax-th-sort" onClick={h.column.getToggleSortingHandler()}>
                         {c.header}<ChevronUp aria-hidden className="rax-th-sort__caret" />
                       </button>
                     ) : c.header}
+                    {resizable && (
+                      <div role="separator" aria-orientation="vertical" tabIndex={0} className="rax-th-resize" aria-label={`Resize ${c.header} column`}
+                        aria-valuenow={w ?? MIN_W} aria-valuemin={MIN_W} aria-valuemax={MAX_W} aria-valuetext={w == null ? "Automatic width" : `${w} pixels`}
+                        onPointerDown={(e) => startResize(c.id, e)} onKeyDown={(e) => keyResize(c.id, e)} onDoubleClick={resetWidths} />
+                    )}
                   </th>
                 );
               })}
+              {filler}
             </tr>
           </thead>
           <tbody>{body}</tbody>

@@ -29,7 +29,7 @@ import { Button } from "@a31labs/rax/button";
 import { DataTable } from "@a31labs/rax/data-table";
 ```
 
-The root export `@a31labs/rax` re-exports the primitives and `cx` (a class join helper), and never reaches `@tanstack/react-table`. Patterns (AppShell, PageHeader, Stat, KeyValueList, EmptyState, DataTable, FilterBar, Pagination) are subpath-only.
+The root export `@a31labs/rax` re-exports the primitives and `cx` (a class join helper), and never reaches `@tanstack/react-table`. Patterns (AppShell, PageHeader, Stat, KeyValueList, EmptyState, DataTable, FilterBar, Pagination, Card, BarList, Steps, Timeline, FileDrop, SelectionBar, SortableList) are subpath-only.
 
 ### Accent inputs
 
@@ -215,6 +215,45 @@ Wrap the app in `ToastProvider`, call `useToast().show({ title, description, ton
 #### CopyField, `@a31labs/rax/copy-field`
 Props: `value`, `label`, plus native div props. Read-only mono input with a Copy button that confirms inline. When the clipboard is blocked it selects the text and shows "Press Ctrl+C or ⌘C to copy".
 
+#### SearchInput, `@a31labs/rax/search-input`
+Props: `value`, `onValueChange`, `loading`, plus native input props. `className` goes to the wrapper; `ref`, `id` and `aria-*` go to the input, so it works inside Field. Looks like Input with a leading search icon in ink-3. The browser's own clear button is hidden. A ghost "Clear search" IconButton appears only when there is a value, and clicking it puts focus back in the input. Escape clears a non-empty value without closing a surrounding dialog; on an empty value Escape works as usual. `loading` replaces the icon with a Spinner after the usual 100ms delay. FilterBar uses it.
+
+#### Combobox, `@a31labs/rax/combobox`
+Props: `items` (`{ value, label, keywords }`), `value` and `onValueChange` (a string, or `string[]` with `multiple`), `placeholder`, `onQueryChange`, `onCreate`, `emptyText`, `disabled`, `name`, `container`. `ref`, `id` and `aria-*` go to the input, so it works inside Field; with `name` the value posts through a hidden input. Same shape as Input with a chevron trigger. In `multiple` mode the selection shows as surface-3 chips inside the box, each with a "Remove <label>" button. The popup is a floating layer that looks like Select's. Filtering matches label, value and keywords, ignoring case. With `onQueryChange` the app filters (async search) and the component does not. `onCreate` adds a final "Create “query”" option when no label matches exactly. Use Select for short fixed lists and Combobox once people need to search.
+
+#### TagInput, `@a31labs/rax/tag-input`
+Props: `value` (`string[]`), `onValueChange`, `max`, `validate`, `placeholder`, `suggestions` (native datalist), `mono`, plus native input props (they go to the text input, so it works inside Field). Looks like Input: `edge` outline, focus ring on the whole box, wraps onto more lines. Chips are surface-3 with a 24px "Remove <tag>" button. Enter or comma adds a tag, Backspace in an empty field removes the last one, and leaving the field adds the pending text. Tags are trimmed; blanks and duplicates (ignoring case) are rejected. A `validate` or `max` error shows inline in danger-ink with the danger glyph, sets `aria-invalid`, and keeps the text so the user can fix it.
+
+#### ColorInput, `@a31labs/rax/color-input`
+Props: `value` (`#rrggbb`), `onValueChange`, `allowEmpty`, plus native input props for the hex field (use `aria-label` or Field). A native colour swatch labelled "Pick colour" sits beside a mono hex Input, and the two stay in sync. Typing `#rgb` or `#rrggbb` emits lowercase `#rrggbb`; partial text waits, and invalid text reverts on blur. An empty value is allowed only with `allowEmpty`.
+
+#### TileGroup, `@a31labs/rax/tile-group`
+Props: `value`, `onValueChange`, `items` (`{ value, label, description, icon, disabled }`), `label` (group name), `columns` (the most columns; tiles never go below 180px), `name`. A radio group of cards for plan or style pickers, with roving focus and arrow keys. A tile is surface with an `edge` outline, radius 10px and 16px padding; hover outline ink-3. Checked tiles get a 2px accent outline, an accent-soft fill and a check glyph in the corner. The label is the radio's name and the description is its accessible description.
+
+#### ChipGroup, `@a31labs/rax/chip-group`
+Props: `value` (string array), `onValueChange`, `items` (`{ value, label, count }`), `label` (group name), `ordered`. Multi-select toggle chips for filters and interests: `h-ctl-sm` high, fully round, `line-strong` outline, 14px weight 500, the count in ink-2 tabular. Pressed chips get an accent-soft fill, an `accent-line` border and a check icon. The value array keeps click order; with `ordered` a pressed chip shows its position number instead of the check.
+
+#### Accordion, `@a31labs/rax/accordion`
+Props: `items` (`{ value, title, content, attrs }`), `value`, `defaultValue`, `onValueChange` (string arrays), `multiple` (default false), plus Base UI root props. A bordered surface container (line border, radius 10px) with rows divided by `line`. Each header is a full-width button (weight 600, hover surface-2, inset focus ring) with a chevron that rotates 180° when open (static under reduced motion). Panels open and close without animation, because height never animates.
+
+#### Drawer, `@a31labs/rax/drawer`
+Props: `open`, `onOpenChange`, `title`, `description`, children, `footer`, `side` (`left` | `right` default), `container`; `className` and `ref` go to the sheet. A full-height sheet from a screen edge, width min(400px, 100vw − 32px), floating shadow, `line` border on its inner edge. Head with title, description and a ghost close IconButton; the body scrolls; the footer is right-aligned. Scrim, focus trapped, Escape closes, a swipe toward the edge dismisses. Slides in via transform, opacity only under reduced motion; toasts stay clickable as with Dialog. For mobile navigation and side forms, not for blocking decisions (use Dialog).
+
+#### ThemeToggle and useMode, `@a31labs/rax/theme-toggle`
+`useMode()` returns `{ mode: "light" | "dark" | "system", resolved, setMode }`. It sets `data-mode` on `<html>` (removed for `system`), stores the choice in localStorage under `rax-mode`, and follows `prefers-color-scheme` for `resolved`. All callers share one module-level store, so no provider is needed; on the server it reports `system` and `light`. `ThemeToggle` is a ghost IconButton (moon or sun) that switches between light and dark from the resolved mode; its label names the action ("Switch to dark mode"). Put `modeScript` in an inline `<script>` in `<head>` to apply the stored mode before first paint.
+
+#### Progress, `@a31labs/rax/progress`
+Props: `value` (clamped to 0..`max`; `null` means indeterminate), `max` (default 100), `label`, `valueLabel` (replaces the default "NN%", e.g. "3 of 5" or "1.2 GB of 5 GB"), `tone` (`accent` default | `ok` | `warn` | `danger`). Wraps Base UI Progress. Label above the bar on the left, value text on the right in ink-2 with tabular figures; `valueLabel` is also the `aria-valuetext`. Track 8px, surface-3, fully round, fill in the tone colour, grown through `transform: scaleX` and static under reduced motion. Indeterminate shows an opacity-pulsing bar and no value text.
+
+#### Sparkline, `@a31labs/rax/sparkline`
+Props: `data` (numbers), `width` (default 96), `height` (default 24), `label` (required; `role="img"` and `aria-label`, e.g. "Requests, last 7 days: rising from 12 to 40"), `area` (fills under the line with accent-soft). An inline SVG line with no axes, for Stat values and table cells. The stroke is `currentColor` and defaults to `--rax-accent`; set `color` to recolour it. Empty data, a single point and flat lines render as a centred line.
+
+#### RelativeTime, `@a31labs/rax/relative-time`
+Props: `date` (Date, ISO string or ms), `locale`, `now` (fixes the reference time, for tests). Renders `<time dateTime={ISO}>` with "5 minutes ago" or "in 2 days" (`Intl.RelativeTimeFormat`, `numeric: "auto"`) and the absolute date (dateStyle medium, timeStyle short) as `title`. The server and first render show the absolute date, so hydration matches; the relative text replaces it after mount. Dates under an hour away update every 30s.
+
+#### CodeBlock, `@a31labs/rax/code-block`
+Props: `code`, `title` (header bar, e.g. a filename or "JSON"), `language` (sets `data-language` only, no highlighting), `wrap` (pre-wrap). A `<pre><code>` in the mono font on surface-2 with a `line` border and radius 10px. It scrolls horizontally and is focusable so keyboard users can scroll it. Copy sits in the head, or top-right without a title, and shows "Copied" for 2s; when the clipboard is blocked it selects the code. The Copy click does not propagate, so it works inside clickable rows.
+
 ### Patterns
 
 #### AppShell, `@a31labs/rax/app-shell`
@@ -244,16 +283,41 @@ Props: `page` (0-based, like DataTable's `manual.page`; the label shows "Page 1 
 #### DataTable, `@a31labs/rax/data-table`
 The only component that depends on `@tanstack/react-table` (v9); it is reachable only through this subpath.
 
-Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density` (unset by default, so the table inherits the surrounding density), `manual`, plus Panel props (`title`, `description`, `actions`).
+Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density` (unset by default, so the table inherits the surrounding density), `manual`, `resizable`, `storageKey`, `rowHref`, `onRowNavigate`, plus Panel props (`title`, `description`, `actions`).
 
-A column is `{ id, header, cell, sortValue, numeric, subtitle }`. A `sortValue` makes the column sortable; empty values (`null` or `undefined`) sort last in both directions and render `–` in `--rax-ink-3`. `numeric` right-aligns with tabular figures. `subtitle` (first column only) renders on the same line in ink-2 at 14px.
+A column is `{ id, header, cell, sortValue, numeric, subtitle, firstSort, hideable, defaultHidden }`. A `sortValue` makes the column sortable; `firstSort: "desc"` makes the first click sort descending (dates, counts); empty values (`null` or `undefined`) sort last in both directions and render `–` in `--rax-ink-3`. `numeric` right-aligns with tabular figures. `subtitle` (first column only) renders on the same line in ink-2 at 14px.
 
 - Client-side by default: sorting, filtering and paging happen in the browser. The default filter searches columns that have a `sortValue`.
 - `manual` hands sorting, paging and totals to the app for server-loaded data: `{ sort, onSortChange, page (0-based), pageCount, onPageChange, total }`. Filtering is then owned by the app, for example through FilterBar.
 - Header row surface-2, 14px, weight 600, ink-2. Rows `--rax-row-h`, divided by `line`, hover surface-2, selected rows accent-soft with a 3px accent edge on the left. Sortable headers are buttons with `aria-sort` and a direction caret.
 - Selection: a header checkbox selects every row matching the filter across pages (current page only in manual mode). The footer counts selected rows including filtered-out ones ("3 selected, 2 hidden by filter"). In manual mode it counts every id in `selected`, including rows on other server pages. Row checkbox names come from the first column's `sortValue`, falling back to the row id.
 - Built-in states: loading (skeleton rows), empty (EmptyState), error (Alert with retry).
+- Columns menu: when any column is `hideable`, a "Columns" button in the panel head lists those columns as checkboxes, plus "Reset columns" once the layout differs from the defaults. `defaultHidden` columns start hidden. The first column can never be hidden. Hidden columns still take part in filtering and keep their sort.
+- `resizable`: each header gets a resize handle on its right edge (a focusable separator; arrow keys change the width by 16px). Widths stay automatic until the first resize, then every shown column gets a fixed width (64 to 800px, cells truncate with an ellipsis) and a filler column takes the rest. Double-click a handle to go back to automatic widths.
+- `storageKey` persists widths and visibility in localStorage under `rax-table:<storageKey>`, shared between tabs. The server render uses the defaults, so hydration matches; the stored layout applies right after mount. Blocked storage falls back to memory.
+- `rowHref` makes whole rows links: the first cell holds a real link (keyboard and screen readers), a click anywhere else in the row follows it, and Ctrl, ⌘, Shift or the middle button open a new tab. Clicks on controls inside the row (checkboxes, buttons, links) and text selection never navigate. `onRowNavigate(href, row)` plugs in client-side routing; the default is `location.assign`. Do not put links in the first column's cell when using `rowHref`. Only http(s) and relative URLs are followed; anything else (`javascript:`, `data:`) leaves the row unlinked.
 - Scrolls horizontally inside its panel on narrow screens; the page never scrolls sideways.
+
+#### Card and CardGrid, `@a31labs/rax/card`
+Props: `title`, `description`, `media` (16/9, object-fit cover), `meta` (a row of badges or text), `actions`, `href`, `renderLink` (plug in a router link). An item in a collection; Panel stays for sectioned app regions. Surface, 1px `line` border, radius 10px, no shadow. Title (an `h3`) clamps to 2 lines and the description to 3. With `href` the title link stretches over the whole card, `actions` stay clickable above it, the hover outline is ink-3 and the focus ring goes around the card. `CardGrid` is auto-fill minmax(260px, 1fr) with a 16px gap.
+
+#### BarList, `@a31labs/rax/bar-list`
+Props: `items` (`{ label, value, href, attrs }`), `format` (number to string, default `toLocaleString`), `showShare` (adds the share of the total), `limit` (shows the first N with a "Show all N" / "Show less" button with `aria-expanded`), `label` (accessible name). A `<ul>` of rows, each with an accent-soft bar behind it sized relative to the largest value, the label on the left truncated with an ellipsis, and the value right-aligned with tabular figures. Rows with `href` are links, underlined on hover with an inset focus ring. The no-dependency chart for "top N" breakdowns.
+
+#### Steps, `@a31labs/rax/steps`
+Props: `items` (`{ label, description, status: "done" | "current" | "todo" }`), `orientation` (`horizontal` default | `vertical`), plus native `ol` props. Markers are 24px circles: done is an accent fill with a check, current a 2px accent outline with its number, todo an `edge` outline with its number. Connectors are `line`, accent after a done step. The current step has `aria-current="step"` and weight 600; status is also spoken as hidden text ("completed", "current"). Horizontal stacks vertically below 481px.
+
+#### Timeline, `@a31labs/rax/timeline`
+Props: `items` (`{ id, title, time, description, icon, tone: "neutral" | "accent" | "ok" | "warn" | "danger" }`), plus native `ol` props. A vertical list with a 1px `line` rail and a 24px marker column: a dot (line-strong, or accent), a status glyph for ok, warn and danger (the badge masks, so the shape carries the status), or a custom icon in a ringed circle. Title 500 with the time right-aligned in ink-2 at 14px, wrapping under the title when space runs out; description ink-2 at 14px.
+
+#### FileDrop, `@a31labs/rax/file-drop`
+Props: `onFiles(File[])`, `accept`, `multiple`, `maxSize` (bytes), `disabled`, `label`, `hint`, children (custom preview), plus native div props. A dashed `edge` border that turns to an accent border on accent-soft while a file is dragged over. A native button inside opens the hidden file picker on click, Enter or Space, and its focus ring shows on the whole zone. Dropped files are checked against `accept` too. Files that fail `accept` or `maxSize` are rejected with an inline error (`role="alert"`) naming each file. The input is reset after every pick, so the same file can be chosen again. No upload logic: the app uploads in `onFiles`.
+
+#### SelectionBar, `@a31labs/rax/selection-bar`
+Props: `count`, `onClear`, children (action buttons), `label` (noun, default "selected"), `sticky`. Bulk-action bar for selected list items: "N selected" (aria-live polite), the actions, and a ghost "Clear selection" button pushed right. Surface-2 fill, `line` border, radius 10px, wraps. Renders nothing when `count` is 0. `sticky` pins it to the bottom of the scroll container.
+
+#### SortableList, `@a31labs/rax/sortable-list`
+Props: `items`, `getId`, `renderItem`, `onReorder` (called with the new array), `label` (list name), `itemLabel` (used in announcements). Drag-to-reorder with no dependencies. Each row has a grip IconButton ("Reorder X"), and only a held grip makes the row draggable, so row text stays selectable. On the focused grip, Arrow Up and Arrow Down move the row by one and Home and End move it to the top or bottom; focus stays on the grip. Moves are announced in a hidden live region ("Moved X to position 3 of 5"). While dragging, the drop target shows a 2px accent line and the dragged row is dimmed.
 
 ## Interaction rules
 

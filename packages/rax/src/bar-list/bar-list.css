@@ -1,0 +1,16 @@
+@layer rax {
+  .rax-barlist { display: grid; gap: 8px; min-width: 0; }
+  .rax-barlist__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rax-barlist__link {
+    position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 0 8px;
+    border-radius: var(--rax-r-ctl); color: var(--rax-ink); text-decoration: none; font-size: var(--rax-fs);
+  }
+  a.rax-barlist__link:hover .rax-barlist__label { text-decoration: underline; }
+  a.rax-barlist__link:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-barlist__bar { position: absolute; inset: 0; z-index: -1; border-radius: var(--rax-r-ctl); background: var(--rax-accent-soft); transform-origin: left; }
+  .rax-barlist__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rax-barlist__value { flex: none; display: flex; gap: 8px; font-variant-numeric: tabular-nums; }
+  .rax-barlist__share { min-width: 3.5ch; text-align: right; color: var(--rax-ink-2); }
+  .rax-barlist__more { justify-self: start; }
+  @media (forced-colors: active) { .rax-barlist__bar { border: 1px solid CanvasText; } }
+}
