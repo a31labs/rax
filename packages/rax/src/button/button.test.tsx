@@ -1,0 +1,39 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { IconButton } from "../icon-button";
+import { Button } from "./index";
+
+afterEach(() => vi.useRealTimers());
+
+test("defaults to a secondary non-submit button", () => {
+  render(<Button>Save</Button>);
+  const b = screen.getByRole("button", { name: "Save" });
+  expect(b).toHaveClass("rax-btn", "rax-btn--secondary");
+  expect(b).toHaveAttribute("type", "button");
+});
+test("variant, size, className and type are honoured", () => {
+  render(<Button variant="danger" size="sm" type="submit" className="x">Go</Button>);
+  const b = screen.getByRole("button");
+  expect(b).toHaveClass("rax-btn--danger", "rax-btn--sm", "x");
+  expect(b).toHaveAttribute("type", "submit");
+});
+test("loading: busy, ignores clicks, spinner only after 100ms", () => {
+  vi.useFakeTimers();
+  const onClick = vi.fn();
+  render(<Button loading onClick={onClick}>Save</Button>);
+  const b = screen.getByRole("button");
+  expect(b).toHaveAttribute("aria-busy", "true");
+  expect(b).toHaveAttribute("aria-disabled", "true");
+  fireEvent.click(b); fireEvent.click(b);
+  expect(onClick).not.toHaveBeenCalled();
+  expect(screen.queryByRole("status")).toBeNull();
+  act(() => vi.advanceTimersByTime(100));
+  expect(screen.getByRole("status")).toBeInTheDocument();
+  expect(screen.getByText("Save")).toBeInTheDocument();
+});
+test("IconButton requires and exposes its label", () => {
+  render(<IconButton label="Delete" icon={<svg />} />);
+  const b = screen.getByRole("button", { name: "Delete" });
+  expect(b).toHaveAttribute("title", "Delete");
+  expect(b).toHaveClass("rax-btn--icon");
+});

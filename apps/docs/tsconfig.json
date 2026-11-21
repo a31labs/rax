@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node", "vite/client"] },
+  "compilerOptions": { "types": ["node", "vite/client"], "paths": { "@a31labs/rax/*": ["../../packages/rax/src/*/index.ts"] } },
   "include": ["src", "vite.config.ts"]
 }

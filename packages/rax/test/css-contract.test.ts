@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { ROLE_NAMES } from "./tokens-parse";
@@ -10,7 +10,7 @@ const walk = (d: string): string[] =>
     e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith(".css") ? [join(d, e.name)] : []);
 const allCss = () => walk("");
 const cssFilesExcept = (ex: string[]) => allCss().filter((f) => !ex.includes(f.replace(/^styles\//, "")));
-const read = (f: string) => readFileSync(join(root, /^styles\//.test(f) ? f : `styles/${f}`), "utf8");
+const read = (f: string) => readFileSync(join(root, existsSync(join(root, f)) ? f : `styles/${f}`), "utf8");
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 // top-level statements: [prelude, hasBlock]
