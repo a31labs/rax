@@ -3,6 +3,7 @@ import { TabPanel, Tabs } from "@a31labs/rax/tabs";
 import { useEffect, useState } from "react";
 import { HeaderControls } from "./controls/HeaderControls";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./controls/settings";
+import { Home } from "./Home";
 import { type DocPage, GROUPS, href, pages, resolve, SECTIONS } from "./registry";
 
 function useRoute() {
@@ -32,7 +33,7 @@ export function App() {
       nav={SECTIONS.map((s) => ({ label: s.label, href: `#/${s.id}`, current: page?.section === s.id }))}
       actions={<HeaderControls settings={settings} onChange={setSettings} />}
     >
-      <PageView page={page ?? pages[0]!} />
+      {page ? <PageView page={page} /> : <Home />}
     </AppShell>
   );
 }

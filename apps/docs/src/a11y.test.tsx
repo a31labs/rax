@@ -2,16 +2,17 @@ import { cleanup, render } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, expect, test } from "vitest";
 import { PageView } from "./App";
+import { Home } from "./Home";
 import { pages } from "./registry";
 
 afterEach(cleanup);
 
 // These pages embed a demo AppShell, which always renders its own <main>, inside the docs <main>.
 // AppShell has no option to drop it yet (reported upstream), so only the nesting rules are off here.
-const NESTED_SHELL = new Set(["components/app-shell", "screens/workspace"]);
+const NESTED_SHELL = new Set(["home", "components/app-shell", "screens/workspace"]);
 const nestingRules = { "landmark-main-is-top-level": { enabled: false }, "landmark-no-duplicate-main": { enabled: false }, "landmark-unique": { enabled: false } };
 
-const views = [...pages.map((p) => [`${p.section}/${p.slug}`, () => <PageView page={p} />] as const)];
+const views = [["home", () => <Home />] as const, ...pages.map((p) => [`${p.section}/${p.slug}`, () => <PageView page={p} />] as const)];
 const cases = views.flatMap(([name, view]) => (["light", "dark"] as const).map((mode) => [name, mode, view] as const));
 
 test.each(cases)("%s (%s) has no axe violations", async (name, mode, view) => {

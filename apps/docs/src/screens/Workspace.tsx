@@ -22,8 +22,8 @@ import { ToastProvider, useToast } from "@a31labs/rax/toast";
 import { useState } from "react";
 
 type Status = "Healthy" | "Degraded" | "Failing" | "Paused";
-type Row = { name: string; desc: string; status: Status; region: string; req: number | null; p95: number | null; deploy: string };
-const ROWS: Row[] = [
+export type Row = { name: string; desc: string; status: Status; region: string; req: number | null; p95: number | null; deploy: string };
+export const ROWS: Row[] = [
   { name: "gateway",   desc: "Public HTTP entry",    status: "Healthy",  region: "eu-central", req: 812400, p95: 42,  deploy: "2026-11-20" },
   { name: "worker",    desc: "Background jobs",      status: "Degraded", region: "eu-central", req: 154200, p95: 118, deploy: "2026-11-21" },
   { name: "scheduler", desc: "Cron and timers",      status: "Healthy",  region: "us-east",    req: 8600,   p95: 9,   deploy: "2026-11-02" },
@@ -35,7 +35,7 @@ const ROWS: Row[] = [
 ];
 const tone: Record<Status, BadgeProps["tone"]> = { Healthy: "ok", Degraded: "warn", Failing: "danger", Paused: "idle" };
 const fmt = new Intl.NumberFormat("en");
-const columns: Column<Row>[] = [
+export const columns: Column<Row>[] = [
   { id: "name", header: "Service", cell: (s) => s.name, subtitle: (s) => s.desc, sortValue: (s) => s.name },
   { id: "status", header: "Status", cell: (s) => <Badge tone={tone[s.status]}>{s.status}</Badge>, sortValue: (s) => s.status },
   { id: "region", header: "Region", cell: (s) => s.region, sortValue: (s) => s.region },
@@ -43,16 +43,16 @@ const columns: Column<Row>[] = [
   { id: "p95", header: "p95", cell: (s) => (s.p95 == null ? null : `${s.p95} ms`), sortValue: (s) => s.p95, numeric: true },
   { id: "deploy", header: "Last deploy", cell: (s) => s.deploy, sortValue: (s) => s.deploy },
 ];
-const nav = [
+export const nav = [
   { label: "Services", href: "#/workspace", current: true },
   { label: "Deployments", href: "#/workspace" },
   { label: "Secrets", href: "#/workspace" },
   { label: "Settings", href: "#/workspace" },
 ];
-const sizes = [{ value: "small", label: "Small, 1 vCPU" }, { value: "medium", label: "Medium, 2 vCPU" }, { value: "large", label: "Large, 4 vCPU" }];
+export const sizes = [{ value: "small", label: "Small, 1 vCPU" }, { value: "medium", label: "Medium, 2 vCPU" }, { value: "large", label: "Large, 4 vCPU" }];
 const views = (["full", "loading", "empty", "error"] as const).map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }));
 type View = (typeof views)[number]["value"];
-const validateUrl = (x: string) => (/^https?:\/\/\S+$/.test(x) ? undefined : "Enter a full URL, e.g. https://example.com/health");
+export const validateUrl = (x: string) => (/^https?:\/\/\S+$/.test(x) ? undefined : "Enter a full URL, e.g. https://example.com/health");
 
 function Screen() {
   const toast = useToast();

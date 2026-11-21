@@ -8,7 +8,7 @@ import { TabPanel, Tabs } from "@a31labs/rax/tabs";
 import { CheckCheck, Download, Globe, Mail, Monitor, Server, Smartphone, Tablet, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-const MESSAGES = [
+export const MESSAGES = [
  {
   "unread": false,
   "from": "Acme <welcome@acme.dev>",
