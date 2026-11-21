@@ -12,6 +12,7 @@
 @import "../textarea/textarea.css";
 @import "../checkbox/checkbox.css";
 @import "../tabs/tabs.css";
+@import "../app-shell/app-shell.css";
 @import "../segmented-control/segmented-control.css";
 @import "../breadcrumbs/breadcrumbs.css";
 @import "../panel/panel.css";
