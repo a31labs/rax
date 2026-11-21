@@ -6,10 +6,10 @@ import { Search } from "lucide-react";
 import { Frames } from "../Frames";
 
 const nav = [
-  { label: "Services", href: "#/app-shell", current: true },
-  { label: "Deployments", href: "#/app-shell", attrs: { "data-state": "hover" } },
-  { label: "Secrets", href: "#/app-shell", attrs: { "data-state": "focus" } },
-  { label: "Settings", href: "#/app-shell" },
+  { label: "Services", href: "#/app-shell?Services", current: true },
+  { label: "Deployments", href: "#/app-shell?Deployments", attrs: { "data-state": "hover" } },
+  { label: "Secrets", href: "#/app-shell?Secrets", attrs: { "data-state": "focus" } },
+  { label: "Settings", href: "#/app-shell?Settings" },
 ];
 const actions = <><Button variant="ghost"><Search size={16} aria-hidden /> Search <Kbd>⌘K</Kbd></Button><Avatar name="Ada Lovelace" /></>;
 const shell = <AppShell brand="Workspace" nav={nav} actions={actions}>Page content goes here.</AppShell>;

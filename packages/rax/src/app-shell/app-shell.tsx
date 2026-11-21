@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
 
 type ItemAttrs = Record<`data-${string}`, string>;
@@ -9,19 +9,18 @@ export type AppShellProps = {
   actions?: ReactNode;
   children: ReactNode;
   renderLink?: (p: NavLinkProps) => ReactNode;
-  className?: string;
-};
+} & Omit<ComponentProps<"div">, "children" | "brand">;
 
 const defaultLink = ({ children, ...p }: NavLinkProps) => <a {...p}>{children}</a>;
 
-export function AppShell({ brand, nav, actions, children, renderLink = defaultLink, className }: AppShellProps) {
+export function AppShell({ brand, nav, actions, children, renderLink = defaultLink, className, ...rest }: AppShellProps) {
   return (
-    <div className={cx("rax-shell", className)}>
+    <div {...rest} className={cx("rax-shell", className)}>
       <header className="rax-shell__bar">
         <div className="rax-shell__brand">{brand}</div>
         <nav aria-label="Main" className="rax-nav">
           {nav.map((i) => (
-            <span key={i.href} className="rax-nav__item">
+            <span key={`${i.href}|${i.label}`} className="rax-nav__item">
               {renderLink({ href: i.href, className: "rax-nav__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs, children: <span data-label={i.label}>{i.label}</span> })}
             </span>
           ))}
