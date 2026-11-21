@@ -135,9 +135,9 @@ export function DataTablePage() {
       <Frames>
         <div style={col}>
           <Paged />
-          <Pagination page={1} pageCount={3} onPageChange={() => {}} />
-          <Pagination page={2} pageCount={3} onPageChange={() => {}} />
-          <Pagination page={3} pageCount={3} onPageChange={() => {}} />
+          <Pagination aria-label="First page" page={1} pageCount={3} onPageChange={() => {}} />
+          <Pagination aria-label="Middle page" page={2} pageCount={3} onPageChange={() => {}} />
+          <Pagination aria-label="Last page" page={3} pageCount={3} onPageChange={() => {}} />
         </div>
       </Frames>
       <h2>Server data</h2>

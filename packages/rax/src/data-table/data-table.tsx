@@ -210,7 +210,7 @@ export function DataTable<Row extends RowData>({
             <span>{visible.length} of {manual ? manual.total : rows.length} {label.toLowerCase()}</span>
             {selectedCount > 0 && <span>{hidden > 0 ? `${selectedCount} selected, ${hidden} hidden by filter` : `${selectedCount} selected`}</span>}
           </span>
-          {pageCount > 1 && <Pagination page={pageIndex + 1} pageCount={pageCount} onPageChange={goTo} />}
+          {pageCount > 1 && <Pagination aria-label={`${label} pagination`} page={pageIndex + 1} pageCount={pageCount} onPageChange={goTo} />}
         </div>
       )}
     </Panel>

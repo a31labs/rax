@@ -22,13 +22,13 @@ import { ToastProvider, useToast } from "@a31labs/rax/toast";
 import { useState } from "react";
 
 type Status = "Healthy" | "Degraded" | "Failing" | "Paused";
-type Row = { name: string; desc: string; status: Status; region: string; req: number; p95: number; deploy: string };
+type Row = { name: string; desc: string; status: Status; region: string; req: number | null; p95: number | null; deploy: string };
 const ROWS: Row[] = [
   { name: "gateway",   desc: "Public HTTP entry",    status: "Healthy",  region: "eu-central", req: 812400, p95: 42,  deploy: "2026-11-20" },
   { name: "worker",    desc: "Background jobs",      status: "Degraded", region: "eu-central", req: 154200, p95: 118, deploy: "2026-11-21" },
   { name: "scheduler", desc: "Cron and timers",      status: "Healthy",  region: "us-east",    req: 8600,   p95: 9,   deploy: "2026-11-02" },
   { name: "auth",      desc: "Sessions and tokens",  status: "Healthy",  region: "eu-central", req: 201900, p95: 31,  deploy: "2026-11-18" },
-  { name: "mailer",    desc: "Outbound email",       status: "Paused",   region: "us-east",    req: 0,      p95: 0,   deploy: "2026-10-29" },
+  { name: "mailer",    desc: "Outbound email",       status: "Paused",   region: "us-east",    req: null,   p95: null,  deploy: "2026-10-29" },
   { name: "search",    desc: "Full-text index",      status: "Healthy",  region: "ap-south",   req: 64300,  p95: 87,  deploy: "2026-11-15" },
   { name: "billing",   desc: "Invoices and usage",   status: "Failing",  region: "eu-central", req: 12100,  p95: 410, deploy: "2026-11-21" },
   { name: "webhooks",  desc: "Delivery and retries", status: "Healthy",  region: "us-east",    req: 31800,  p95: 55,  deploy: "2026-11-12" },
@@ -39,8 +39,8 @@ const columns: Column<Row>[] = [
   { id: "name", header: "Service", cell: (s) => s.name, subtitle: (s) => s.desc, sortValue: (s) => s.name },
   { id: "status", header: "Status", cell: (s) => <Badge tone={tone[s.status]}>{s.status}</Badge>, sortValue: (s) => s.status },
   { id: "region", header: "Region", cell: (s) => s.region, sortValue: (s) => s.region },
-  { id: "req", header: "Requests, 24 h", cell: (s) => fmt.format(s.req), sortValue: (s) => s.req, numeric: true },
-  { id: "p95", header: "p95", cell: (s) => `${s.p95} ms`, sortValue: (s) => s.p95, numeric: true },
+  { id: "req", header: "Requests, 24 h", cell: (s) => (s.req == null ? null : fmt.format(s.req)), sortValue: (s) => s.req, numeric: true },
+  { id: "p95", header: "p95", cell: (s) => (s.p95 == null ? null : `${s.p95} ms`), sortValue: (s) => s.p95, numeric: true },
   { id: "deploy", header: "Last deploy", cell: (s) => s.deploy, sortValue: (s) => s.deploy },
 ];
 const nav = [
