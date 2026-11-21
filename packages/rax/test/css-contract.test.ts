@@ -55,10 +55,15 @@ test("font-family rule allows var() and catches literals", () => {
   expect('font-family: "Inter"').toMatch(FONT_LITERAL);
 });
 
-test("coarse-pointer sizes come after, and cover, both density blocks", () => {
+// simple specificity for this file's selector shapes: attributes/pseudo-classes count as b, a leading tag/:root as c
+const spec = (sel: string) => (sel.match(/\[[^\]]+\]/g)?.length ?? 0) * 10 + (sel.startsWith(":root") ? 10 : 0);
+
+test("coarse-pointer sizes win the cascade over every density selector", () => {
   const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
   const coarse = css.indexOf("@media (pointer: coarse)");
-  expect(coarse).toBeGreaterThan(css.indexOf('[data-density="compact"] {'));
-  expect(coarse).toBeGreaterThan(css.indexOf('[data-density="default"] {'));
-  expect(css.slice(coarse)).toContain(':root, [data-density="default"], [data-density="compact"] {');
+  const coarseSels = css.slice(coarse).split("{")[1]!.split(",").map((x) => x.trim());
+  const densitySels = [...css.slice(0, coarse).matchAll(/([^{}]*data-density[^{}]*)\{/g)].flatMap((m) => m[1]!.split(",").map((x) => x.trim()));
+  expect(densitySels.length).toBeGreaterThanOrEqual(4);
+  // every density selector has an equal-specificity twin in the later coarse block, so source order decides
+  for (const d of densitySels) expect(coarseSels.some((c) => c === d && spec(c) === spec(d)), d).toBe(true);
 });

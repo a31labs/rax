@@ -149,7 +149,8 @@
 
   /* coarse pointers win over every density: this block must stay after the density blocks */
   @media (pointer: coarse) {
-    :root, [data-density="default"], [data-density="compact"] {
+    :root, [data-density="default"], [data-density="compact"],
+    :root[data-density="default"], :root[data-density="compact"] {
       --rax-h-ctl: 44px;
       --rax-h-ctl-sm: 40px;
     }
