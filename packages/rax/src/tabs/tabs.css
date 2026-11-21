@@ -1,5 +1,5 @@
 @layer rax {
-  .rax-tabs__list { display: flex; gap: 4px; border-bottom: 1px solid var(--rax-line); }
+  .rax-tabs__list { display: flex; overflow-x: auto; gap: 4px; border-bottom: 1px solid var(--rax-line); }
   .rax-tab {
     height: var(--rax-h-ctl); padding: 0 14px; margin-bottom: -1px; font: inherit; font-size: var(--rax-fs); font-weight: 500; display: inline-grid; align-content: center;
     border: 0; border-bottom: 3px solid transparent; border-radius: var(--rax-r-ctl) var(--rax-r-ctl) 0 0;
