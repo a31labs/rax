@@ -1,0 +1,28 @@
+import { act, render, renderHook, screen } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { Input } from "../input";
+import { Field } from "./field";
+import { useBlurValidation } from "./use-blur-validation";
+
+test("Field wires label, hint and error", () => {
+  render(<Field label="Health check URL" hint="Full URL" error="Enter a full URL"><Input /></Field>);
+  const input = screen.getByLabelText("Health check URL");
+  expect(input).toHaveAttribute("aria-invalid", "true");
+  expect(input).toHaveAccessibleDescription("Enter a full URL");
+});
+
+test("Field uses the hint when there is no error", () => {
+  render(<Field label="Name" hint="Shown in lists"><Input /></Field>);
+  const input = screen.getByLabelText("Name");
+  expect(input).not.toHaveAttribute("aria-invalid");
+  expect(input).toHaveAccessibleDescription("Shown in lists");
+});
+
+test("useBlurValidation: silent until blur, then live", () => {
+  const { result, rerender } = renderHook(({ v }) => useBlurValidation(v, (x: string) => (x.startsWith("http") ? undefined : "Enter a full URL")), { initialProps: { v: "loc" } });
+  expect(result.current.error).toBeUndefined();
+  act(() => result.current.onBlur());
+  expect(result.current.error).toBe("Enter a full URL");
+  rerender({ v: "https://x" });
+  expect(result.current.error).toBeUndefined();
+});
