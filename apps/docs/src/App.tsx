@@ -1,5 +1,8 @@
 import { AppShell } from "@a31labs/rax/app-shell";
-import { TabPanel, Tabs } from "@a31labs/rax/tabs";
+import { IconButton } from "@a31labs/rax/icon-button";
+import { Menu } from "@a31labs/rax/menu";
+import { SegmentedControl } from "@a31labs/rax/segmented-control";
+import { MenuIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HeaderControls } from "./controls/HeaderControls";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./controls/settings";
@@ -31,7 +34,17 @@ export function App() {
       className="docs-app"
       brand={<a className="docs-brand" href="#/"><span className="docs-brand__mark" aria-hidden />Rax</a>}
       nav={SECTIONS.map((s) => ({ label: s.label, href: `#/${s.id}`, current: page?.section === s.id }))}
-      actions={<HeaderControls settings={settings} onChange={setSettings} />}
+      actions={
+        <>
+          <span className="docs-sectionmenu">
+            <Menu
+              trigger={<IconButton variant="ghost" label="Sections" icon={<MenuIcon size={18} aria-hidden />} />}
+              items={SECTIONS.map((s) => ({ label: s.label, onSelect: () => { location.hash = `/${s.id}`; } }))}
+            />
+          </span>
+          <HeaderControls settings={settings} onChange={setSettings} />
+        </>
+      }
     >
       {page ? <PageView page={page} /> : <Home />}
     </AppShell>
@@ -57,20 +70,21 @@ function Sidebar({ page }: { page: DocPage }) {
 
 /** One documentation page with its title, and the sidebar or screen tabs of its section. */
 export function PageView({ page }: { page: DocPage }) {
+  const screens = pages.filter((p) => p.section === "screens");
   const head = (
     <header className="docs-head">
       <h1>{page.title}</h1>
       {page.description && <p>{page.description}</p>}
+      {page.section === "screens" && (
+        <SegmentedControl label="Screen" value={page.slug} onValueChange={(v) => { location.hash = `/screens/${v}`; }} items={screens.map((p) => ({ value: p.slug, label: p.title }))} />
+      )}
     </header>
   );
   if (page.section === "screens") {
-    const screens = pages.filter((p) => p.section === "screens");
     return (
       <div className="docs-wide">
         {head}
-        <Tabs className="docs-screens" value={page.slug} onValueChange={(v) => { location.hash = `/screens/${v}`; }} items={screens.map((p) => ({ value: p.slug, label: p.title }))}>
-          {screens.map((p) => <TabPanel key={p.slug} value={p.slug}><p.Component /></TabPanel>)}
-        </Tabs>
+        <page.Component key={page.slug} />
       </div>
     );
   }

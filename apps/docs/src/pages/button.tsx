@@ -29,12 +29,12 @@ export function ButtonPage() {
       }
       states={
         <Row>
-          <Button data-state="hover">Hover</Button>
+          <Button data-state="hover">Secondary hover</Button>
           <Button data-state="focus">Focus</Button>
           <Button disabled>Disabled</Button>
           <Button loading>Loading</Button>
-          <Button variant="primary" data-state="hover">Hover</Button>
-          <Button variant="danger" data-state="hover">Hover</Button>
+          <Button variant="primary" data-state="hover">Primary hover</Button>
+          <Button variant="danger" data-state="hover">Danger hover</Button>
         </Row>
       }
       code={`<Button variant="primary" loading={saving} onClick={save}>Save changes</Button>

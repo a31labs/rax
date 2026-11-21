@@ -30,8 +30,9 @@
   .docs-wide { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; }
   .docs-head { margin-bottom: 40px; }
   .docs-head h1 { margin: 0 0 8px; font-size: calc(var(--rax-fs-title) * 4 / 3); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+  .docs-head .rax-seg { margin-top: 16px; }
+  .docs-sectionmenu { display: none; }
   .docs-head p { margin: 0; max-width: 60ch; font-size: var(--rax-fs-h); color: var(--rax-ink-2); }
-  .docs-screens > .rax-tabs__panel { padding-top: 24px; }
 
   /* component page template */
   .docs-section + .docs-section, .docs-section + .docs-code { margin-top: 48px; }
@@ -80,6 +81,10 @@
 
   @media (max-width: 1100px) {
     .docs-home__scenes { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .docs-app .rax-nav { display: none; }
+    .docs-sectionmenu { display: block; margin-left: auto; }
   }
   @media (max-width: 900px) {
     .docs-app > .rax-shell__bar { padding: 0 12px; gap: 8px; }
