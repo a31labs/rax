@@ -9,7 +9,7 @@ test("CopyField falls back when clipboard is blocked", async () => {
   clip(vi.fn().mockRejectedValue(new Error("blocked")));
   render(<CopyField label="API key" value="rax_live_123" />);
   fireEvent.click(screen.getByRole("button", { name: "Copy" }));
-  expect(await screen.findByText("Press Ctrl+C to copy")).toBeInTheDocument();
+  expect(await screen.findByText("Press Ctrl+C or ⌘C to copy")).toBeInTheDocument();
   const input = screen.getByLabelText("API key") as HTMLInputElement;
   expect(input.selectionStart).toBe(0);
   expect(input.selectionEnd).toBe(input.value.length);

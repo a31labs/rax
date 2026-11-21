@@ -45,3 +45,13 @@ test("a loading submit button does not submit its form", () => {
   fireEvent.click(screen.getByRole("button"));
   expect(spy).not.toHaveBeenCalled();
 });
+test("aria-disabled blocks clicks and form submit like loading", () => {
+  const onClick = vi.fn();
+  const submit = vi.fn((e: { preventDefault(): void }) => e.preventDefault());
+  render(<form onSubmit={submit}><Button type="submit" aria-disabled="true" onClick={onClick}>Save</Button></form>);
+  const b = screen.getByRole("button");
+  expect(b).toHaveAttribute("aria-disabled", "true");
+  fireEvent.click(b);
+  expect(onClick).not.toHaveBeenCalled();
+  expect(submit).not.toHaveBeenCalled();
+});

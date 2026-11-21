@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { expect, test } from "vitest";
 
@@ -29,6 +29,19 @@ test("every dist JS file starts with the use client directive", () => {
   const files = jsFiles("dist");
   expect(files.length).toBeGreaterThan(30);
   for (const f of files) expect(read(f).startsWith('"use client";'), f).toBe(true);
+});
+
+// a consumer's view: resolve every export by package name (Node self-reference goes through "exports" into dist)
+test("every export resolves from dist the way a consumer imports it", () => {
+  const pkg = JSON.parse(read("package.json"));
+  for (const [key, target] of Object.entries<string | { types: string; import: string }>(pkg.exports))
+    for (const file of typeof target === "string" ? [target] : [target.types, target.import]) expect(() => read(file), `${key} -> ${file}`).not.toThrow();
+  const code = `const pkg = ${JSON.stringify(pkg.name)};
+    for (const k of ${JSON.stringify(Object.keys(pkg.exports).filter((k) => !k.endsWith(".css")))}) {
+      const m = await import(k === "." ? pkg : pkg + k.slice(1));
+      if (!Object.keys(m).length) throw new Error("empty export " + k);
+    }`;
+  expect(() => execFileSync("node", ["--input-type=module", "-e", code], { cwd: root, stdio: "pipe" })).not.toThrow();
 });
 
 test("dist/styles.css imports resolve inside dist", () => {

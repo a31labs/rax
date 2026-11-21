@@ -162,3 +162,8 @@ test("without a density prop the table inherits an ancestor's density", () => {
   render(<div data-density="compact"><DataTable label="S" rows={rows} columns={cols} getRowId={(r) => r.id} /></div>);
   expect(document.querySelector(".rax-data-table")).not.toHaveAttribute("data-density");
 });
+
+test("manual mode footer counts selections from other server pages", () => {
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} manual={manualProps()} selectable selected={new Set(["auth", "on-page-2"])} onSelectedChange={() => {}} />);
+  expect(screen.getByText("2 selected")).toBeInTheDocument();
+});

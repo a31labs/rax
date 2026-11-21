@@ -72,3 +72,6 @@
 .docs-rules code { font-family: var(--rax-mono); font-size: var(--rax-fs-sm); }
 .docs-rules table { border-collapse: collapse; display: block; overflow-x: auto; }
 .docs-rules th, .docs-rules td { border: 1px solid var(--rax-line); padding: 6px 12px; text-align: left; }
+/* overlays page: pins a non-modal dialog and its scrim to the demo box without a transform */
+.docs-host-inline { position: relative; }
+.docs-host-inline .rax-scrim, .docs-host-inline .rax-dialog { position: absolute; }

@@ -44,11 +44,18 @@ Rax ships the colour roles; the app sets the accent on `:root` with these inputs
 | `--rax-accent-ink-l` | lightness of text on the accent, light mode (about 0.99 for dark accents, about 0.16 for light ones such as yellow) | `0.99` |
 | `--rax-accent-ink-l-dark` | lightness of text on the accent, dark mode | `0.16` |
 
-Pick values so text on the accent reaches 4.5:1 and the focus ring 3:1 in both modes. Verified presets: indigo (the defaults), teal (`--rax-h: 190; --rax-c: 0.12; --rax-al: 0.5`; note `0.5`, not `0.55`, which gives only 4.26:1 for white on teal), yellow (`--rax-h: 88; --rax-al: 0.8; --rax-accent-ink-l: 0.16`), graphite (`--rax-c: 0`).
+Pick values so text on the accent reaches 4.5:1 and the focus ring 3:1 in both modes. Presets verified by the contrast tests (inputs not listed keep their defaults):
+
+| Preset | Inputs |
+|---|---|
+| blue (the defaults) | `--rax-h: 258; --rax-c: 0.2; --rax-al: 0.55; --rax-al-dark: 0.66` |
+| teal | `--rax-h: 175; --rax-c: 0.13; --rax-al: 0.5; --rax-al-dark: 0.72` (`0.5`, not `0.55`: white on a lighter teal falls below 4.5:1) |
+| yellow | `--rax-h: 88; --rax-c: 0.16; --rax-al: 0.8; --rax-al-dark: 0.82; --rax-accent-ink-l: 0.16` |
+| graphite | `--rax-h: 260; --rax-c: 0; --rax-al: 0.25; --rax-al-dark: 0.9` |
 
 ### Mode
 
-Set `data-mode="light"` or `data-mode="dark"` on `<html>` (or on any element, to scope a region; scopes nest and every derived colour recomputes inside them). The class `.dark` is also supported for apps that already toggle it. Without either, Rax follows `prefers-color-scheme`. Light is the documented default. `prefers-contrast: more` raises `--rax-ink-2` and `--rax-edge` to `--rax-ink`.
+Set `data-mode="light"` or `data-mode="dark"` on `<html>` (or on any element, to scope a region; scopes nest and every derived colour recomputes inside them). The class `.dark` is also supported for apps that already toggle it. Without either, Rax follows the system setting (`prefers-color-scheme`), so set `data-mode` explicitly when your app has its own theme switch. Each mode scope also sets `color-scheme`, so native scrollbars and form controls match. `prefers-contrast: more` raises `--rax-ink-2` and `--rax-edge` to `--rax-ink` in every mode and nested scope.
 
 ### Density
 
@@ -140,16 +147,16 @@ Every component takes `className`, passes `ref` as a regular prop (React 19) and
 ### Primitives
 
 #### Button, `@a31labs/rax/button`
-Props: `variant` (`primary` | `secondary` default | `ghost` | `danger`), `size` (`default` | `sm`), `loading`, plus native button props (`type` defaults to `button`). Primary is accent fill; secondary is surface with an `edge` outline; ghost has no fill and ink-2 text; danger is danger-soft with a danger outline, solid on hover. Weight 600, active state moves 1px down, disabled at 50% opacity. `loading` shows a spinner after 100ms, keeps the width, ignores clicks and sets `aria-busy`. One primary per view region.
+Props: `variant` (`primary` | `secondary` default | `ghost` | `danger`), `size` (`default` | `sm`), `loading`, plus native button props (`type` defaults to `button`). Primary is accent fill; secondary is surface with an `edge` outline; ghost has no fill and ink-2 text; danger is danger-soft with a danger outline, solid on hover. Weight 600, active state moves 1px down, disabled at 50% opacity. `loading` shows a spinner after 100ms, keeps the width, ignores clicks and sets `aria-busy`. A button with `aria-disabled="true"` looks disabled and also ignores clicks (and form submit) while staying focusable. One primary per view region.
 
 #### IconButton, `@a31labs/rax/icon-button`
-Props: `label` (required: aria-label and tooltip), `icon`, plus Button props except `children`. Icons without words only for universally known actions (close, more, copy, delete with confirm); everything else gets icon plus text.
+Props: `label` (required: the aria-label and the native `title` tooltip), `icon`, plus Button props except `children`. Icons without words only for universally known actions (close, more, copy, delete with confirm); everything else gets icon plus text.
 
 #### Spinner, `@a31labs/rax/spinner`
 Prop `delay` (ms, default 100). Hidden until the delay passes; static under reduced motion.
 
 #### Field, `@a31labs/rax/field`
-Props: `label`, `hint`, `error`, one control as the child (Input, Textarea, Select, ...). Label on top (500), hint below in ink-2 at 14px. With `error` the control gets a danger outline and the hint is replaced by the error text in danger-ink, weight 500, with the danger glyph in front. The hook `useBlurValidation(value, validate)` returns `{ error, onBlur }`: no error until the first blur, then live while the user fixes it.
+Props: `label`, `hint`, `error`, `className`, `ref` (root element), one control as the child (Input, Textarea, Select, ...). Label on top (500), hint below in ink-2 at 14px. With `error` the control gets a danger outline and the hint is replaced by the error text in danger-ink, weight 500, with the danger glyph in front. The hook `useBlurValidation(value, validate)` returns `{ error, onBlur }`: no error until the first blur, then live while the user fixes it.
 
 #### Input, `@a31labs/rax/input`
 Native input props plus `mono`. Surface fill, `edge` outline, hover outline `ink-3`, focus ring. Placeholder only shows a format example and never replaces the label. Read-only: surface-2 fill. Disabled: 55% opacity.
@@ -182,7 +189,7 @@ Prop `width`. Placeholder bar; static under reduced motion.
 A 1px `line` divider, horizontal or vertical.
 
 #### Alert, `@a31labs/rax/alert`
-Props: `tone` (`info` | `ok` | `warn` | `danger`), `title`, children. Status soft fill, glyph, text in ink.
+Props: `tone` (`info` | `ok` | `warn` | `danger`), `title`, children, plus native div props. Status soft fill, glyph, text in ink. The role is `alert` for danger and `status` otherwise; pass `role` to override it.
 
 #### Tabs, `@a31labs/rax/tabs`
 Props: `value`, `onValueChange`, `items` (`{ value, label, attrs }`), children (`TabPanel value=...`). For switching views of content. Underline style: items `h-ctl` high, hover surface-2, selected item ink text, weight 600 and a 3px bar in `--rax-focus` on the 1px `line` baseline.
@@ -194,19 +201,19 @@ Props: `value`, `onValueChange`, `items` (`{ value, label, ariaLabel, attrs }`),
 Prop `items` (`{ label, href, attrs }`; the last has no `href`). Separators are a slash.
 
 #### Dialog, `@a31labs/rax/dialog`
-Props: `open`, `onOpenChange`, `title`, `description`, children, `footer`, `modal` (default true), `container`. Only for irreversible or blocking decisions. Floating shadow, scrim, focus trapped, Escape closes, initial focus on the least destructive action.
+Props: `open`, `onOpenChange`, `title`, `description`, children, `footer`, `modal` (default true), `container`; `className` and `ref` go to the dialog box. Only for irreversible or blocking decisions. Floating shadow, scrim, focus trapped, Escape closes. The dialog never grows taller than the viewport minus 32px; the body scrolls instead.
 
 #### ConfirmDialog, `@a31labs/rax/confirm-dialog`
-Props: `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm` (may be async). Name the object, explain the consequence, label the danger button with the verb ("Delete service").
+Props: `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm` (may be async), `container`. Initial focus is on Cancel, the least destructive action. While `onConfirm` runs the danger button shows loading; a rejection keeps the dialog open and shows the error. Name the object, explain the consequence, label the danger button with the verb ("Delete service").
 
 #### Popover, Menu, Tooltip, `@a31labs/rax/popover`, `@a31labs/rax/menu`, `@a31labs/rax/tooltip`
-Popover: `trigger`, children, `side`, controlled or default open. Menu: `trigger`, `items` (`{ label, onSelect, danger }`). Tooltip: `content`, one child. Tooltips never hold information that is not available elsewhere.
+Popover: `trigger`, children, `side`, controlled or default open. Menu: `trigger`, `items` (`{ label, onSelect, danger }`). Tooltip: `content`, one child. All three take `container`, and `className` and `ref` for the floating popup. Tooltips never hold information that is not available elsewhere.
 
 #### Toast, `@a31labs/rax/toast`
-Wrap the app in `ToastProvider`, call `useToast().show({ title, description, tone, action })`. Toasts stay until dismissed (close button always present) with an optional single action such as "Undo". The region is announced with `role="status"`. While a modal dialog is open, toasts remain clickable without closing it; keyboard users reach them after the dialog closes.
+Wrap the app in `ToastProvider`, call `useToast().show({ title, description, tone, action })`. The subpath also exports `Toast`, the presentational toast (`title`, `description`, `tone`, `action`, `onDismiss`, `className`), for static previews; the root export has only `ToastProvider` and `useToast`. Toasts stay until dismissed (close button always present) with an optional single action such as "Undo". The region is announced with `role="status"`. While a modal dialog is open, toasts remain clickable without closing it; keyboard users reach them after the dialog closes.
 
 #### CopyField, `@a31labs/rax/copy-field`
-Props: `value`, `label`. Read-only mono input with a Copy button that confirms inline.
+Props: `value`, `label`, plus native div props. Read-only mono input with a Copy button that confirms inline. When the clipboard is blocked it selects the text and shows "Press Ctrl+C or ⌘C to copy".
 
 ### Patterns
 
@@ -232,19 +239,19 @@ Props: `title`, `description`, `action`. Title 700, one sentence in ink-2, optio
 Props: `query`, `onQueryChange`, `placeholder`, children (selects, a SegmentedControl). One row above a table, wrapping on small screens.
 
 #### Pagination, `@a31labs/rax/pagination`
-Props: `page`, `pageCount`, `onPageChange`. Used by DataTable's footer; usable on its own.
+Props: `page` (0-based, like DataTable's `manual.page`; the label shows "Page 1 of 3" for page 0), `pageCount`, `onPageChange` (called with the 0-based target page). Used by DataTable's footer; usable on its own.
 
 #### DataTable, `@a31labs/rax/data-table`
 The only component that depends on `@tanstack/react-table` (v9); it is reachable only through this subpath.
 
-Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density`, `manual`, plus Panel props (`title`, `description`, `actions`).
+Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density` (unset by default, so the table inherits the surrounding density), `manual`, plus Panel props (`title`, `description`, `actions`).
 
 A column is `{ id, header, cell, sortValue, numeric, subtitle }`. A `sortValue` makes the column sortable; empty values (`null` or `undefined`) sort last in both directions and render `–` in `--rax-ink-3`. `numeric` right-aligns with tabular figures. `subtitle` (first column only) renders on the same line in ink-2 at 14px.
 
 - Client-side by default: sorting, filtering and paging happen in the browser. The default filter searches columns that have a `sortValue`.
 - `manual` hands sorting, paging and totals to the app for server-loaded data: `{ sort, onSortChange, page (0-based), pageCount, onPageChange, total }`. Filtering is then owned by the app, for example through FilterBar.
 - Header row surface-2, 14px, weight 600, ink-2. Rows `--rax-row-h`, divided by `line`, hover surface-2, selected rows accent-soft with a 3px accent edge on the left. Sortable headers are buttons with `aria-sort` and a direction caret.
-- Selection: a header checkbox selects every row matching the filter across pages (current page only in manual mode). The footer counts selected rows including filtered-out ones ("3 selected, 2 hidden by filter"). Row checkbox names come from the first column's `sortValue`, falling back to the row id.
+- Selection: a header checkbox selects every row matching the filter across pages (current page only in manual mode). The footer counts selected rows including filtered-out ones ("3 selected, 2 hidden by filter"). In manual mode it counts every id in `selected`, including rows on other server pages. Row checkbox names come from the first column's `sortValue`, falling back to the row id.
 - Built-in states: loading (skeleton rows), empty (EmptyState), error (Alert with retry).
 - Scrolls horizontally inside its panel on narrow screens; the page never scrolls sideways.
 
