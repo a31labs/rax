@@ -15,6 +15,8 @@ export function ChoicesPage() {
           <Checkbox label="Unchecked" />
           <Checkbox label="Checked" defaultChecked />
           <Checkbox label="Indeterminate" indeterminate checked />
+          <Checkbox label="Hover" data-state="hover" />
+          <Checkbox label="Error" aria-invalid />
           <Checkbox label="Focus" data-state="focus" />
           <Checkbox label="Disabled" disabled />
           <Checkbox label="Disabled checked" disabled defaultChecked />
@@ -26,6 +28,8 @@ export function ChoicesPage() {
           <Radio value="a" label="Option A" />
           <Radio value="b" label="Option B" />
           <Radio value="c" label="Disabled" disabled />
+          <Radio value="d" label="Hover" data-state="hover" />
+          <Radio value="e" label="Error" aria-invalid />
         </RadioGroup>
       </Frames>
       <h2>Switch</h2>
@@ -33,6 +37,8 @@ export function ChoicesPage() {
         <div style={col}>
           <Switch label="Off" />
           <Switch label="On" defaultChecked />
+          <Switch label="Hover" data-state="hover" />
+          <Switch label="Error" aria-invalid />
           <Switch label="Focus" data-state="focus" />
           <Switch label="Disabled" disabled />
           <Switch label="Disabled on" disabled defaultChecked />

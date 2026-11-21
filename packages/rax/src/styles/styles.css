@@ -9,4 +9,7 @@
 @import "../field/field.css";
 @import "../input/input.css";
 @import "../select/select.css";
+@import "../textarea/textarea.css";
+@import "../checkbox/checkbox.css";
 @import "../radio/radio.css";
+@import "../switch/switch.css";

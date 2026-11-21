@@ -5,7 +5,6 @@
     transition: border-color 100ms ease, background-color 100ms ease;
   }
   .rax-input, .rax-select { height: var(--rax-h-ctl); }
-  .rax-textarea { min-height: 96px; padding: 8px 10px; resize: vertical; }
   .rax-input--mono { font-family: var(--rax-mono); font-size: var(--rax-fs-sm); }
   .rax-input::placeholder, .rax-textarea::placeholder { color: var(--rax-ink-3); }
   :is(.rax-input, .rax-textarea, .rax-select):is(:hover, [data-state="hover"]):not(:disabled) { border-color: var(--rax-ink-3); }
