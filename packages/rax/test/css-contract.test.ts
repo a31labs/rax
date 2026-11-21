@@ -28,7 +28,7 @@ function statements(src: string) {
 const firstStatement = (f: string) => statements(read(f))[0]!.head + ";";
 const topLevelRulesOutsideLayer = (f: string, layer: string) =>
   statements(read(f)).filter((s) => s.head !== `@layer ${layer}` && !s.head.startsWith("@import")).map((s) => s.head);
-const FONT_LITERAL = /font-family:\s*(?!var\()/i;
+const FONT_LITERAL = /font-family:(?!\s*var\()/i;
 const literals = (f: string, re: RegExp) => (strip(read(f)).match(new RegExp(re, "gi")) ?? []);
 
 test("layer order is declared first", () => {
