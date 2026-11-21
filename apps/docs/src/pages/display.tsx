@@ -37,6 +37,9 @@ export function DisplayPage() {
           <div style={{ ...row, height: 24 }}>Left<Separator orientation="vertical" />Right</div>
         </div>
       </Frames>
+      <pre><code>{`<Badge tone="ok">Healthy</Badge>
+<Alert tone="danger" title="Deploy failed">Check the logs.</Alert>
+<Avatar name="Ada Lovelace" /> <Kbd>⌘K</Kbd> <Skeleton width="60%" /> <Separator />`}</code></pre>
     </>
   );
 }

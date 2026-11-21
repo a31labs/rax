@@ -35,6 +35,10 @@ for (const mode of ["light", "dark"] as const)
       test("accent", () => {
         expect(contrast(t["--rax-accent-ink"], t["--rax-accent"])).toBeGreaterThanOrEqual(4.5);
       });
+      test("accent-soft and idle badge text", () => {
+        expect(contrast(t["--rax-ink"], t["--rax-accent-soft"])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t["--rax-ink-2"], t["--rax-surface-3"])).toBeGreaterThanOrEqual(4.5);
+      });
       test("status ink on soft fill", () => {
         for (const s of ["ok", "warn", "danger"])
           expect(contrast(t[`--rax-${s}-ink`], t[`--rax-${s}-soft`])).toBeGreaterThanOrEqual(4.5);
