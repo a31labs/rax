@@ -159,8 +159,9 @@
     }
   }
 
+  /* repeats every mode selector at the same specificity, after the mode blocks, so it wins in every (nested) scope */
   @media (prefers-contrast: more) {
-    :root {
+    :root, [data-mode="light"], [data-mode="dark"], .dark, :root:not([data-mode="light"]):not(.light) {
       --rax-ink-2: var(--rax-ink);
       --rax-edge: var(--rax-ink);
     }

@@ -71,7 +71,7 @@ const NO_SELECTION = new Set<string>();
 
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
-  globalFilter = "", filterFn, pageSize = 25, columnRules = false, density = "default", manual, label, className, ...rest
+  globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label, className, ...rest
 }: DataTableProps<Row>) {
   const defs = useMemo<ColumnDef<typeof features, Row>[]>(() => columns.map((c) => ({
     id: c.id,

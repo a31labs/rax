@@ -80,7 +80,7 @@ export function InboxScreen() {
   return (
     <div className="docs-inbox">
       <header className="docs-inbox__hdr">
-        <span className="docs-inbox__brand"><Mail size={18} aria-hidden /> MailDotNull</span>
+        <span className="docs-inbox__brand"><Mail size={18} aria-hidden /> Mail</span>
         <span className="docs-chip"><Server {...small} />smtp :1025, :1587, :1465</span>
         <span className="docs-chip"><Globe {...small} />http :8025, 7 provider APIs</span>
         <div className="docs-inbox__right">

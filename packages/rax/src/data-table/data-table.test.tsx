@@ -158,7 +158,7 @@ test("row checkbox name uses the first column sort value, else the id", () => {
   expect(screen.getByRole("checkbox", { name: "Select Gateway" })).toBeInTheDocument();
 });
 
-test("density attribute is always set", () => {
-  render(<DataTable label="S" rows={rows} columns={cols} getRowId={(r) => r.id} />);
-  expect(document.querySelector(".rax-data-table")).toHaveAttribute("data-density", "default");
+test("without a density prop the table inherits an ancestor's density", () => {
+  render(<div data-density="compact"><DataTable label="S" rows={rows} columns={cols} getRowId={(r) => r.id} /></div>);
+  expect(document.querySelector(".rax-data-table")).not.toHaveAttribute("data-density");
 });

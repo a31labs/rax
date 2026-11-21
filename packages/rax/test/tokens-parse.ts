@@ -15,7 +15,9 @@ const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "
 export function parseBlocks() {
   const blocks = { light: {}, dark: {}, darkMedia: {} } as Record<"light" | "dark" | "darkMedia", Record<string, string>>;
   let seenRoot = 0;
-  for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const contrastAt = css.indexOf("@media (prefers-contrast");
+  for (const { 1: sel, 2: body, index } of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (index >= contrastAt) continue; // user preference override, not a mode
     const s = sel!.trim();
     // the first plain :root (inputs) and the light role scope are light; later :root blocks sit in @media rules
     const key = s.startsWith(":root:not") ? "darkMedia" : s === ":root" ? (seenRoot++ ? null : "light")
