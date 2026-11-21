@@ -1,0 +1,4 @@
+@layer rax {
+  .rax-pagination { display: flex; align-items: center; gap: 12px; }
+  .rax-pagination__status { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+}

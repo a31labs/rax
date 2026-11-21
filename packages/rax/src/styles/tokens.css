@@ -131,7 +131,7 @@
     }
   }
 
-  :root[data-density="compact"] {
+  :root[data-density="compact"], [data-density="compact"] {
     --rax-h-ctl: 30px;
     --rax-h-ctl-sm: 26px;
     --rax-px-ctl: 12px;

@@ -9,6 +9,7 @@ import { LayoutPage } from "./pages/layout";
 import { OverlaysPage } from "./pages/overlays";
 import { ToastPage } from "./pages/toast";
 import { AppShellPage } from "./pages/app-shell";
+import { DataTablePage } from "./pages/data-table";
 import { Tokens } from "./pages/Tokens";
 
 export type DocPage = { slug: string; title: string; group: "Foundations" | "Primitives" | "Patterns" | "Screens"; Component: ComponentType };
@@ -24,4 +25,5 @@ export const pages: DocPage[] = [{ slug: "tokens", title: "Tokens", group: "Foun
   { slug: "overlays", title: "Dialog, Popover, Menu, Tooltip, CopyField", group: "Primitives", Component: OverlaysPage },
   { slug: "toast", title: "Toast", group: "Primitives", Component: ToastPage },
   { slug: "app-shell", title: "AppShell, TopNav", group: "Patterns", Component: AppShellPage },
+  { slug: "data-table", title: "DataTable, Pagination", group: "Patterns", Component: DataTablePage },
 ];

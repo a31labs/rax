@@ -12,7 +12,7 @@
   .docs-bar-group button { font: inherit; color: var(--rax-ink); background: var(--rax-surface); border: 1px solid var(--rax-line-strong); padding: 4px 8px; cursor: pointer; }
   .docs-bar-group button[aria-pressed="true"] { background: var(--rax-accent); color: var(--rax-accent-ink); border-color: var(--rax-accent); }
   .docs-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .docs-frame { padding: 16px; background: var(--rax-bg); color: var(--rax-ink); border: 1px solid var(--rax-line); }
+  .docs-frame { min-width: 0; padding: 16px; background: var(--rax-bg); color: var(--rax-ink); border: 1px solid var(--rax-line); }
   .docs-tokens { border-collapse: collapse; width: 100%; font-size: var(--rax-fs-sm); }
   .docs-tokens caption { text-align: left; color: var(--rax-ink-2); padding-bottom: 8px; }
   .docs-tokens th, .docs-tokens td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--rax-line); }
