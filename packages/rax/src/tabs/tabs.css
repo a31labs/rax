@@ -1,0 +1,15 @@
+@layer rax {
+  .rax-tabs__list { display: flex; gap: 4px; border-bottom: 1px solid var(--rax-line); }
+  .rax-tab {
+    height: var(--rax-h-ctl); padding: 0 14px; margin-bottom: -1px; font: inherit; font-size: var(--rax-fs); font-weight: 500;
+    border: 0; border-bottom: 3px solid transparent; border-radius: var(--rax-r-ctl) var(--rax-r-ctl) 0 0;
+    background: none; color: var(--rax-ink-2); cursor: pointer;
+    transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
+  }
+  .rax-tab:is(:hover, [data-state="hover"]) { background: var(--rax-surface-2); color: var(--rax-ink); }
+  .rax-tab:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-tab[data-active], .rax-tab[aria-selected="true"] { color: var(--rax-ink); border-bottom-color: var(--rax-focus); }
+  .rax-tabs__panel { padding-top: 16px; }
+
+  @media (prefers-reduced-motion: reduce) { .rax-tab { transition: none; } }
+}

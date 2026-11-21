@@ -11,6 +11,9 @@
 @import "../select/select.css";
 @import "../textarea/textarea.css";
 @import "../checkbox/checkbox.css";
+@import "../tabs/tabs.css";
+@import "../segmented-control/segmented-control.css";
+@import "../breadcrumbs/breadcrumbs.css";
 @import "../radio/radio.css";
 @import "../switch/switch.css";
 @import "../badge/badge.css";

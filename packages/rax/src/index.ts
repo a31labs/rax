@@ -15,3 +15,6 @@ export { Avatar, type AvatarProps } from "./avatar";
 export { Skeleton, type SkeletonProps } from "./skeleton";
 export { Separator, type SeparatorProps } from "./separator";
 export { Alert, type AlertProps } from "./alert";
+export { Tabs, TabPanel, type TabsProps } from "./tabs";
+export { SegmentedControl, type SegmentedControlProps } from "./segmented-control";
+export { Breadcrumbs, type BreadcrumbsProps } from "./breadcrumbs";
