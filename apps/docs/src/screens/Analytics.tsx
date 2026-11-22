@@ -10,15 +10,14 @@ import { compact, fmt, traffic } from "../pages/chart-data";
 
 const ranges = (["7", "30", "90"] as const).map((v) => ({ value: v, label: `${v} d` }));
 type Range = (typeof ranges)[number]["value"];
-// scale factors keep the numbers plausible for each window
-const SCALE: Record<Range, number> = { 7: 1, 30: 4.1, 90: 12.4 };
 
+// shares of the range total; the rest is traffic to smaller services
 const services = [
-  { service: "gateway", requests: 812400 },
-  { service: "auth", requests: 201900 },
-  { service: "worker", requests: 154200 },
-  { service: "search", requests: 64300 },
-  { service: "webhooks", requests: 31800 },
+  { service: "gateway", share: 0.6 },
+  { service: "auth", share: 0.15 },
+  { service: "worker", share: 0.115 },
+  { service: "search", share: 0.05 },
+  { service: "webhooks", share: 0.025 },
 ];
 const regions = [
   { region: "Europe", share: 52 },
@@ -27,13 +26,7 @@ const regions = [
   { region: "Other", share: 5 },
 ];
 type Endpoint = { path: string; method: string; requests: number; errors: number; p95: number };
-const endpoints: Endpoint[] = [
-  { path: "/v1/sessions", method: "POST", requests: 412300, errors: 0.2, p95: 38 },
-  { path: "/v1/projects", method: "GET", requests: 268900, errors: 0.1, p95: 52 },
-  { path: "/v1/search", method: "GET", requests: 154800, errors: 0.6, p95: 87 },
-  { path: "/v1/invoices", method: "GET", requests: 61200, errors: 2.4, p95: 410 },
-  { path: "/v1/webhooks/deliver", method: "POST", requests: 31800, errors: 1.1, p95: 124 },
-];
+const endpointShares = [["/v1/sessions", "POST", 0.3, 0.2, 38], ["/v1/projects", "GET", 0.19, 0.1, 52], ["/v1/search", "GET", 0.11, 0.6, 87], ["/v1/invoices", "GET", 0.045, 2.4, 410], ["/v1/webhooks/deliver", "POST", 0.025, 1.1, 124]] as const;
 const columns: Column<Endpoint>[] = [
   { id: "path", header: "Endpoint", cell: (e) => e.path, subtitle: (e) => e.method, sortValue: (e) => e.path },
   { id: "req", header: "Requests", cell: (e) => fmt.format(e.requests), sortValue: (e) => e.requests, numeric: true },
@@ -52,7 +45,9 @@ export function AnalyticsScreen() {
   const total = data.reduce((a, d) => a + d.requests, 0);
   const errors = data.reduce((a, d) => a + d.errors, 0);
   const visitors = Math.round(total / 6.3);
-  const scale = SCALE[range];
+  const serviceData = services.map((s) => ({ service: s.service, requests: Math.round(total * s.share) }));
+  const rows: Endpoint[] = endpointShares.map(([path, method, share, err, p95]) => ({ path, method, requests: Math.round(total * share), errors: err, p95 }));
+  const peak = data.reduce((a, d) => (d.requests > a.requests ? d : a));
   return (
     <div className="docs-screen">
       <PageHeader title="Overview" actions={<SegmentedControl label="Time range" value={range} onValueChange={setRange} items={ranges} />} />
@@ -72,11 +67,12 @@ export function AnalyticsScreen() {
             <Area isAnimationActive={false} dataKey="requests" type="monotone" stroke={chartVar("requests")} fill={chartVar("requests")} fillOpacity={0.12} strokeWidth={2} />
           </AreaChart>
         </ChartContainer>
+        <p className="docs-note">Peak: {fmt.format(peak.requests)} requests on {peak.day}.</p>
       </Panel>
       <div className="docs-screen__split">
         <Panel title="Requests by service" description={`Last ${days} days`}>
           <ChartContainer config={serviceConfig} label="Requests by service" height={220}>
-            <BarChart data={services.map((s) => ({ ...s, requests: Math.round(s.requests * scale / 4.1) }))} layout="vertical">
+            <BarChart data={serviceData} layout="vertical">
               <CartesianGrid horizontal={false} />
               <XAxis type="number" tickLine={false} axisLine={false} tickFormatter={(v: number) => compact.format(v)} />
               <YAxis type="category" dataKey="service" tickLine={false} axisLine={false} width={76} />
@@ -84,6 +80,7 @@ export function AnalyticsScreen() {
               <Bar isAnimationActive={false} dataKey="requests" fill={chartVar("requests")} radius={[0, 4, 4, 0]} />
             </BarChart>
           </ChartContainer>
+          <p className="docs-note">{serviceData[0]!.service} handles {Math.round(services[0]!.share * 100)}% of requests.</p>
         </Panel>
         <Panel title="Traffic by region" description="Share of requests">
           <ChartContainer config={regionConfig} label="Traffic by region" height={220}>
@@ -95,9 +92,10 @@ export function AnalyticsScreen() {
               </Pie>
             </PieChart>
           </ChartContainer>
+          <p className="docs-note">{regions.map((r) => `${r.region} ${r.share}%`).join(", ")}.</p>
         </Panel>
       </div>
-      <DataTable label="Top endpoints" title="Top endpoints" rows={endpoints} columns={columns} getRowId={(e) => e.path} />
+      <DataTable label={`Top endpoints, last ${days} days`} title={`Top endpoints, last ${days} days`} rows={rows} columns={columns} getRowId={(e) => e.path} />
     </div>
   );
 }

@@ -141,6 +141,7 @@
   .docs-gallery figcaption { margin-bottom: 8px; color: var(--rax-ink-2); font-size: var(--rax-fs-sm); }
   .docs-donut { position: relative; min-width: 0; }
   .docs-donut__total { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .docs-donut--legend .docs-donut__total { bottom: 32px; } /* the legend sits below the ring */
   .docs-donut__total strong { font-size: 1.5rem; line-height: 1.2; }
   .docs-donut__total span { color: var(--rax-ink-2); font-size: var(--rax-fs-sm); }
 }

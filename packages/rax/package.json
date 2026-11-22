@@ -257,7 +257,7 @@
     "lucide-react": "^1",
     "react": "^19",
     "react-dom": "^19",
-    "recharts": "^3"
+    "recharts": "^3.11"
   },
   "peerDependenciesMeta": {
     "recharts": {

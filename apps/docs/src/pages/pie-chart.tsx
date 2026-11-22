@@ -8,7 +8,7 @@ const slice = { stroke: "var(--rax-surface)", strokeWidth: 2 };
 
 function Donut({ inner, height = 240, center }: { inner: number; height?: number; center?: boolean }) {
   return (
-    <div className="docs-donut">
+    <div className="docs-donut docs-donut--legend">
       <ChartContainer config={errorConfig} label="Errors by service" height={height}>
         <PieChart>
           <ChartTooltip />

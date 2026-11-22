@@ -332,6 +332,12 @@ A thin layer over plain Recharts (`recharts` ^3, an optional peer dependency: in
 
 Mark props Recharts only takes as props: 2px lines `strokeWidth={2}` (Recharts defaults to 1; Rax does not force it in CSS, so an explicit width always wins), rounded bar ends `radius={[4, 4, 0, 0]}` (horizontal bars `[0, 4, 4, 0]`), and a 2px surface gap between adjacent fills (stacked bars, pie and radial segments) `stroke="var(--rax-surface)" strokeWidth={2}`. No dual-axis charts: two measures on different scales are two charts.
 
+What Rax's CSS sets on Recharts parts (all under `.rax-chart`): tick label `fill` and `font-size` (ink-3, small, tabular figures), grid line `stroke` (`line`), axis lines and tick lines hidden, tooltip cursor `stroke` (`line-strong`) and `fill` (surface-3 on bars and sectors), active-dot `stroke` (surface), and the focus outline on the chart surface. These are CSS rules, so a rule with higher specificity (for example `.my-chart .rax-chart .recharts-cartesian-axis-line { display: block }`) wins, and a chart that must look different can sit in a wrapper without `.rax-chart`.
+
+Chart code belongs in client components: Recharts uses state and browser measurement, and Rax ships no `"use client"` directives, so import the chart module from a client component.
+
+Config keys that differ only in characters outside `[a-zA-Z0-9_-]` map to the same variable (`a.b` and `a b` are both `a-b`); keep keys distinct.
+
 Categorical palette, `--rax-chart-1` … `--rax-chart-6`: fixed hues, independent of the accent, in fixed order, never cycled. Lightness alternates so neighbours stay apart without colour vision.
 
 | Slot | Light | Dark |
