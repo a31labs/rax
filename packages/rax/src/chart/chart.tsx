@@ -2,11 +2,11 @@ import { type ComponentProps, type CSSProperties, createContext, type ReactEleme
 import { Legend, type LegendPayload, ResponsiveContainer, Tooltip, type TooltipPayload } from "recharts";
 import { cx } from "../lib/cx";
 
-export type ChartColor = "accent" | "ok" | "warn" | "danger" | "neutral" | 1 | 2 | 3 | 4 | 5 | 6 | (string & {});
+export type ChartColor = "accent" | "accent-2" | "ok" | "warn" | "danger" | "neutral" | 1 | 2 | 3 | 4 | 5 | 6 | (string & {});
 export type ChartConfig = Record<string, { label: string; color?: ChartColor }>;
 
 const NEUTRAL = "var(--rax-edge)";
-const NAMED: Record<string, string> = { accent: "var(--rax-accent)", ok: "var(--rax-ok)", warn: "var(--rax-warn)", danger: "var(--rax-danger)", neutral: NEUTRAL };
+const NAMED: Record<string, string> = { accent: "var(--rax-accent)", "accent-2": "var(--rax-accent-2)", ok: "var(--rax-ok)", warn: "var(--rax-warn)", danger: "var(--rax-danger)", neutral: NEUTRAL };
 
 const safeKey = (key: string) => key.replace(/[^a-zA-Z0-9_-]/g, "-");
 export const chartVar = (key: string) => `var(--rax-series-${safeKey(key)})`;

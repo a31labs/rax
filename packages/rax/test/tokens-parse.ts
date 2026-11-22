@@ -6,6 +6,7 @@ export type AccentInputs = { h: number; c: number; al: number; alDark: number; i
 export const ROLE_NAMES = [
   "bg", "surface", "surface-2", "surface-3", "line", "line-strong", "edge", "ink", "ink-2", "ink-3",
   "focus", "accent", "accent-ink", "accent-soft", "accent-line",
+  "accent-2", "accent-2-ink", "accent-2-soft", "accent-2-line",
   "ok", "ok-soft", "ok-ink", "warn", "warn-soft", "warn-ink", "danger", "danger-soft", "danger-ink",
   "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6",
 ];
@@ -58,14 +59,21 @@ function evaluate(v: string): string {
   return c ? (formatHex(c) ?? v) : v;
 }
 
-export function readTokens(mode: "light" | "dark", inputs: Partial<AccentInputs> = {}): Record<string, string> {
+const INPUTS: Record<keyof AccentInputs, [string, string]> = {
+  h: ["--rax-h", "--rax-h2"], c: ["--rax-c", "--rax-c2"], al: ["--rax-al", "--rax-al2"], alDark: ["--rax-al-dark", "--rax-al2-dark"],
+  inkL: ["--rax-accent-ink-l", "--rax-accent-2-ink-l"], inkLDark: ["--rax-accent-ink-l-dark", "--rax-accent-2-ink-l-dark"],
+};
+
+/** Resolves the tokens of a mode; `inputs` set the accent, `inputs2` the optional second accent (unset ones fall back). */
+export function readTokens(mode: "light" | "dark", inputs: Partial<AccentInputs> = {}, inputs2: Partial<AccentInputs> = {}): Record<string, string> {
   const { light, dark } = parseBlocks();
   const raw: Record<string, string> = { ...light, ...(mode === "dark" ? dark : {}) };
-  const map: Record<string, keyof AccentInputs> = {
-    "--rax-h": "h", "--rax-c": "c", "--rax-al": "al", "--rax-al-dark": "alDark",
-    "--rax-accent-ink-l": "inkL", "--rax-accent-ink-l-dark": "inkLDark",
-  };
-  for (const [k, p] of Object.entries(map)) if (inputs[p] !== undefined) raw[k] = String(inputs[p]);
-  const sub = (v: string): string => v.replace(/var\((--[\w-]+)\)/g, (_, n) => sub(raw[n] ?? ""));
+  for (const [p, [one, two]] of Object.entries(INPUTS) as [keyof AccentInputs, [string, string]][]) {
+    if (inputs[p] !== undefined) raw[one] = String(inputs[p]);
+    if (inputs2[p] !== undefined) raw[two] = String(inputs2[p]);
+  }
+  // var(--name) or var(--name, fallback); the fallback may hold one level of parentheses, e.g. var(--rax-al)
+  const sub = (v: string): string =>
+    v.replace(/var\((--[\w-]+)(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g, (_, n: string, fb?: string) => sub(raw[n] ?? fb ?? ""));
   return Object.fromEntries(Object.keys(raw).map((k) => [k, evaluate(sub(raw[k]!))]));
 }

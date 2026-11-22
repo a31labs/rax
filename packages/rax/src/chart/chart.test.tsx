@@ -41,6 +41,11 @@ test("uncoloured keys take slots in order and never cycle", () => {
   expect(root.style.getPropertyValue("--rax-series-s6")).toBe("var(--rax-edge)");
 });
 
+test("accent-2 names the second accent", () => {
+  render(<ChartContainer config={{ a: { label: "A", color: "accent" }, b: { label: "B", color: "accent-2" } }} label="x">{chart()}</ChartContainer>);
+  expect(screen.getByRole("figure").style.getPropertyValue("--rax-series-b")).toBe("var(--rax-accent-2)");
+});
+
 test("a key named like a slot cannot shadow the slot token", () => {
   render(<ChartContainer config={{ "1": { label: "One" }, b: { label: "B" } }} label="x">{chart()}</ChartContainer>);
   const root = screen.getByRole("figure");

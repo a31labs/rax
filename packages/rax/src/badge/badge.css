@@ -10,5 +10,6 @@
   .rax-badge--danger { --g: var(--rax-g-danger); background: var(--rax-danger-soft); color: var(--rax-danger-ink); border-color: transparent; }
   .rax-badge--idle { --g: var(--rax-g-idle); background: var(--rax-surface-3); color: var(--rax-ink-2); border-color: transparent; }
   .rax-badge--accent { background: var(--rax-accent-soft); color: var(--rax-ink); border-color: var(--rax-accent-line); }
+  .rax-badge--accent-2 { background: var(--rax-accent-2-soft); color: var(--rax-ink); border-color: var(--rax-accent-2-line); }
   @media (forced-colors: active) { .rax-badge__glyph { background: CanvasText; } }
 }

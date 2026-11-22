@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
 
 export type TimelineProps = {
-  items: { id: string; title: ReactNode; time?: ReactNode; description?: ReactNode; icon?: ReactNode; tone?: "neutral" | "accent" | "ok" | "warn" | "danger" }[];
+  items: { id: string; title: ReactNode; time?: ReactNode; description?: ReactNode; icon?: ReactNode; tone?: "neutral" | "accent" | "accent-2" | "ok" | "warn" | "danger" }[];
 } & ComponentProps<"ol">;
 
 export function Timeline({ items, className, ...rest }: TimelineProps) {

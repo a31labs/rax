@@ -60,6 +60,24 @@ for (const mode of ["light", "dark"] as const)
     });
   }
 
+test("without its own inputs the second accent is the accent", () => {
+  for (const mode of ["light", "dark"] as const)
+    for (const p of Object.values(PRESETS)) {
+      const t = readTokens(mode, p);
+      for (const r of ["", "-ink", "-soft", "-line"]) expect(t[`--rax-accent-2${r}`], `${mode} ${r}`).toBe(t[`--rax-accent${r}`]);
+    }
+});
+
+// the presets hold as a second accent too, next to the default accent
+for (const mode of ["light", "dark"] as const)
+  for (const [name, p] of Object.entries(PRESETS))
+    test(`${mode} ${name} as second accent`, () => {
+      const t = readTokens(mode, {}, p);
+      expect(contrast(t["--rax-accent-2-ink"], t["--rax-accent-2"])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t["--rax-ink"], t["--rax-accent-2-soft"])).toBeGreaterThanOrEqual(4.5);
+      if (name !== "blue") expect(t["--rax-accent-2"]).not.toBe(t["--rax-accent"]);
+    });
+
 test("light tokens ignore @media :root overrides", () => {
   const t = readTokens("light");
   expect(t["--rax-ink-2"]).not.toBe(t["--rax-ink"]);

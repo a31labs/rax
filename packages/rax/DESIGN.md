@@ -53,6 +53,12 @@ Pick values so text on the accent reaches 4.5:1 and the focus ring 3:1 in both m
 | yellow | `--rax-h: 88; --rax-c: 0.16; --rax-al: 0.8; --rax-al-dark: 0.82; --rax-accent-ink-l: 0.16` |
 | graphite | `--rax-h: 260; --rax-c: 0; --rax-al: 0.25; --rax-al-dark: 0.9` |
 
+### Second accent
+
+One accent is the default and fits most apps. When a product needs a second brand colour, set any of `--rax-h2`, `--rax-c2`, `--rax-al2`, `--rax-al2-dark`, `--rax-accent-2-ink-l` and `--rax-accent-2-ink-l-dark`. They work like the accent inputs, and each one left unset falls back to its accent input, so without them `--rax-accent-2` is the accent. The presets above also pass as second accents.
+
+The second accent gets the same roles: `--rax-accent-2`, `-ink`, `-soft` and `-line`. Components use it only where you ask for it: Badge, Progress and Timeline take `tone="accent-2"`, and chart series take `color: "accent-2"`. Buttons, focus rings, selection, checked controls and links stay on the first accent, so the second colour marks a category or a second series, never a second kind of action.
+
 ### Mode
 
 Set `data-mode="light"` or `data-mode="dark"` on `<html>` (or on any element, to scope a region; scopes nest and every derived colour recomputes inside them). The class `.dark` is also supported for apps that already toggle it. Without either, Rax follows the system setting (`prefers-color-scheme`), so set `data-mode` explicitly when your app has its own theme switch. Each mode scope also sets `color-scheme`, so native scrollbars and form controls match. `prefers-contrast: more` raises `--rax-ink-2` and `--rax-edge` to `--rax-ink` in every mode and nested scope.
@@ -120,14 +126,14 @@ All custom properties are prefixed `--rax-`; all classes `rax-`. No colour or fo
 | `--rax-ink-3` | oklch(0.48 0.014 h) | oklch(0.68 0.01 h) |
 | `--rax-focus` | oklch(0.46 max(c, 0.08) h) | oklch(0.82 max(c, 0.06) h) |
 
-Also: `--rax-accent`, `--rax-accent-ink`, `--rax-accent-soft`, `--rax-accent-line`, and the status roles `--rax-ok`, `--rax-warn`, `--rax-danger`, each with `-soft` (fill) and `-ink` (text on the soft fill, 4.5:1). `--rax-g-ok|warn|danger|info|idle` are the status glyph masks used by badges, alerts and field errors.
+Also: `--rax-accent`, `--rax-accent-ink`, `--rax-accent-soft`, `--rax-accent-line`, the same four for `--rax-accent-2`, and the status roles `--rax-ok`, `--rax-warn`, `--rax-danger`, each with `-soft` (fill) and `-ink` (text on the soft fill, 4.5:1). `--rax-g-ok|warn|danger|info|idle` are the status glyph masks used by badges, alerts and field errors.
 
 Contrast rules:
 
 - Body text 4.5:1 minimum.
 - Secondary text that carries meaning uses `--rax-ink-2` (7:1). `--rax-ink-3` (4.5:1) is for placeholders, empty-cell dashes and disabled hints only.
 - Control outlines (`--rax-edge`) and the focus ring 3:1 minimum.
-- Few colours: one accent, three statuses, tinted neutrals. Status colour is never decorative.
+- Few colours: one accent (a second only when the brand needs it), three statuses, tinted neutrals. Status colour is never decorative.
 
 ### Motion and feedback
 
@@ -174,7 +180,7 @@ Props: `label` plus the Base UI root props; Radio comes with `RadioGroup`. 18px,
 Props: `label` plus Base UI switch props. For immediate on/off settings only; forms that submit use Checkbox.
 
 #### Badge, `@a31labs/rax/badge`
-Prop `tone`: `neutral` | `accent` | `ok` | `warn` | `danger` | `idle`. 22px high, 14px, weight 600, radius 4px. Neutral has a `line-strong` outline. Status tones always show their glyph (circle check, triangle, octagon cross, empty ring) before the word. `accent` is for counts and "new".
+Prop `tone`: `neutral` | `accent` | `accent-2` | `ok` | `warn` | `danger` | `idle`. 22px high, 14px, weight 600, radius 4px. Neutral has a `line-strong` outline. Status tones always show their glyph (circle check, triangle, octagon cross, empty ring) before the word. `accent` is for counts and "new"; `accent-2` marks a second category.
 
 #### Kbd, `@a31labs/rax/kbd`
 A `kbd` element in the mono font.
@@ -243,7 +249,7 @@ Props: `open`, `onOpenChange`, `title`, `description`, children, `footer`, `side
 `useMode()` returns `{ mode: "light" | "dark" | "system", resolved, setMode }`. It sets `data-mode` on `<html>` (removed for `system`), stores the choice in localStorage under `rax-mode`, and follows `prefers-color-scheme` for `resolved`. All callers share one module-level store, so no provider is needed; on the server it reports `system` and `light`. `ThemeToggle` is a ghost IconButton (moon or sun) that switches between light and dark from the resolved mode; its label names the action ("Switch to dark mode"). Put `modeScript` in an inline `<script>` in `<head>` to apply the stored mode before first paint.
 
 #### Progress, `@a31labs/rax/progress`
-Props: `value` (clamped to 0..`max`; `null` means indeterminate), `max` (default 100), `label`, `valueLabel` (replaces the default "NN%", e.g. "3 of 5" or "1.2 GB of 5 GB"), `tone` (`accent` default | `ok` | `warn` | `danger`). Wraps Base UI Progress. Label above the bar on the left, value text on the right in ink-2 with tabular figures; `valueLabel` is also the `aria-valuetext`. Track 8px, surface-3, fully round, fill in the tone colour, grown through `transform: scaleX` and static under reduced motion. Indeterminate shows an opacity-pulsing bar and no value text.
+Props: `value` (clamped to 0..`max`; `null` means indeterminate), `max` (default 100), `label`, `valueLabel` (replaces the default "NN%", e.g. "3 of 5" or "1.2 GB of 5 GB"), `tone` (`accent` default | `accent-2` | `ok` | `warn` | `danger`). Wraps Base UI Progress. Label above the bar on the left, value text on the right in ink-2 with tabular figures; `valueLabel` is also the `aria-valuetext`. Track 8px, surface-3, fully round, fill in the tone colour, grown through `transform: scaleX` and static under reduced motion. Indeterminate shows an opacity-pulsing bar and no value text.
 
 #### Sparkline, `@a31labs/rax/sparkline`
 Props: `data` (numbers), `width` (default 96), `height` (default 24), `label` (required; `role="img"` and `aria-label`, e.g. "Requests, last 7 days: rising from 12 to 40"), `area` (fills under the line with accent-soft). An inline SVG line with no axes, for Stat values and table cells. The stroke is `currentColor` and defaults to `--rax-accent`; set `color` to recolour it. Empty data, a single point and flat lines render as a centred line.
@@ -308,7 +314,7 @@ Props: `items` (`{ label, value, href, attrs }`), `format` (number to string, de
 Props: `items` (`{ label, description, status: "done" | "current" | "todo" }`), `orientation` (`horizontal` default | `vertical`), plus native `ol` props. Markers are 24px circles: done is an accent fill with a check, current a 2px accent outline with its number, todo an `edge` outline with its number. Connectors are `line`, accent after a done step. The current step has `aria-current="step"` and weight 600; status is also spoken as hidden text ("completed", "current"). Horizontal stacks vertically below 481px.
 
 #### Timeline, `@a31labs/rax/timeline`
-Props: `items` (`{ id, title, time, description, icon, tone: "neutral" | "accent" | "ok" | "warn" | "danger" }`), plus native `ol` props. A vertical list with a 1px `line` rail and a 24px marker column: a dot (line-strong, or accent), a status glyph for ok, warn and danger (the badge masks, so the shape carries the status), or a custom icon in a ringed circle. Title 500 with the time right-aligned in ink-2 at 14px, wrapping under the title when space runs out; description ink-2 at 14px.
+Props: `items` (`{ id, title, time, description, icon, tone: "neutral" | "accent" | "accent-2" | "ok" | "warn" | "danger" }`), plus native `ol` props. A vertical list with a 1px `line` rail and a 24px marker column: a dot (line-strong, accent or accent-2), a status glyph for ok, warn and danger (the badge masks, so the shape carries the status), or a custom icon in a ringed circle. Title 500 with the time right-aligned in ink-2 at 14px, wrapping under the title when space runs out; description ink-2 at 14px.
 
 #### FileDrop, `@a31labs/rax/file-drop`
 Props: `onFiles(File[])`, `accept`, `multiple`, `maxSize` (bytes), `disabled`, `label`, `hint`, children (custom preview), plus native div props. A dashed `edge` border that turns to an accent border on accent-soft while a file is dragged over. A native button inside opens the hidden file picker on click, Enter or Space, and its focus ring shows on the whole zone. Dropped files are checked against `accept` too. Files that fail `accept` or `maxSize` are rejected with an inline error (`role="alert"`) naming each file. The input is reset after every pick, so the same file can be chosen again. No upload logic: the app uploads in `onFiles`.
@@ -325,7 +331,7 @@ Props: `items`, `getId`, `renderItem`, `onReorder` (called with the new array), 
 A thin layer over plain Recharts (`recharts` ^3, an optional peer dependency: install it only in apps that chart). Apps keep writing `AreaChart`, `Bar`, `XAxis` and so on; Rax sizes, colours and styles them. The root `@a31labs/rax` entry never imports Recharts.
 
 - `ChartContainer`: props `config`, `label` (required; the root is `role="figure"` with `aria-label`), `height` (px, default 240), one Recharts chart as the child, plus native div props. Wraps the chart in a `ResponsiveContainer` at full width. Grid lines are `line`, axis lines and tick lines are hidden, tick labels are ink-3 at 14px with tabular figures, the hover cursor is `line-strong` (a surface-3 band on bars), the active dot has a surface ring, and the focused chart (Recharts' keyboard layer) shows the focus ring. Empty `data` keeps the height. On the server it renders the empty container at its height (the width is unknown there), and the chart draws after mount, so the layout does not jump. Give every chart a text alternative nearby too: a summary sentence or a table.
-- `ChartConfig`: `Record<seriesKey, { label, color? }>`. `color` is `"accent" | "ok" | "warn" | "danger" | "neutral"`, a slot number `1`–`6`, or any CSS colour. If exactly one series has no colour, it takes the accent, so single-series charts carry the app's brand. Otherwise series without a colour take slots 1, 2, 3, … in config order; a seventh uncoloured series gets `neutral` (`edge`), never a repeated slot. Each key becomes `--rax-series-<key>` on the container (characters outside `[a-zA-Z0-9_-]` turn into `-`), a separate namespace from the slot tokens. Use `chartVar(key)` for marks: `<Area dataKey="requests" fill={chartVar("requests")} />`. With a pale accent (under 3:1 on the surface, such as a light yellow), colour a single series with a slot: `color: 1`.
+- `ChartConfig`: `Record<seriesKey, { label, color? }>`. `color` is `"accent" | "accent-2" | "ok" | "warn" | "danger" | "neutral"`, a slot number `1`–`6`, or any CSS colour. If exactly one series has no colour, it takes the accent, so single-series charts carry the app's brand. Otherwise series without a colour take slots 1, 2, 3, … in config order; a seventh uncoloured series gets `neutral` (`edge`), never a repeated slot. Each key becomes `--rax-series-<key>` on the container (characters outside `[a-zA-Z0-9_-]` turn into `-`), a separate namespace from the slot tokens. Use `chartVar(key)` for marks: `<Area dataKey="requests" fill={chartVar("requests")} />`. With a pale accent (under 3:1 on the surface, such as a light yellow), colour a single series with a slot: `color: 1`.
 - `ChartTooltip` (Recharts `Tooltip` with `ChartTooltipContent`) and `ChartTooltipContent` (`formatter(value, key)`, `hideLabel`): a surface panel with a `line-strong` border, radius 6px and the float shadow; the label, then one row per series with a 10px colour key, the config label in ink-2 and the value right-aligned in tabular figures. Text is always ink, never the series colour. A series missing from the config shows its raw key with a neutral key. Missing values show "–"; range values (`[low, high]`) show "low–high".
 - `ChartLegend` and `ChartLegendContent`: a centred, wrapping row of 10px keys and config labels in ink-2.
 - `useChartConfig()` returns the config, for custom tooltip or legend content. Passing `content` to `ChartTooltip` or `ChartLegend` replaces the config-aware content entirely; that is intended for custom content, which can read the config through this hook.

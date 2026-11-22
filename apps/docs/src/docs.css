@@ -43,7 +43,7 @@
   .docs-head p { margin: 0; max-width: 60ch; font-size: var(--rax-fs-h); color: var(--rax-ink-2); }
 
   /* component page template */
-  .docs-section + .docs-section, .docs-section + .docs-code { margin-top: 48px; }
+  .docs-section + .docs-section, .docs-section + .docs-code, .docs-tokens + .docs-section { margin-top: 48px; }
   .docs-section h2 { margin: 0 0 12px; font-size: var(--rax-fs-h); line-height: 1.25; }
   .docs-note { margin: -4px 0 12px; color: var(--rax-ink-2); }
   .docs-note code, .docs-flat code { font-family: var(--rax-mono); font-size: var(--rax-fs-sm); }

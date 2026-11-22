@@ -7,6 +7,8 @@
     --rax-al-dark: 0.66;
     --rax-accent-ink-l: 0.99;
     --rax-accent-ink-l-dark: 0.16;
+    /* second accent inputs are optional and not declared here: --rax-h2, --rax-c2, --rax-al2, --rax-al2-dark,
+       --rax-accent-2-ink-l, --rax-accent-2-ink-l-dark. Each one left unset falls back to its accent input. */
 
     /* typography */
     --rax-font: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -50,6 +52,10 @@
     --rax-accent-ink: oklch(var(--rax-accent-ink-l) 0.01 var(--rax-h));
     --rax-accent-soft: color-mix(in oklab, var(--rax-accent) 12%, var(--rax-surface));
     --rax-accent-line: color-mix(in oklab, var(--rax-accent) 40%, var(--rax-surface));
+    --rax-accent-2: oklch(var(--rax-al2, var(--rax-al)) var(--rax-c2, var(--rax-c)) var(--rax-h2, var(--rax-h)));
+    --rax-accent-2-ink: oklch(var(--rax-accent-2-ink-l, var(--rax-accent-ink-l)) 0.01 var(--rax-h2, var(--rax-h)));
+    --rax-accent-2-soft: color-mix(in oklab, var(--rax-accent-2) 12%, var(--rax-surface));
+    --rax-accent-2-line: color-mix(in oklab, var(--rax-accent-2) 40%, var(--rax-surface));
 
     --rax-ok: oklch(0.55 0.14 155);
     --rax-warn: oklch(0.62 0.15 65);
@@ -97,6 +103,10 @@
     --rax-accent-ink: oklch(var(--rax-accent-ink-l-dark) 0.01 var(--rax-h));
     --rax-accent-soft: color-mix(in oklab, var(--rax-accent) 12%, var(--rax-surface));
     --rax-accent-line: color-mix(in oklab, var(--rax-accent) 40%, var(--rax-surface));
+    --rax-accent-2: oklch(var(--rax-al2-dark, var(--rax-al-dark)) var(--rax-c2, var(--rax-c)) var(--rax-h2, var(--rax-h)));
+    --rax-accent-2-ink: oklch(var(--rax-accent-2-ink-l-dark, var(--rax-accent-ink-l-dark)) 0.01 var(--rax-h2, var(--rax-h)));
+    --rax-accent-2-soft: color-mix(in oklab, var(--rax-accent-2) 12%, var(--rax-surface));
+    --rax-accent-2-line: color-mix(in oklab, var(--rax-accent-2) 40%, var(--rax-surface));
     --rax-ok: oklch(0.7 0.14 155);
     --rax-warn: oklch(0.76 0.14 70);
     --rax-danger: oklch(0.68 0.18 25);
@@ -134,6 +144,10 @@
       --rax-accent-ink: oklch(var(--rax-accent-ink-l-dark) 0.01 var(--rax-h));
       --rax-accent-soft: color-mix(in oklab, var(--rax-accent) 12%, var(--rax-surface));
       --rax-accent-line: color-mix(in oklab, var(--rax-accent) 40%, var(--rax-surface));
+      --rax-accent-2: oklch(var(--rax-al2-dark, var(--rax-al-dark)) var(--rax-c2, var(--rax-c)) var(--rax-h2, var(--rax-h)));
+      --rax-accent-2-ink: oklch(var(--rax-accent-2-ink-l-dark, var(--rax-accent-ink-l-dark)) 0.01 var(--rax-h2, var(--rax-h)));
+      --rax-accent-2-soft: color-mix(in oklab, var(--rax-accent-2) 12%, var(--rax-surface));
+      --rax-accent-2-line: color-mix(in oklab, var(--rax-accent-2) 40%, var(--rax-surface));
       --rax-ok: oklch(0.7 0.14 155);
       --rax-warn: oklch(0.76 0.14 70);
       --rax-danger: oklch(0.68 0.18 25);

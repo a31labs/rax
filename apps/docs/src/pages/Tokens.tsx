@@ -1,17 +1,22 @@
-import { useEffect, useState } from "react";
+import { Badge } from "@a31labs/rax/badge";
+import { CodeBlock } from "@a31labs/rax/code-block";
+import { Progress } from "@a31labs/rax/progress";
+import { type CSSProperties, useEffect, useState } from "react";
+import { Row, Section } from "../ComponentPage";
 
 // Keep in sync with ROLE_NAMES in packages/rax/test/tokens-parse.ts.
 const ROLES = [
   "bg", "surface", "surface-2", "surface-3", "line", "line-strong", "edge", "ink", "ink-2", "ink-3",
   "focus", "accent", "accent-ink", "accent-soft", "accent-line",
+  "accent-2", "accent-2-ink", "accent-2-soft", "accent-2-line",
   "ok", "ok-soft", "ok-ink", "warn", "warn-soft", "warn-ink", "danger", "danger-soft", "danger-ink",
   "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6",
 ];
 // role -> background it is meant to sit on
 const ON: Record<string, string> = {
-  "accent-ink": "accent", "ok-ink": "ok-soft", "warn-ink": "warn-soft", "danger-ink": "danger-soft",
+  "accent-ink": "accent", "accent-2-ink": "accent-2", "ok-ink": "ok-soft", "warn-ink": "warn-soft", "danger-ink": "danger-soft",
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`chart-${n}`, "surface"])),
-  ink: "bg", "ink-2": "bg", "ink-3": "bg", focus: "bg", accent: "bg", "line-strong": "bg", edge: "bg",
+  ink: "bg", "ink-2": "bg", "ink-3": "bg", focus: "bg", accent: "bg", "accent-2": "bg", "line-strong": "bg", edge: "bg",
 };
 
 type Rgb = [number, number, number];
@@ -45,10 +50,20 @@ function read(): Row[] {
   });
 }
 
+// the teal preset as second accent; the demo is its own mode scope, so the accent-2 roles recompute inside it
+const SECOND = { "--rax-h2": 175, "--rax-c2": 0.13, "--rax-al2": 0.5, "--rax-al2-dark": 0.72 } as CSSProperties;
+const SECOND_CSS = `:root {
+  --rax-h2: 175;
+  --rax-c2: 0.13;
+  --rax-al2: 0.5;
+  --rax-al2-dark: 0.72;
+}`;
+
 export function Tokens() {
   const [rows, setRows] = useState<Row[]>([]);
+  const [mode, setMode] = useState<string>();
   useEffect(() => {
-    const update = () => setRows(read());
+    const update = () => { setRows(read()); setMode(document.documentElement.dataset.mode); };
     update();
     // recompute whenever the control bar changes attributes or inline properties on <html>
     const mo = new MutationObserver(update);
@@ -56,6 +71,7 @@ export function Tokens() {
     return () => mo.disconnect();
   }, []);
   return (
+    <>
     <table className="docs-tokens">
       <caption>Colour roles, live values and contrast against the background each is meant for</caption>
       <thead><tr><th>Role</th><th>Swatch</th><th>Value</th><th>Contrast</th></tr></thead>
@@ -70,5 +86,14 @@ export function Tokens() {
         ))}
       </tbody>
     </table>
+    <Section title="Second accent" note={<>One accent is the default. Set the second accent inputs when the brand needs a second colour; without them <code>--rax-accent-2</code> is the accent. Components use it only where you ask for it, with <code>tone="accent-2"</code> or <code>color: "accent-2"</code>.</>}>
+      <div data-mode={mode} style={SECOND} className="docs-stack docs-stack--narrow">
+        <Row><Badge tone="accent">Accent</Badge><Badge tone="accent-2">Accent 2</Badge></Row>
+        <Progress label="Storage" value={64} />
+        <Progress label="Backups" value={38} tone="accent-2" />
+        <CodeBlock code={SECOND_CSS} language="css" />
+      </div>
+    </Section>
+    </>
   );
 }

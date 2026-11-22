@@ -7,7 +7,7 @@ export type ProgressProps = {
   max?: number;
   label?: ReactNode;
   valueLabel?: string;
-  tone?: "accent" | "ok" | "warn" | "danger";
+  tone?: "accent" | "accent-2" | "ok" | "warn" | "danger";
 } & Omit<ComponentProps<"div">, "children">;
 
 // progressbar, not meter: this shows completion of a task, and Base UI gives indeterminate for free

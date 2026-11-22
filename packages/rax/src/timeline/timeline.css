@@ -8,6 +8,7 @@
   .rax-timeline__marker--icon svg { width: 14px; height: 14px; }
   .rax-timeline__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rax-line-strong); }
   .rax-timeline__item--accent .rax-timeline__dot { background: var(--rax-accent); }
+  .rax-timeline__item--accent-2 .rax-timeline__dot { background: var(--rax-accent-2); }
   /* status tones swap the dot for the badge glyph, so the shape carries the status too */
   .rax-timeline__item:is(.rax-timeline__item--ok, .rax-timeline__item--warn, .rax-timeline__item--danger) .rax-timeline__dot {
     width: 16px; height: 16px; border-radius: 0; background: currentColor; mask: var(--g) center / contain no-repeat;
@@ -16,6 +17,7 @@
   .rax-timeline__item--warn .rax-timeline__marker { --g: var(--rax-g-warn); color: var(--rax-warn); }
   .rax-timeline__item--danger .rax-timeline__marker { --g: var(--rax-g-danger); color: var(--rax-danger); }
   .rax-timeline__item--accent .rax-timeline__marker--icon { border-color: var(--rax-accent-line); color: var(--rax-accent); }
+  .rax-timeline__item--accent-2 .rax-timeline__marker--icon { border-color: var(--rax-accent-2-line); color: var(--rax-accent-2); }
   .rax-timeline__body { min-width: 0; padding-top: 1px; }
   .rax-timeline__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 12px; }
   .rax-timeline__title { font-weight: 500; color: var(--rax-ink); }

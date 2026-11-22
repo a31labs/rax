@@ -12,3 +12,5 @@ DataTable: the header background reaches the right edge after a resize, and the 
 PageHeader takes `level` (1–3, default 1) for the title heading.
 
 Avatar is 32px instead of 28px.
+
+Optional second accent: set `--rax-h2`, `--rax-c2`, `--rax-al2` and `--rax-al2-dark` to get `--rax-accent-2` with `-ink`, `-soft` and `-line`. Without them it equals the accent. Badge, Progress and Timeline take `tone="accent-2"`, chart series `color: "accent-2"`.

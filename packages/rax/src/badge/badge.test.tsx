@@ -7,7 +7,7 @@ test.each(["ok", "warn", "danger", "idle"] as const)("%s badge shows a glyph and
   expect(container.querySelector(".rax-badge__glyph")).not.toBeNull();
   expect(screen.getByText("Healthy")).toBeVisible();
 });
-test.each(["neutral", "accent"] as const)("%s badge has no glyph", tone => {
+test.each(["neutral", "accent", "accent-2"] as const)("%s badge has no glyph", tone => {
   const { container } = render(<Badge tone={tone}>New</Badge>);
   expect(container.querySelector(".rax-badge__glyph")).toBeNull();
 });
