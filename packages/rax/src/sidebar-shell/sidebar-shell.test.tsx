@@ -82,3 +82,15 @@ test("topbar spans the page, navStart sits above the groups, collapsible groups 
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(within(n).queryByRole("link", { name: "Fuel" })).toBeNull();
 });
+
+test("sections that share an href open on their own", async () => {
+  const same = [{ items: [
+    { label: "Routes", href: "/x", children: [{ label: "Planned", href: "/x" }] },
+    { label: "Maintenance", href: "/x", children: [{ label: "Schedule", href: "/x" }] },
+  ] }];
+  render(<SidebarShell brand="Acme" nav={same}>B</SidebarShell>);
+  await userEvent.click(screen.getByRole("button", { name: "Show Routes pages" }));
+  expect(screen.getByRole("link", { name: "Planned" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Schedule" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Show Maintenance pages" })).toHaveAttribute("aria-expanded", "false");
+});

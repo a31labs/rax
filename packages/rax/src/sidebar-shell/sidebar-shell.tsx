@@ -65,7 +65,8 @@ function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav">
             {g.items.map((i) => {
               const kids = i.children ?? [];
               const inside = !!i.current || kids.some((k) => k.current);
-              const isOpen = kids.length > 0 && (open[i.href] ?? inside);
+              const key = `${i.href}|${i.label}`; // items may share an href
+              const isOpen = kids.length > 0 && (open[key] ?? inside);
               return (
                 <li key={`${i.href}|${i.label}`}>
                   <div className="rax-side__row">
@@ -73,7 +74,7 @@ function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav">
                     {kids.length > 0 && !narrow && (
                       <IconButton variant="ghost" size="sm" className="rax-side__toggle" label={`${isOpen ? "Hide" : "Show"} ${i.label} pages`} aria-expanded={isOpen}
                         icon={<ChevronRight aria-hidden className={cx("rax-side__chevron", isOpen && "rax-side__chevron--open")} />}
-                        onClick={() => setOpen((o) => ({ ...o, [i.href]: !isOpen }))} />
+                        onClick={() => setOpen((o) => ({ ...o, [key]: !isOpen }))} />
                     )}
                   </div>
                   {isOpen && !narrow && <ul className="rax-side__list rax-side__list--sub">{kids.map((k) => <li key={`${k.href}|${k.label}`}>{link(k, true)}</li>)}</ul>}
