@@ -11,7 +11,7 @@ function Live() {
   const [e, setE] = useState<string | null>(null);
   return (
     <Stack narrow>
-      <Field label="Arrival" hint="Check-in is from 15:00."><DatePicker value={d} onValueChange={setD} today={today} min={today} locale="en" /></Field>
+      <Field label="Arrival" hint="Check-in is from 15:00."><DatePicker value={d} onValueChange={(v) => { setD(v); if (v && e && e < v) setE(v); }} today={today} min={today} locale="en" /></Field>
       <Field label="Departure"><DatePicker value={e} onValueChange={setE} today={today} min={d ?? today} placeholder="Choose a date" locale="en" /></Field>
     </Stack>
   );

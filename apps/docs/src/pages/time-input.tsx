@@ -7,7 +7,7 @@ const noop = () => {};
 
 function Live() {
   const [t, setT] = useState<string | null>("09:00");
-  return <Stack narrow><Field label="Remind me at" hint="24-hour time."><TimeInput value={t} onValueChange={setT} /></Field></Stack>;
+  return <Stack narrow><Field label="Remind me at" hint="The value is always HH:mm; the display follows the browser."><TimeInput value={t} onValueChange={setT} /></Field></Stack>;
 }
 
 export function TimeInputPage() {

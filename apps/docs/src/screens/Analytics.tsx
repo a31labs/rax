@@ -13,7 +13,9 @@ const ranges = [...(["7", "30", "90"] as const).map((v) => ({ value: v, label: `
 type Range = "7" | "30" | "90" | "custom";
 const TODAY = "2026-11-22";
 const DAY = 86400000;
-const length = (r: { from: string; to: string }) => Math.round((Date.parse(r.to) - Date.parse(r.from)) / DAY) + 1;
+const DATA_DAYS = 365;
+const FIRST = new Date(Date.parse(TODAY) - (DATA_DAYS - 1) * DAY).toISOString().slice(0, 10);
+const fmtRange = (r: { from: string; to: string }) => new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).formatRange(Date.parse(r.from), Date.parse(r.to));
 
 // shares of the range total; the rest is traffic to smaller services
 const services = [
@@ -45,9 +47,21 @@ const regionConfig = Object.fromEntries(regions.map((r) => [r.region, { label: r
 export function AnalyticsScreen() {
   const [range, setRange] = useState<Range>("30");
   const [custom, setCustom] = useState<{ from: string; to: string } | null>({ from: "2026-11-01", to: "2026-11-14" });
-  // an empty custom range falls back to 30 days; the data is always the last `days` days up to today
-  const days = range === "custom" ? Math.min(Math.max(custom ? length(custom) : 30, 1), 365) : Number(range);
-  const data = traffic(days);
+  const all = traffic(DATA_DAYS);
+  const sel = range === "custom" ? custom : null;
+  // a custom range slices the same daily series by its actual dates
+  const data = sel ? all.slice(Math.round((Date.parse(sel.from) - Date.parse(FIRST)) / DAY), Math.round((Date.parse(sel.to) - Date.parse(FIRST)) / DAY) + 1) : traffic(Number(range));
+  const days = data.length;
+  const what = range === "custom" ? (sel ? fmtRange(sel) : "") : `last ${days} days`;
+  const picker = range === "custom" && <DateRangePicker defaultOpen aria-label="Custom range" value={custom} onValueChange={setCustom} today={TODAY} min={FIRST} max={TODAY} locale="en" />;
+  if (range === "custom" && !sel) {
+    return (
+      <div className="docs-screen">
+        <PageHeader title="Overview" actions={<>{picker}<SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} /></>} />
+        <p className="docs-note">Pick a range to see traffic.</p>
+      </div>
+    );
+  }
   const total = data.reduce((a, d) => a + d.requests, 0);
   const errors = data.reduce((a, d) => a + d.errors, 0);
   const visitors = Math.round(total / 6.3);
@@ -57,7 +71,7 @@ export function AnalyticsScreen() {
   return (
     <div className="docs-screen">
       <PageHeader title="Overview" actions={<>
-        {range === "custom" && <DateRangePicker aria-label="Custom range" value={custom} onValueChange={setCustom} today={TODAY} max={TODAY} locale="en" />}
+        {picker}
         <SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} />
       </>} />
       <StatGrid>
@@ -66,8 +80,8 @@ export function AnalyticsScreen() {
         <Stat label="Error rate" value={`${((errors / total) * 100).toFixed(2)}%`} />
         <Stat label="p95 latency" value={`${days <= 7 ? 112 : days <= 30 ? 118 : 124} ms`} />
       </StatGrid>
-      <Panel title="Traffic" description={`Requests per day, last ${days} days`}>
-        <ChartContainer config={trafficConfig} label={`Requests per day, last ${days} days`}>
+      <Panel title="Traffic" description={`Requests per day, ${what}`}>
+        <ChartContainer config={trafficConfig} label={`Requests per day, ${what}`}>
           <AreaChart data={data}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={32} />
@@ -79,7 +93,7 @@ export function AnalyticsScreen() {
         <p className="docs-note">Peak: {fmt.format(peak.requests)} requests on {peak.day}.</p>
       </Panel>
       <div className="docs-screen__split">
-        <Panel title="Requests by service" description={`Last ${days} days`}>
+        <Panel title="Requests by service" description={`${what[0]!.toUpperCase()}${what.slice(1)}`}>
           <ChartContainer config={serviceConfig} label="Requests by service" height={220}>
             <BarChart data={serviceData} layout="vertical">
               <CartesianGrid horizontal={false} />
@@ -104,7 +118,7 @@ export function AnalyticsScreen() {
           <p className="docs-note">{regions.map((r) => `${r.region} ${r.share}%`).join(", ")}.</p>
         </Panel>
       </div>
-      <DataTable label={`Top endpoints, last ${days} days`} title={`Top endpoints, last ${days} days`} rows={rows} columns={columns} getRowId={(e) => e.path} />
+      <DataTable label={`Top endpoints, ${what}`} title={`Top endpoints, ${what}`} rows={rows} columns={columns} getRowId={(e) => e.path} />
     </div>
   );
 }
