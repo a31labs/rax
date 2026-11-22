@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Field, useBlurValidation } from "../field";
 import { expect, test, vi } from "vitest";
 import { Dialog } from "../dialog";
-import { Select } from "./select";
+import { MultiSelect, Select } from "./select";
 
 test("Select calls onValueChange with the item value", async () => {
   const onValueChange = vi.fn();
@@ -60,4 +60,23 @@ test("Select forwards ref and className to the trigger", () => {
   render(<Select ref={ref} className="extra" value="small" onValueChange={() => {}} items={[{ value: "small", label: "Small" }]} />);
   expect(ref.current).toBe(screen.getByRole("combobox"));
   expect(ref.current).toHaveClass("rax-select", "extra");
+});
+
+test("MultiSelect toggles items, stays open and lists the chosen labels", async () => {
+  function Demo() {
+    const [v, setV] = useState<string[]>(["open"]);
+    return <MultiSelect aria-label="Status" value={v} onValueChange={setV} placeholder="Any status" items={[{ value: "open", label: "Open" }, { value: "closed", label: "Closed" }]} />;
+  }
+  render(<Demo />);
+  const trigger = screen.getByRole("combobox", { name: "Status" });
+  expect(trigger).toHaveTextContent("Open");
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  const pick = (name: string) => fireEvent.keyDown(screen.getByRole("option", { name }), { key: "Enter" });
+  await screen.findByRole("option", { name: "Closed" });
+  pick("Closed");
+  expect(trigger).toHaveTextContent("Open, Closed");
+  pick("Open");
+  pick("Closed");
+  expect(screen.getByRole("option", { name: "Open" })).toBeInTheDocument();
+  expect(trigger).toHaveTextContent("Any status");
 });

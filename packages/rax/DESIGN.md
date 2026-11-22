@@ -173,6 +173,8 @@ Native textarea props, styled like Input.
 #### Select, `@a31labs/rax/select`
 Props: `value`, `onValueChange`, `items` (`{ value, label }`), `placeholder`, `disabled`, `readOnly`, `name`, `required`, `form`, `container`. `ref`, `id`, `onBlur`, `aria-*` and other native button props go to the trigger, so it works inside Field and with `useBlurValidation`; with `name` the value posts in a native form through a hidden input. Same shape as Input; the popup is a floating layer and opens above dialogs.
 
+`MultiSelect` (same subpath) takes the same props with `value: T[]` and `onValueChange(v: T[])`: the popup stays open while items toggle, every chosen item shows a check, and the trigger lists the chosen labels comma-separated, cut with an ellipsis (the placeholder when none). For filters over a short fixed list ("Open and Acknowledged"); use Combobox `multiple` once people need to search.
+
 #### Checkbox, Radio, `@a31labs/rax/checkbox` and `@a31labs/rax/radio`
 Props: `label` plus the Base UI root props; Radio comes with `RadioGroup`. 18px, `edge` outline, accent fill when checked, the label is part of the hit area.
 

@@ -1,1 +1,1 @@
-export { Select, type SelectProps } from "./select";
+export { MultiSelect, Select, type MultiSelectProps, type SelectProps } from "./select";

@@ -10,6 +10,7 @@
   .rax-select[data-disabled] { opacity: 0.55; cursor: not-allowed; }
   .rax-select[aria-invalid="true"] { border-color: var(--rax-danger); }
   .rax-select { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+  .rax-select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rax-select[data-placeholder] { color: var(--rax-ink-3); }
   .rax-select__icon svg, .rax-select__check svg { width: 16px; height: 16px; display: block; color: var(--rax-ink-3); }
   .rax-select__popup {

@@ -41,3 +41,35 @@ export function Select<T extends string>({ value, onValueChange, items, placehol
     </S.Root>
   );
 }
+
+/** Like Select, but `value` is a list and the popup stays open while items are toggled. The trigger lists the chosen labels, cut with an ellipsis. */
+export type MultiSelectProps<T extends string> = Omit<SelectProps<T>, "value" | "onValueChange"> & {
+  value: T[];
+  onValueChange: (v: T[]) => void;
+};
+
+export function MultiSelect<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, name, required, form, container, className, ...rest }: MultiSelectProps<T>) {
+  const label = (v: T[]) => items.filter((it) => v.includes(it.value)).map((it) => it.label).join(", ");
+  return (
+    <S.Root multiple value={value} onValueChange={(v) => onValueChange(v as T[])} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} name={name} required={required} form={form}>
+      <S.Trigger {...rest} className={cx("rax-select", className)}>
+        <S.Value placeholder={placeholder} className="rax-select__value">{(v: T[]) => (v.length ? label(v) : placeholder)}</S.Value>
+        <S.Icon className="rax-select__icon"><ChevronDown aria-hidden /></S.Icon>
+      </S.Trigger>
+      <S.Portal container={container}>
+        <S.Positioner sideOffset={4} className="rax-float-pos">
+          <S.Popup className="rax-select__popup">
+            <S.List>
+              {items.map((it) => (
+                <S.Item key={it.value} value={it.value} className="rax-select__item">
+                  <S.ItemText>{it.label}</S.ItemText>
+                  <S.ItemIndicator className="rax-select__check"><Check aria-hidden /></S.ItemIndicator>
+                </S.Item>
+              ))}
+            </S.List>
+          </S.Popup>
+        </S.Positioner>
+      </S.Portal>
+    </S.Root>
+  );
+}
