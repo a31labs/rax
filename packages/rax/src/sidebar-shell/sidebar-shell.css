@@ -1,6 +1,12 @@
 @layer rax {
   /* --rax-shell-top: height of anything sticky above the shell (0 in an app, a docs bar in a preview) */
-  .rax-side-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100svh - var(--rax-shell-top, 0px)); }
+  .rax-side-shell {
+    --rax-side-w: 260px;
+    display: grid; grid-template-columns: var(--rax-side-w) minmax(0, 1fr); min-height: calc(100svh - var(--rax-shell-top, 0px));
+    /* the sidebar column keeps its surface and edge below the sticky sidebar (full-page captures, print);
+       an image, so an app's background colour on the shell does not hide it */
+    background-image: linear-gradient(to right, var(--rax-surface) calc(var(--rax-side-w) - 1px), var(--rax-line) calc(var(--rax-side-w) - 1px), var(--rax-line) var(--rax-side-w), transparent var(--rax-side-w));
+  }
   .rax-side {
     position: sticky; top: var(--rax-shell-top, 0px); height: calc(100svh - var(--rax-shell-top, 0px)); align-self: start;
     display: flex; flex-direction: column; min-width: 0; background: var(--rax-surface); border-right: 1px solid var(--rax-line);
@@ -47,7 +53,7 @@
   .rax-side__collapse-btn { width: 100%; border: 0; background: none; font: inherit; font-size: var(--rax-fs); cursor: pointer; text-align: left; }
 
   /* collapsed: icons only; labels stay in the accessible name, the title shows them on hover */
-  .rax-side-shell--narrow { grid-template-columns: 72px minmax(0, 1fr); }
+  .rax-side-shell--narrow { --rax-side-w: 72px; }
   .rax-side--narrow .rax-side__head { justify-content: center; padding: 20px 8px 16px; }
   .rax-side--narrow .rax-side__nav { padding: 4px 12px 16px; }
   .rax-side--narrow .rax-side__link { justify-content: center; gap: 0; padding: 0; }
@@ -72,7 +78,7 @@
   .rax-side--drawer .rax-side__head { display: none; }
 
   @media (max-width: 1023px) {
-    .rax-side-shell, .rax-side-shell--narrow { grid-template-columns: minmax(0, 1fr); }
+    .rax-side-shell, .rax-side-shell--narrow { grid-template-columns: minmax(0, 1fr); background-image: none; }
     .rax-side-shell > .rax-side { display: none; }
     .rax-side-shell--bar { grid-template-rows: auto 1fr; grid-template-areas: "top" "main"; }
     .rax-side-top__menu { display: inline-flex; }
