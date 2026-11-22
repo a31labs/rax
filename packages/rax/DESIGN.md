@@ -406,4 +406,4 @@ Rax follows semver, managed with changesets.
 - Minor: new components, options or tokens.
 - Major: renamed or removed tokens, classes or props.
 
-Every component change is reviewed on its docs page in light and dark before release, and releases are published from CI with npm provenance.
+Every component change is reviewed on its docs page in light and dark before release, and releases are published from CI through npm trusted publishing.

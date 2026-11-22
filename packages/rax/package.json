@@ -3,9 +3,12 @@
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "repository": "github:a31labs/rax",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/a31labs/rax.git",
+    "directory": "packages/rax"
+  },
   "publishConfig": {
-    "provenance": true,
     "access": "public"
   },
   "sideEffects": [

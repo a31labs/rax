@@ -20,7 +20,7 @@ import { Button } from "@a31labs/rax/button";
 - Rules for people and coding agents: [`packages/rax/DESIGN.md`](packages/rax/DESIGN.md) (also shipped in the package).
 - Docs app with every state in light and dark: `pnpm --filter docs dev`. See [Deploying the docs](#deploying-the-docs) for the static build.
 - Workspace: `pnpm install`, `pnpm check` (lint, typecheck, test, build).
-- Releases use changesets: add one with `pnpm changeset`.
+- Releases use changesets: add one with `pnpm changeset`. Merging the "Version Packages" pull request publishes from CI through npm trusted publishing (OIDC, no token); `scripts/publish.mjs` skips versions already on npm.
 
 ## Deploying the docs
 
