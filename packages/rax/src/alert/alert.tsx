@@ -7,7 +7,7 @@ export type AlertProps = { tone?: "info" | "ok" | "warn" | "danger"; title?: str
 export function Alert({ tone = "info", title, className, children, ...rest }: AlertProps) {
   return (
     <div role={tone === "danger" ? "alert" : "status"} {...rest} className={cx("rax-alert", `rax-alert--${tone}`, className)}>
-      <StatusIcon tone={tone} className={tone === "info" ? "rax-alert__icon" : "rax-alert__glyph"} />
+      <StatusIcon tone={tone} className="rax-alert__glyph" />
       <div>
         {title && <strong className="rax-alert__title">{title}</strong>}
         {children}

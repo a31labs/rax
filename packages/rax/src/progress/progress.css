@@ -9,6 +9,7 @@
   .rax-progress--ok { --fill: var(--rax-ok); }
   .rax-progress--warn { --fill: var(--rax-warn); }
   .rax-progress--danger { --fill: var(--rax-danger); }
+  .rax-progress--info { --fill: var(--rax-info); }
   .rax-progress--indeterminate .rax-progress__fill { opacity: 0.6; animation: rax-pulse 1.4s ease-in-out infinite; }
   @keyframes rax-pulse { 50% { opacity: 0.5; } }
   @media (prefers-reduced-motion: reduce) { .rax-progress__fill { transition: none; } .rax-progress--indeterminate .rax-progress__fill { animation: none; } }

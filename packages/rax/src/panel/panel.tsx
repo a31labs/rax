@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { cx } from "../lib/cx";
 
-export type PanelIconTone = "accent" | "accent-2" | "ok" | "warn" | "danger" | "neutral";
+export type PanelIconTone = "accent" | "accent-2" | "ok" | "warn" | "danger" | "info" | "neutral";
 export type PanelProps = {
   title?: string; description?: string; actions?: ReactNode; footer?: ReactNode; flush?: boolean;
   /** A decorative icon before the title, drawn plain in the tone colour. */

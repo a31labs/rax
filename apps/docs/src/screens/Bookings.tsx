@@ -24,7 +24,7 @@ const BOOKINGS: Booking[] = [
   { time: "19:15", guest: "Novak", party: 2, table: "T5", status: "No-show", service: "dinner" },
   { time: "20:00", guest: "Alvarez", party: 5, table: "T10", status: "Confirmed", service: "dinner" },
 ];
-const tone: Record<Status, BadgeProps["tone"]> = { Confirmed: "ok", Seated: "accent", Waiting: "warn", "No-show": "danger" };
+const tone: Record<Status, BadgeProps["tone"]> = { Confirmed: "ok", Seated: "info", Waiting: "warn", "No-show": "danger" };
 const columns: Column<Booking>[] = [
   { id: "time", header: "Time", cell: (b) => b.time, sortValue: (b) => b.time },
   { id: "guest", header: "Guest", cell: (b) => b.guest, sortValue: (b) => b.guest },

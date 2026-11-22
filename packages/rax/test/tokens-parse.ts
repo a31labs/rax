@@ -7,7 +7,7 @@ export const ROLE_NAMES = [
   "bg", "surface", "surface-2", "surface-3", "line", "line-strong", "edge", "ink", "ink-2", "ink-3",
   "focus", "accent", "accent-ink", "accent-soft", "accent-line", "accent-text",
   "accent-2", "accent-2-ink", "accent-2-soft", "accent-2-line",
-  "ok", "ok-soft", "ok-ink", "warn", "warn-soft", "warn-ink", "danger", "danger-soft", "danger-ink", "warn-on",
+  "ok", "ok-soft", "ok-ink", "warn", "warn-soft", "warn-ink", "danger", "danger-soft", "danger-ink", "info", "info-soft", "info-ink", "warn-on",
   "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6",
 ];
 

@@ -12,7 +12,7 @@ export type StatProps = {
   hint?: ReactNode;
   /** A decorative icon on a tinted tile, top right. */
   icon?: ReactNode;
-  iconTone?: "accent" | "accent-2" | "ok" | "warn" | "danger" | "neutral";
+  iconTone?: "accent" | "accent-2" | "ok" | "warn" | "danger" | "info" | "neutral";
 } & Omit<ComponentProps<"div">, "children">;
 
 export function Stat({ label, value, hint, icon, iconTone = "accent", className, ...rest }: StatProps) {

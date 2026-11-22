@@ -67,6 +67,10 @@
     --rax-ok-soft: color-mix(in oklab, var(--rax-ok) 12%, var(--rax-surface));
     --rax-warn-soft: color-mix(in oklab, var(--rax-warn) 14%, var(--rax-surface));
     --rax-danger-soft: color-mix(in oklab, var(--rax-danger) 11%, var(--rax-surface));
+    /* info: a fixed cyan-blue, apart from any accent hue */
+    --rax-info: oklch(0.6 0.13 230);
+    --rax-info-ink: oklch(0.46 0.11 230);
+    --rax-info-soft: color-mix(in oklab, var(--rax-info) 12%, var(--rax-surface));
     /* text on a solid warn fill, the same dark ink in both modes */
     --rax-warn-on: oklch(0.22 0.04 60);
 
@@ -114,6 +118,9 @@
     --rax-ok-soft: color-mix(in oklab, var(--rax-ok) 12%, var(--rax-surface));
     --rax-warn-soft: color-mix(in oklab, var(--rax-warn) 14%, var(--rax-surface));
     --rax-danger-soft: color-mix(in oklab, var(--rax-danger) 11%, var(--rax-surface));
+    --rax-info: oklch(0.74 0.13 230);
+    --rax-info-ink: oklch(0.74 0.13 230);
+    --rax-info-soft: color-mix(in oklab, var(--rax-info) 12%, var(--rax-surface));
     --rax-chart-1: oklch(0.56 0.2 260);
     --rax-chart-2: oklch(0.55 0.22 0);
     --rax-chart-3: oklch(0.67 0.18 150);
@@ -156,6 +163,9 @@
       --rax-ok-soft: color-mix(in oklab, var(--rax-ok) 12%, var(--rax-surface));
       --rax-warn-soft: color-mix(in oklab, var(--rax-warn) 14%, var(--rax-surface));
       --rax-danger-soft: color-mix(in oklab, var(--rax-danger) 11%, var(--rax-surface));
+      --rax-info: oklch(0.74 0.13 230);
+      --rax-info-ink: oklch(0.74 0.13 230);
+      --rax-info-soft: color-mix(in oklab, var(--rax-info) 12%, var(--rax-surface));
       --rax-chart-1: oklch(0.56 0.2 260);
       --rax-chart-2: oklch(0.55 0.22 0);
       --rax-chart-3: oklch(0.67 0.18 150);

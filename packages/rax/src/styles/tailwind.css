@@ -28,6 +28,9 @@
   --color-danger: var(--rax-danger);
   --color-danger-soft: var(--rax-danger-soft);
   --color-danger-ink: var(--rax-danger-ink);
+  --color-info: var(--rax-info);
+  --color-info-soft: var(--rax-info-soft);
+  --color-info-ink: var(--rax-info-ink);
   --color-warn-on: var(--rax-warn-on);
   --color-chart-1: var(--rax-chart-1);
   --color-chart-2: var(--rax-chart-2);

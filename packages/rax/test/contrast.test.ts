@@ -63,8 +63,17 @@ for (const mode of ["light", "dark"] as const)
         expect(contrast(t["--rax-warn-on"], t["--rax-warn"])).toBeGreaterThanOrEqual(4.5);
       });
       test("status ink on soft fill", () => {
-        for (const s of ["ok", "warn", "danger"])
-          expect(contrast(t[`--rax-${s}-ink`], t[`--rax-${s}-soft`])).toBeGreaterThanOrEqual(4.5);
+        for (const s of ["ok", "warn", "danger", "info"])
+          expect(contrast(t[`--rax-${s}-ink`], t[`--rax-${s}-soft`]), s).toBeGreaterThanOrEqual(4.5);
+      });
+      test("info: text on the surface, glyph on the surface and its soft fill", () => {
+        expect(contrast(t["--rax-info-ink"], t["--rax-surface"])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t["--rax-info"], t["--rax-surface"])).toBeGreaterThanOrEqual(3);
+        expect(contrast(t["--rax-info"], t["--rax-info-soft"])).toBeGreaterThanOrEqual(3);
+      });
+      // info must not read as the accent (a 3:1-ish blue next to a blue brand would blur status and brand)
+      test("info stays apart from the accent", () => {
+        expect(oklabDelta(t["--rax-info"]!, t["--rax-accent"]!)).toBeGreaterThanOrEqual(10);
       });
     });
   }

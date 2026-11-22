@@ -8,6 +8,7 @@
   .rax-badge--ok { background: var(--rax-ok-soft); color: var(--rax-ok-ink); border-color: transparent; }
   .rax-badge--warn { background: var(--rax-warn-soft); color: var(--rax-warn-ink); border-color: transparent; }
   .rax-badge--danger { background: var(--rax-danger-soft); color: var(--rax-danger-ink); border-color: transparent; }
+  .rax-badge--info { background: var(--rax-info-soft); color: var(--rax-info-ink); border-color: transparent; }
   .rax-badge--idle { background: var(--rax-surface-3); color: var(--rax-ink-2); border-color: transparent; }
   .rax-badge--accent { background: var(--rax-accent-soft); color: var(--rax-ink); border-color: var(--rax-accent-line); }
   .rax-badge--accent-2 { background: var(--rax-accent-2-soft); color: var(--rax-ink); border-color: var(--rax-accent-2-line); }

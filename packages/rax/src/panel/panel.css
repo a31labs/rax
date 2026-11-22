@@ -12,6 +12,7 @@
   .rax-panel__icon--ok { --tone: var(--rax-ok); }
   .rax-panel__icon--warn { --tone: var(--rax-warn); }
   .rax-panel__icon--danger { --tone: var(--rax-danger); }
+  .rax-panel__icon--info { --tone: var(--rax-info); }
   .rax-panel__icon--neutral { --tone: var(--rax-ink-2); }
   .rax-panel__title { margin: 0; font-size: var(--rax-fs-h); font-weight: 700; }
   .rax-panel__desc { margin: 0; font-size: var(--rax-fs); color: var(--rax-ink-2); }

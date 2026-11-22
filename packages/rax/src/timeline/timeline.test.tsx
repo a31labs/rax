@@ -18,6 +18,11 @@ test("ordered list with title, time, description and a hidden marker per item", 
   expect(container.querySelectorAll(".rax-timeline__time")).toHaveLength(1);
 });
 
+test("info items get the info glyph", () => {
+  const { container } = render(<Timeline items={[{ id: "1", title: "Scaled up", tone: "info" }]} />);
+  expect(container.querySelector("svg.rax-timeline__glyph")).toHaveClass("lucide-info");
+});
+
 test("className and ref", () => {
   const ref = { current: null as HTMLOListElement | null };
   render(<Timeline ref={ref} className="extra" items={[]} />);

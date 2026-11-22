@@ -8,8 +8,9 @@ const events = [
   { id: "3", title: "Build failed", time: "1 h ago", tone: "danger" },
   { id: "4", title: "Release created", time: "2 h ago", icon: <Rocket />, tone: "accent" },
   { id: "5", title: "Preview environment opened", time: "3 h ago", tone: "accent-2" },
-  { id: "5", title: "Commit pushed by Dana", time: "Yesterday", icon: <GitCommitHorizontal /> },
-  { id: "6", title: "Project created", time: "Mar 3" },
+  { id: "6", title: "Autoscaler added a replica", time: "5 h ago", tone: "info" },
+  { id: "7", title: "Commit pushed by Dana", time: "Yesterday", icon: <GitCommitHorizontal /> },
+  { id: "8", title: "Project created", time: "Mar 3" },
 ] as const;
 
 export function TimelinePage() {
