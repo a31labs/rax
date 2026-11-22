@@ -6,6 +6,8 @@ import { expect, test, vi } from "vitest";
 import { Dialog } from "../dialog";
 import { MultiSelect, Select } from "./select";
 
+const cssFile = "./select.css";
+
 test("Select calls onValueChange with the item value", async () => {
   const onValueChange = vi.fn();
   render(<Select value="small" onValueChange={onValueChange} items={[{ value: "small", label: "Small" }, { value: "large", label: "Large" }]} />);
@@ -79,4 +81,42 @@ test("MultiSelect toggles items, stays open and lists the chosen labels", async 
   pick("Closed");
   expect(screen.getByRole("option", { name: "Open" })).toBeInTheDocument();
   expect(trigger).toHaveTextContent("Any status");
+});
+
+test("a long Select value truncates with an ellipsis instead of wrapping", () => {
+  render(<Select value="a" onValueChange={() => {}} items={[{ value: "a", label: "A very long label" }]} />);
+  expect(screen.getByText("A very long label")).toHaveClass("rax-select__value");
+  const css = readFileSync(new URL(cssFile, import.meta.url), "utf8");
+  expect(css).toMatch(/\.rax-select__value\s*\{(?=[^}]*min-width:\s*0)(?=[^}]*white-space:\s*nowrap)(?=[^}]*text-overflow:\s*ellipsis)[^}]*\}/);
+});
+
+test("a disabled Select item cannot be chosen", async () => {
+  const onValueChange = vi.fn();
+  render(<Select defaultOpen value="a" onValueChange={onValueChange} items={[{ value: "a", label: "A" }, { value: "b", label: "B", disabled: true }]} />);
+  const b = await screen.findByRole("option", { name: "B" });
+  expect(b).toHaveAttribute("aria-disabled", "true");
+  fireEvent.click(b);
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("an item with value \"\" is shown as chosen and can be selected", async () => {
+  const onValueChange = vi.fn();
+  const items = [{ value: "us", label: "US" }, { value: "", label: "Any" }];
+  const { rerender } = render(<Select placeholder="Country" value="us" onValueChange={onValueChange} items={items} />);
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+  const us = await screen.findByRole("option", { name: "US" });
+  fireEvent.keyDown(us, { key: "ArrowDown" });
+  fireEvent.keyDown(screen.getByRole("option", { name: "Any" }), { key: "Enter" });
+  expect(onValueChange).toHaveBeenCalledWith("");
+  rerender(<Select placeholder="Country" value="" onValueChange={onValueChange} items={items} />);
+  const trigger = screen.getByRole("combobox");
+  expect(trigger).toHaveTextContent("Any");
+  expect(trigger).not.toHaveTextContent("Country");
+  expect(trigger).toHaveClass("rax-select--empty-item");
+});
+
+test("without a \"\" item an empty value still shows the placeholder", () => {
+  render(<Select placeholder="Country" value="" onValueChange={() => {}} items={[{ value: "us", label: "US" }]} />);
+  expect(screen.getByRole("combobox")).toHaveTextContent("Country");
+  expect(screen.getByRole("combobox")).not.toHaveClass("rax-select--empty-item");
 });

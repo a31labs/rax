@@ -15,6 +15,8 @@
   }
   .rax-file-drop__target:disabled { cursor: not-allowed; }
   .rax-file-drop__icon { width: 20px; height: 20px; color: var(--rax-ink-2); }
+  span.rax-file-drop__icon { display: grid; place-items: center; font-size: 18px; }
+  .rax-file-drop[aria-busy="true"] .rax-file-drop__target { cursor: progress; }
   .rax-file-drop__label { font-size: var(--rax-fs); font-weight: 500; }
   .rax-file-drop__hint { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   .rax-file-drop__error { display: flex; align-items: center; gap: 6px; font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-danger-ink); }

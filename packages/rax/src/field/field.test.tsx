@@ -1,8 +1,14 @@
+import { readFileSync } from "node:fs";
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
+import { Checkbox } from "../checkbox";
 import { Input } from "../input";
-import { Field } from "./field";
+import { Field, FieldError, FieldGroup } from "./field";
 import { useBlurValidation } from "./use-blur-validation";
+
+// a variable path: Vite rewrites `new URL("literal", import.meta.url)` into an asset URL
+const file = "./field.css";
+const css = () => readFileSync(new URL(file, import.meta.url), "utf8");
 
 test("Field wires label, hint and error", () => {
   render(<Field label="Health check URL" hint="Full URL" error="Enter a full URL"><Input /></Field>);
@@ -43,4 +49,32 @@ test("Field takes ref on its root", () => {
   const ref = { current: null as HTMLDivElement | null };
   render(<Field ref={ref} label="Name"><Input /></Field>);
   expect(ref.current).toHaveClass("rax-field");
+});
+
+test("Field rows stay at the top when a grid sibling is taller", () => {
+  expect(css()).toMatch(/\.rax-field\s*\{[^}]*align-content:\s*start/);
+});
+
+test("FieldGroup names the group by its legend and wires hint, error and aria-invalid", () => {
+  const { rerender } = render(<FieldGroup label="Notify" hint="Pick any"><Checkbox label="Email" /></FieldGroup>);
+  const group = screen.getByRole("group", { name: "Notify" });
+  expect(group).toHaveAccessibleDescription("Pick any");
+  expect(group).not.toHaveAttribute("aria-invalid");
+  rerender(<FieldGroup label="Notify" hint="Pick any" error="Pick at least one"><Checkbox label="Email" /></FieldGroup>);
+  expect(group).toHaveAttribute("aria-invalid", "true");
+  expect(group).toHaveAccessibleDescription("Pick at least one");
+  expect(group.querySelector(".rax-hint .rax-status-icon")).not.toBeNull();
+});
+
+test("FieldGroup error styling does not reach the hints of nested Fields", () => {
+  expect(css()).toMatch(/\.rax-field--error > \.rax-hint/);
+});
+
+test("FieldError shows the danger glyph and renders nothing without a message", () => {
+  const { container, rerender } = render(<FieldError id="e">Enter a target</FieldError>);
+  const p = screen.getByText("Enter a target");
+  expect(p).toHaveAttribute("id", "e");
+  expect(p.querySelector(".rax-status-icon")).not.toBeNull();
+  rerender(<FieldError>{undefined}</FieldError>);
+  expect(container).toBeEmptyDOMElement();
 });

@@ -15,10 +15,10 @@ export function Steps({ items, orientation = "horizontal", className, ...rest }:
       {items.map((s, i) => (
         <li key={i} className={cx("rax-steps__item", `rax-steps__item--${s.status}`)} aria-current={s.status === "current" ? "step" : undefined}>
           <span className="rax-steps__marker" aria-hidden>{s.status === "done" ? <Check /> : i + 1}</span>
-          <span className="rax-steps__text">
+          <div className="rax-steps__text">
             <span className="rax-steps__label">{s.label}{said[s.status] && <span className="rax-steps__sr"> ({said[s.status]})</span>}</span>
-            {s.description && <span className="rax-steps__desc">{s.description}</span>}
-          </span>
+            {s.description && <div className="rax-steps__desc">{s.description}</div>}
+          </div>
         </li>
       ))}
     </ol>

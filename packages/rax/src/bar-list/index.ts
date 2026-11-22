@@ -1,1 +1,1 @@
-export { BarList, type BarListItem, type BarListProps } from "./bar-list";
+export { BarList, type BarListItem, type BarListLinkProps, type BarListProps } from "./bar-list";

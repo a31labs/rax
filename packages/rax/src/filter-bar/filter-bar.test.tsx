@@ -32,3 +32,14 @@ test("syncs when query changes externally and clears the timer on unmount", () =
   act(() => { vi.advanceTimersByTime(500); });
   expect(onQueryChange).not.toHaveBeenCalled();
 });
+
+test("searchLabel names the input, inputRef reaches it and loading shows a spinner", () => {
+  vi.useFakeTimers();
+  const ref = { current: null as HTMLInputElement | null };
+  render(<FilterBar query="" onQueryChange={() => {}} placeholder="e.g. /promo" searchLabel="Filter links" inputRef={ref} loading />);
+  const input = screen.getByRole("searchbox", { name: "Filter links" });
+  expect(input).toHaveAttribute("placeholder", "e.g. /promo");
+  expect(ref.current).toBe(input);
+  act(() => { vi.advanceTimersByTime(100); });
+  expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+});

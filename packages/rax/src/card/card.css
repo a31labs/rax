@@ -9,6 +9,8 @@
   .rax-card:has(.rax-card__link:focus-visible), .rax-card[data-state="focus"] { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
   .rax-card__media { aspect-ratio: 16 / 9; background: var(--rax-surface-2); border-bottom: 1px solid var(--rax-line); }
   .rax-card__media > :is(img, video, picture) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .rax-card__media--square { aspect-ratio: 1; }
+  .rax-card__media--contain > :is(img, video, picture) { object-fit: contain; }
   .rax-card__body { display: grid; align-content: start; gap: 8px; padding: 16px; flex: 1; }
   .rax-card__title {
     margin: 0; font-size: var(--rax-fs); font-weight: 600; line-height: 1.25;

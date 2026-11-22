@@ -25,7 +25,7 @@ const fmt = new Intl.NumberFormat("en");
 const columns: Column<Service>[] = [
   { id: "name", header: "Service", cell: (s) => s.id, subtitle: (s) => s.desc, sortValue: (s) => s.id },
   { id: "status", header: "Status", cell: (s) => <Badge tone={tone[s.status]}>{s.status}</Badge>, sortValue: (s) => s.status },
-  { id: "region", header: "Region", cell: (s) => s.region, sortValue: (s) => s.region },
+  { id: "region", header: "Region", cell: (s) => s.region, sortValue: (s) => s.region, hideBelow: "md" },
   { id: "req", header: "Requests, 24 h", cell: (s) => fmt.format(s.req), sortValue: (s) => s.req, numeric: true },
   { id: "p95", header: "p95", cell: (s) => (s.p95 == null ? null : `${s.p95} ms`), sortValue: (s) => s.p95, numeric: true },
 ];

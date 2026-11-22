@@ -17,18 +17,19 @@ export type MenuProps = {
   items: MenuItem[];
   /** Plugs in the router's link for items with `href` (e.g. react-router's Link); the default is a plain `<a>`. */
   renderLink?: (p: MenuLinkProps) => ReactElement;
+  /** Popup alignment against the trigger, default start; use end for a trigger at the right edge. */ align?: "start" | "center" | "end";
   defaultOpen?: boolean; container?: HTMLElement | null; className?: string; ref?: Ref<HTMLDivElement>;
 };
 
 
-export function Menu({ trigger, items, renderLink: renderLinkProp, container, defaultOpen, className, ref }: MenuProps) {
+export function Menu({ trigger, items, renderLink: renderLinkProp, align = "start", container, defaultOpen, className, ref }: MenuProps) {
   const contextLink = useLinkRender();
   const renderLink = renderLinkProp ?? contextLink;
   return (
     <M.Root defaultOpen={defaultOpen}>
       <M.Trigger render={trigger} />
       <M.Portal container={container}>
-        <M.Positioner sideOffset={6} align="start" className="rax-float-pos">
+        <M.Positioner sideOffset={6} align={align} className="rax-float-pos">
           <M.Popup ref={ref} className={cx("rax-float rax-menu", className)}>
             {items.map((it, i) => {
               const props = {

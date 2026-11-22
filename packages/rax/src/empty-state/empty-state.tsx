@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
 
-export type EmptyStateProps = { title: string; description?: string; action?: ReactNode } & Omit<ComponentProps<"div">, "title" | "children">;
+export type EmptyStateProps = { title: string; description?: ReactNode; action?: ReactNode } & Omit<ComponentProps<"div">, "title" | "children">;
 
 export function EmptyState({ title, description, action, className, ...rest }: EmptyStateProps) {
   return (

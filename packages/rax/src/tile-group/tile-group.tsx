@@ -3,25 +3,29 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Check } from "lucide-react";
 import { type ComponentProps, type CSSProperties, type ReactNode, useId } from "react";
 import { cx } from "../lib/cx";
+import { useFieldsetDisabled } from "../lib/use-fieldset-disabled";
 
 export type TileGroupProps<T extends string> = {
   value: T | null; onValueChange: (v: T) => void;
   items: { value: T; label: ReactNode; description?: ReactNode; icon?: ReactNode; disabled?: boolean }[];
-  label: string; columns?: number; className?: string;
+  label: string; columns?: number; size?: "default" | "sm"; className?: string;
 } & Omit<ComponentProps<typeof RadioGroup>, "value" | "onValueChange" | "className" | "children" | "aria-label">;
 
-export function TileGroup<T extends string>({ value, onValueChange, items, label, columns, className, style, ...rest }: TileGroupProps<T>) {
+export function TileGroup<T extends string>({ value, onValueChange, items, label, columns, size, className, style, disabled, ref, ...rest }: TileGroupProps<T>) {
   const id = useId();
-  // ponytail: columns is a maximum; tiles still never shrink below 180px, so narrow screens reflow
+  const [root, fsDisabled] = useFieldsetDisabled(ref);
+  // ponytail: columns is a maximum; tiles still never shrink below their minimum (180px, 96px small), so narrow screens reflow
   const cols = columns ? ({ "--rax-tile-cols": columns } as CSSProperties) : undefined;
   return (
     <RadioGroup
       {...rest}
+      ref={root}
+      disabled={disabled || fsDisabled}
       aria-label={label}
       value={value}
       onValueChange={(v) => onValueChange(v as T)}
       style={{ ...cols, ...style }}
-      className={cx("rax-tile-group", !!columns && "rax-tile-group--cols", className)}
+      className={cx("rax-tile-group", !!columns && "rax-tile-group--cols", size === "sm" && "rax-tile-group--sm", className)}
     >
       {items.map((i, n) => (
         <Radio.Root key={i.value} value={i.value} disabled={i.disabled} aria-labelledby={`${id}-${n}l`} aria-describedby={i.description ? `${id}-${n}d` : undefined} className="rax-tile">

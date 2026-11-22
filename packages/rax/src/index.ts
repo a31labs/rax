@@ -3,7 +3,7 @@ export { Button, ButtonLink, type ButtonProps, type ButtonLinkProps } from "./bu
 export { LinkProvider, useLinkRender, type LinkRender, type LinkRenderProps } from "./link";
 export { IconButton, type IconButtonProps } from "./icon-button";
 export { Spinner, type SpinnerProps } from "./spinner";
-export { Field, useBlurValidation, type FieldProps } from "./field";
+export { Field, FieldGroup, FieldError, useBlurValidation, type FieldProps, type FieldGroupProps, type FieldErrorProps } from "./field";
 export { Input, type InputProps } from "./input";
 export { Textarea, type TextareaProps } from "./textarea";
 export { Select, type SelectProps } from "./select";
@@ -32,7 +32,7 @@ export { Combobox, type ComboboxItem, type ComboboxProps } from "./combobox";
 export { TagInput, type TagInputProps } from "./tag-input";
 export { ColorInput, type ColorInputProps } from "./color-input";
 export { TileGroup, type TileGroupProps } from "./tile-group";
-export { ChipGroup, type ChipGroupProps } from "./chip-group";
+export { ChipGroup, FilterChips, type ChipGroupProps, type FilterChipsProps } from "./chip-group";
 export { Accordion, type AccordionProps } from "./accordion";
 export { Drawer, type DrawerProps } from "./drawer";
 export { ThemeToggle, useMode, modeScript, type Mode, type ThemeToggleProps } from "./theme-toggle";

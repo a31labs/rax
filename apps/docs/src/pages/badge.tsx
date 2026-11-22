@@ -1,5 +1,6 @@
 import { Badge } from "@a31labs/rax/badge";
 import { KeyValueList } from "@a31labs/rax/key-value-list";
+import { Sparkles } from "lucide-react";
 import { ComponentPage, Row } from "../ComponentPage";
 
 export function BadgePage() {
@@ -20,6 +21,7 @@ export function BadgePage() {
           <Badge>Neutral</Badge>
           <Badge tone="accent">Accent</Badge>
           <Badge tone="accent-2">Accent 2</Badge>
+          <Badge tone="accent"><Sparkles aria-hidden />With icon</Badge>
           <Badge tone="ok">Ok</Badge>
           <Badge tone="warn">Warn</Badge>
           <Badge tone="danger">Danger</Badge>

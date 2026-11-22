@@ -1,4 +1,5 @@
 @layer rax {
+  .rax-copy__label { display: block; margin-bottom: 8px; }
   .rax-copy__row { display: flex; gap: 8px; }
   .rax-copy__row .rax-input { flex: 1; min-width: 0; }
   .rax-copy__hint { margin: 6px 0 0; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }

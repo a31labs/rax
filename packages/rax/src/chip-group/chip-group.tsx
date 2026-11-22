@@ -1,7 +1,7 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { Check } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import { Check, X } from "lucide-react";
+import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { cx } from "../lib/cx";
 
 export type ChipGroupProps<T extends string> = {
@@ -32,5 +32,36 @@ export function ChipGroup<T extends string>({ value, onValueChange, items, label
         );
       })}
     </ToggleGroup>
+  );
+}
+
+export type FilterChipsProps<T extends string> = {
+  items: { value: T; label: string; attrs?: Record<`data-${string}`, string> }[];
+  onRemove: (value: T) => void;
+  label?: string;
+} & Omit<ComponentProps<"div">, "children">;
+
+export function FilterChips<T extends string>({ items, onRemove, label = "Active filters", className, ...rest }: FilterChipsProps<T>) {
+  const removed = useRef<{ group: HTMLElement; index: number }>(null);
+  // after a removal, focus the remove button that took its place (or the new last one) instead of dropping to <body>
+  useEffect(() => {
+    if (!removed.current) return;
+    const buttons = removed.current.group.querySelectorAll<HTMLButtonElement>(".rax-chip__remove");
+    buttons[Math.min(removed.current.index, buttons.length - 1)]?.focus();
+    removed.current = null;
+  }, [items]);
+  if (!items.length) return null;
+  return (
+    <div {...rest} role="group" aria-label={label} className={cx("rax-chips", className)}>
+      {items.map((i, index) => (
+        <span key={i.value} {...i.attrs} className="rax-chip rax-chip--filter">
+          {i.label}
+          <button type="button" className="rax-chip__remove" aria-label={`Remove ${i.label}`}
+            onClick={(e) => { removed.current = { group: e.currentTarget.closest<HTMLElement>(".rax-chips")!, index }; onRemove(i.value); }}>
+            <X aria-hidden />
+          </button>
+        </span>
+      ))}
+    </div>
   );
 }

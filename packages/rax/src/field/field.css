@@ -1,9 +1,12 @@
 @layer rax {
   /* align-content: start keeps label and control on top when a grid row stretches the field (a neighbour with a hint) */
-  .rax-field { display: grid; gap: 8px; align-content: start; }
+  .rax-field { display: grid; align-content: start; gap: 8px; }
+  .rax-field-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+  /* a floated legend is ordinary content, so it takes part in the grid gap like the label */
+  .rax-field-group > legend { float: left; width: 100%; padding: 0; }
   .rax-label { font-size: var(--rax-fs); font-weight: 500; color: var(--rax-ink); }
   .rax-hint { margin: 0; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
-  .rax-field--error .rax-hint {
+  .rax-field--error > .rax-hint, .rax-field-error {
     display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--rax-danger-ink);
   }
   .rax-hint .rax-status-icon { flex: none; width: 1em; height: 1em; }

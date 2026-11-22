@@ -29,3 +29,27 @@ test("clicking the label text toggles Checkbox and selects Radio", async () => {
   await userEvent.click(screen.getByText("Plan A"));
   expect(onValueChange).toHaveBeenCalledWith("a", expect.anything());
 });
+
+test("Checkbox, Radio and RadioGroup follow a disabled ancestor fieldset; its legend stays enabled", () => {
+  render(
+    <fieldset disabled>
+      <legend><Checkbox label="Enable section" /></legend>
+      <Checkbox label="Email" />
+      <RadioGroup defaultValue="a"><Radio value="a" label="A" /><Radio value="b" label="B" /></RadioGroup>
+    </fieldset>,
+  );
+  const email = screen.getByRole("checkbox", { name: "Email" });
+  fireEvent.click(email);
+  expect(email).toHaveAttribute("aria-checked", "false");
+  expect(email).toHaveAttribute("data-disabled");
+  fireEvent.click(screen.getByRole("radio", { name: "B" }));
+  expect(screen.getByRole("radio", { name: "B" })).toHaveAttribute("aria-checked", "false");
+  expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-disabled", "true");
+  expect(screen.getByRole("checkbox", { name: "Enable section" })).not.toHaveAttribute("data-disabled");
+});
+
+test("RadioGroup still forwards its ref", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<RadioGroup ref={ref} defaultValue="a"><Radio value="a" label="A" /></RadioGroup>);
+  expect(ref.current).toHaveClass("rax-radio-group");
+});

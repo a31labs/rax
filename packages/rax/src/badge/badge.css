@@ -5,6 +5,7 @@
     background: var(--rax-surface); color: var(--rax-ink-2); border: 1px solid var(--rax-line-strong);
   }
   .rax-badge__glyph { flex: none; width: 1em; height: 1em; }
+  .rax-badge > svg:not(.rax-badge__glyph) { flex: none; width: 14px; height: 14px; }
   .rax-badge--ok { background: var(--rax-ok-soft); color: var(--rax-ok-ink); border-color: transparent; }
   .rax-badge--warn { background: var(--rax-warn-soft); color: var(--rax-warn-ink); border-color: transparent; }
   .rax-badge--danger { background: var(--rax-danger-soft); color: var(--rax-danger-ink); border-color: transparent; }

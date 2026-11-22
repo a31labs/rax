@@ -2,7 +2,7 @@ import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { expect, test, vi } from "vitest";
-import { ChipGroup } from "./chip-group";
+import { ChipGroup, FilterChips } from "./chip-group";
 
 const items = [{ value: "a", label: "Alpha", count: 3 }, { value: "b", label: "Beta" }, { value: "c", label: "Gamma" }];
 
@@ -31,4 +31,20 @@ test("ChipGroup ordered: value keeps click order and chips show their position",
   await userEvent.click(screen.getByRole("button", { name: /Gamma/ }));
   expect(onChange).toHaveBeenLastCalledWith(["a"]);
   expect(screen.getByRole("button", { name: /Alpha/ })).toHaveTextContent("1Alpha");
+});
+
+test("FilterChips: each active filter has a Remove button, focus moves to the next one", async () => {
+  function Demo() {
+    const [v, setV] = useState([{ value: "de", label: "Germany" }, { value: "at", label: "Austria" }, { value: "ch", label: "Switzerland" }]);
+    return <FilterChips items={v} onRemove={(x) => setV(v.filter((i) => i.value !== x))} />;
+  }
+  render(<Demo />);
+  expect(screen.getByRole("group", { name: "Active filters" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Remove Austria" }));
+  expect(screen.queryByText("Austria")).toBeNull();
+  expect(screen.getByRole("button", { name: "Remove Switzerland" })).toHaveFocus();
+  await userEvent.click(screen.getByRole("button", { name: "Remove Switzerland" }));
+  expect(screen.getByRole("button", { name: "Remove Germany" })).toHaveFocus();
+  await userEvent.click(screen.getByRole("button", { name: "Remove Germany" }));
+  expect(screen.queryByRole("group")).toBeNull();
 });

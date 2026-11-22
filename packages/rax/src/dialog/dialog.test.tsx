@@ -35,3 +35,10 @@ test("Dialog takes ref and className on its popup", () => {
   expect(ref.current).toBe(screen.getByRole("dialog"));
   expect(ref.current).toHaveClass("rax-dialog", "extra");
 });
+
+test("size widens the dialog", () => {
+  const { rerender } = render(<Dialog open onOpenChange={() => {}} title="Edit">body</Dialog>);
+  expect(screen.getByRole("dialog").className).not.toMatch(/rax-dialog--/);
+  rerender(<Dialog size="xl" open onOpenChange={() => {}} title="Edit">body</Dialog>);
+  expect(screen.getByRole("dialog")).toHaveClass("rax-dialog--xl");
+});

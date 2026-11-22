@@ -290,3 +290,106 @@ test("toolbar renders inside the panel, above the table", () => {
   expect(bar).toContainElement(screen.getByRole("button", { name: "Filter" }));
   expect(bar.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
+
+const many = Array.from({ length: 6 }, (_, i) => ({ id: `s${i}`, name: `s${i}`, desc: "", p95: i }));
+
+test("Shift-click selects and clears the range from the last clicked row, in client and manual mode", async () => {
+  for (const manual of [undefined, manualProps()]) {
+    const onSelectedChange = vi.fn();
+    const props = { label: "S", rows: many, columns: cols, getRowId: (r: Row) => r.id, selectable: true, onSelectedChange, manual };
+    const { rerender, unmount } = render(<DataTable {...props} selected={new Set()} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("checkbox", { name: "Select s1" }));
+    rerender(<DataTable {...props} selected={new Set(["s1"])} />);
+    await user.keyboard("{Shift>}");
+    await user.click(screen.getByRole("checkbox", { name: "Select s4" }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith(new Set(["s1", "s2", "s3", "s4"]));
+    rerender(<DataTable {...props} selected={new Set(["s1", "s2", "s3", "s4"])} />);
+    await user.click(screen.getByRole("checkbox", { name: "Select s2" })); // clears s2..s4, the anchor moved to s4
+    await user.keyboard("{/Shift}");
+    expect(onSelectedChange).toHaveBeenLastCalledWith(new Set(["s1"]));
+    unmount();
+  }
+});
+
+test("the selection cell padding toggles the checkbox and never follows rowHref", async () => {
+  const nav = vi.fn(), onSelectedChange = vi.fn();
+  render(<DataTable label="S" rows={rows} columns={cols} getRowId={(r) => r.id} selectable selected={new Set()} onSelectedChange={onSelectedChange} rowHref={(r) => `/s/${r.id}`} onRowNavigate={nav} />);
+  await userEvent.click(within(screen.getByRole("row", { name: /search/ })).getAllByRole("cell")[0]!);
+  expect(onSelectedChange).toHaveBeenLastCalledWith(new Set(["search"]));
+  expect(nav).not.toHaveBeenCalled();
+});
+
+test("actions column: hidden but named header, end-aligned, not main, sortable or hideable, clicks never navigate", async () => {
+  const nav = vi.fn(), edit = vi.fn();
+  const c: Column<Row>[] = [...cols, { id: "act", header: "Actions", cell: (r) => <button type="button" onClick={edit}>Edit {r.name}</button>, actions: true, sortValue: (r) => r.name, hideable: true }];
+  render(<DataTable label="S" rows={rows} columns={c} getRowId={(r) => r.id} rowHref={(r) => `/s/${r.id}`} onRowNavigate={nav} />);
+  const th = screen.getByRole("columnheader", { name: "Actions" });
+  expect(th.querySelector(".rax-th-sr")).toHaveTextContent("Actions");
+  expect(within(th).queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Columns" })).toBeNull(); // never hideable
+  const cell = within(screen.getByRole("row", { name: /auth/ })).getAllByRole("cell")[2]!;
+  expect(cell).toHaveClass("rax-col-actions");
+  expect(cell.querySelector(".rax-cell-main")).toBeNull();
+  await userEvent.click(within(cell).getByRole("button", { name: "Edit auth" }));
+  await userEvent.click(cell);
+  expect(edit).toHaveBeenCalledOnce();
+  expect(nav).not.toHaveBeenCalled();
+});
+
+test("headerHidden hides a header visually and keeps its name", () => {
+  render(<DataTable label="S" rows={rows} columns={[cols[0]!, { ...cols[1]!, headerHidden: true }]} getRowId={(r) => r.id} />);
+  const th = screen.getByRole("columnheader", { name: "p95" });
+  expect(within(th).getByRole("button", { name: "p95" }).querySelector(".rax-th-sr")).toHaveTextContent("p95");
+});
+
+test("main: false drops the first column's emphasis", () => {
+  render(<DataTable label="S" rows={rows} columns={[{ ...cols[0]!, main: false }, cols[1]!]} getRowId={(r) => r.id} />);
+  expect(document.querySelector(".rax-cell-main")).toBeNull();
+  expect(screen.getByRole("row", { name: /auth/ })).toBeInTheDocument();
+});
+
+test("getRowAttrs adds data and aria attributes to rows", () => {
+  render(<DataTable label="S" rows={rows} columns={cols} getRowId={(r) => r.id} getRowAttrs={(r) => ({ "data-disabled": r.p95 == null || undefined, "aria-description": "x" })} />);
+  expect(screen.getByRole("row", { name: /mailer/ })).toHaveAttribute("data-disabled", "true");
+  expect(screen.getByRole("row", { name: /auth/ })).not.toHaveAttribute("data-disabled");
+  expect(screen.getByRole("row", { name: /auth/ })).toHaveAttribute("aria-description", "x");
+});
+
+test("empty description takes rich content", () => {
+  render(<DataTable label="S" rows={[]} columns={cols} getRowId={(r) => r.id} empty={{ title: "No links", description: <>Run <code>1hop import</code></> }} />);
+  expect(screen.getByText("1hop import").tagName).toBe("CODE");
+});
+
+test("refreshing keeps rows, marks the table busy and dims it without skeletons", () => {
+  const { container } = render(<DataTable label="S" rows={rows} columns={cols} getRowId={(r) => r.id} state="refreshing" />);
+  const table = screen.getByRole("table");
+  expect(table).toHaveAttribute("aria-busy", "true");
+  expect(table).toHaveClass("rax-table--refreshing");
+  expect(firstColumnTexts()).toEqual(["auth", "mailer", "search"]);
+  expect(container.querySelector(".rax-skeleton")).toBeNull();
+  expect(screen.getByText("3 of 3 s")).toBeInTheDocument();
+});
+
+test("hideBelow marks header and cells for the breakpoint and keeps the column in sorting", async () => {
+  render(<DataTable label="S" rows={rows} columns={[cols[0]!, { ...cols[1]!, hideBelow: "md" }]} getRowId={(r) => r.id} />);
+  expect(screen.getByRole("columnheader", { name: /p95/ })).toHaveClass("rax-hide-below-md");
+  expect(within(screen.getByRole("row", { name: /auth/ })).getAllByRole("cell")[1]).toHaveClass("rax-hide-below-md");
+  await userEvent.click(screen.getByRole("button", { name: /p95/ }));
+  expect(firstColumnTexts()).toEqual(["auth", "search", "mailer"]);
+});
+
+test("manual onLoadMore shows a Load more button instead of the pager", async () => {
+  const onLoadMore = vi.fn();
+  const manual = { sort: null, onSortChange: vi.fn(), total: 10, onLoadMore, hasMore: true };
+  const props = { label: "S", rows, columns: cols, getRowId: (r: Row) => r.id };
+  const { rerender } = render(<DataTable {...props} manual={manual} />);
+  expect(screen.queryByRole("navigation")).toBeNull();
+  expect(screen.getByText("3 of 10 s")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Load more" }));
+  expect(onLoadMore).toHaveBeenCalledOnce();
+  rerender(<DataTable {...props} manual={{ ...manual, loadingMore: true }} />);
+  expect(screen.getByRole("button", { name: "Load more" })).toHaveAttribute("aria-busy", "true");
+  rerender(<DataTable {...props} manual={{ ...manual, hasMore: false }} />);
+  expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+});

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { FileDrop } from "./file-drop";
 
@@ -46,4 +46,31 @@ test("single mode takes one file; disabled ignores drops", () => {
   fireEvent.drop(container.firstElementChild!, { dataTransfer: { files: [a] } });
   expect(onFiles).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button")).toBeDisabled();
+});
+
+test("a disabled ancestor fieldset makes drops ignored", () => {
+  const onFiles = vi.fn();
+  const { container } = render(<fieldset disabled><FileDrop onFiles={onFiles} /></fieldset>);
+  const zone = container.querySelector(".rax-file-drop")!;
+  fireEvent.drop(zone, { dataTransfer: { files: [file("a.csv", 1)] } });
+  expect(onFiles).not.toHaveBeenCalled();
+  expect(zone).toHaveClass("rax-file-drop--disabled");
+});
+
+test("loading: aria-busy, spinner after 100ms, new files ignored", () => {
+  vi.useFakeTimers();
+  const onFiles = vi.fn();
+  const { container } = render(<FileDrop loading onFiles={onFiles} />);
+  const zone = container.firstElementChild!;
+  expect(zone).toHaveAttribute("aria-busy", "true");
+  expect(screen.queryByRole("status")).toBeNull();
+  act(() => { vi.advanceTimersByTime(100); });
+  expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+  fireEvent.drop(zone, { dataTransfer: { files: [file("a.csv", 1)] } });
+  fireEvent.change(picker(container), { target: { files: [file("b.csv", 1)] } });
+  expect(onFiles).not.toHaveBeenCalled();
+  const click = vi.spyOn(picker(container), "click");
+  fireEvent.click(screen.getByRole("button"));
+  expect(click).not.toHaveBeenCalled();
+  vi.useRealTimers();
 });

@@ -40,3 +40,8 @@ test("Menu items with href are real links, renderLink plugs in a router link", a
   expect(link).toHaveAttribute("aria-current", "true");
   expect(screen.getByRole("menuitem", { name: "Sign out" }).tagName).not.toBe("A");
 });
+
+test("align positions the popup against the trigger", () => {
+  render(<Menu align="end" defaultOpen trigger={<button>Actions</button>} items={[{ label: "Rename", onSelect: () => {} }]} />);
+  expect(screen.getByRole("menu").parentElement).toHaveAttribute("data-align", "end");
+});

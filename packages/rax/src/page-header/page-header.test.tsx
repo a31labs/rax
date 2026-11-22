@@ -27,3 +27,12 @@ test("icon sits inside the title, hidden from assistive tech", () => {
   expect(icon).toHaveAttribute("aria-hidden", "true");
   expect(screen.getByRole("heading", { level: 1, name: "Services" })).toContainElement(icon);
 });
+
+test("description renders under the title; renderLink reaches the breadcrumbs", () => {
+  render(<PageHeader title="Links" description="Every short link on this domain" breadcrumbs={[{ label: "Home", href: "/" }, { label: "Links" }]}
+    renderLink={({ children, ...p }) => <a data-router {...p}>{children}</a>} />);
+  const desc = screen.getByText("Every short link on this domain");
+  expect(desc).toHaveClass("rax-page-head__desc");
+  expect(screen.getByRole("heading", { level: 1 }).compareDocumentPosition(desc) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("data-router");
+});

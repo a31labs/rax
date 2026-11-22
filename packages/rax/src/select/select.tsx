@@ -7,7 +7,7 @@ import { cx } from "../lib/cx";
 export type SelectProps<T extends string> = {
   value: T;
   onValueChange: (v: T) => void;
-  items: { value: T; label: string }[];
+  items: { value: T; label: string; disabled?: boolean }[];
   placeholder?: string;
   readOnly?: boolean;
   defaultOpen?: boolean;
@@ -18,10 +18,12 @@ export type SelectProps<T extends string> = {
 } & Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children" | "name" | "form">;
 
 export function Select<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, name, required, form, container, className, ...rest }: SelectProps<T>) {
+  // Base UI treats "" as no value and shows the placeholder; an explicit "" item (e.g. "Any") is shown as chosen instead
+  const empty = value === "" ? items.find((i) => i.value === "") : undefined;
   return (
     <S.Root value={value} onValueChange={(v) => v !== null && onValueChange(v as T)} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} name={name} required={required} form={form}>
-      <S.Trigger {...rest} className={cx("rax-select", className)}>
-        <S.Value placeholder={placeholder} />
+      <S.Trigger {...rest} className={cx("rax-select", empty && "rax-select--empty-item", className)}>
+        <S.Value placeholder={placeholder} className="rax-select__value">{empty?.label}</S.Value>
         <S.Icon className="rax-select__icon"><ChevronDown aria-hidden /></S.Icon>
       </S.Trigger>
       <S.Portal container={container}>
@@ -29,7 +31,7 @@ export function Select<T extends string>({ value, onValueChange, items, placehol
           <S.Popup className="rax-select__popup">
             <S.List>
               {items.map((it) => (
-                <S.Item key={it.value} value={it.value} className="rax-select__item">
+                <S.Item key={it.value} value={it.value} disabled={it.disabled} className="rax-select__item">
                   <S.ItemText>{it.label}</S.ItemText>
                   <S.ItemIndicator className="rax-select__check"><Check aria-hidden /></S.ItemIndicator>
                 </S.Item>

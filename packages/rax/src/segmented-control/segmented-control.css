@@ -7,9 +7,10 @@
   }
   .rax-seg__item + .rax-seg__item { border-left: 1px solid var(--rax-line-strong); }
   .rax-seg__item svg { width: 16px; height: 16px; }
-  .rax-seg__item:is(:hover, [data-state="hover"]) { background: var(--rax-surface-2); color: var(--rax-ink); }
+  .rax-seg__item:is(:hover, [data-state="hover"]):not([data-disabled]) { background: var(--rax-surface-2); color: var(--rax-ink); }
   .rax-seg__item:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
   .rax-seg__item[data-pressed] { background: var(--rax-surface-3); color: var(--rax-ink); }
+  .rax-seg__item[data-disabled] { opacity: 0.55; cursor: not-allowed; }
 
   @media (prefers-reduced-motion: reduce) { .rax-seg__item { transition: none; } }
 }

@@ -27,3 +27,11 @@ test("CardGrid passes className and children", () => {
   const { container } = render(<CardGrid className="x"><Card title="A" /></CardGrid>);
   expect(container.firstChild).toHaveClass("rax-card-grid", "x");
 });
+
+test("mediaAspect and mediaFit shape the media box", () => {
+  const { container, rerender } = render(<Card title="QR" media={<img alt="" src="x.png" />} />);
+  const media = () => container.querySelector(".rax-card__media")!;
+  expect(media().className).toBe("rax-card__media");
+  rerender(<Card title="QR" media={<img alt="" src="x.png" />} mediaAspect="square" mediaFit="contain" />);
+  expect(media()).toHaveClass("rax-card__media--square", "rax-card__media--contain");
+});

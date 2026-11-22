@@ -23,3 +23,10 @@ test("done marker shows a check, others a number; orientation, className and ref
   expect(markers[2]).toHaveTextContent("3");
   expect(ref.current).toHaveClass("rax-steps", "rax-steps--vertical", "extra");
 });
+
+test("description holds block content", () => {
+  render(<Steps items={[{ label: "DNS", status: "current", description: <ul><li>CNAME www</li></ul> }]} />);
+  const desc = screen.getByText("CNAME www").closest(".rax-steps__desc")!;
+  expect(desc.tagName).toBe("DIV");
+  expect(desc.parentElement!.tagName).toBe("DIV");
+});

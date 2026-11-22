@@ -1,8 +1,8 @@
 @layer rax {
   .rax-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: var(--rax-fs); color: var(--rax-ink-2); }
-  .rax-crumbs a { color: var(--rax-ink-2); text-decoration: none; border-radius: 2px; }
-  .rax-crumbs a:is(:hover, [data-state="hover"]) { color: var(--rax-ink); text-decoration: underline; }
-  .rax-crumbs a:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+  .rax-crumbs__link { color: var(--rax-ink-2); text-decoration: none; border-radius: 2px; }
+  .rax-crumbs__link:is(:hover, [data-state="hover"]) { color: var(--rax-ink); text-decoration: underline; }
+  .rax-crumbs__link:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
   .rax-crumbs__sep { color: var(--rax-ink-3); }
   .rax-crumbs__current { color: var(--rax-ink); font-weight: 600; }
 }

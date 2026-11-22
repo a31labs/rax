@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { Line, LineChart } from "recharts";
+import { Line, LineChart, XAxis } from "recharts";
 import { beforeAll, expect, test, vi } from "vitest";
 import { ChartContainer, type ChartConfig, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, chartVar } from "./chart";
 
@@ -85,6 +85,31 @@ test("ChartTooltipContent renders nothing when inactive, and hideLabel drops the
   expect(container).toBeEmptyDOMElement();
   rerender(<ChartTooltipContent active hideLabel label="Mon" payload={payload} />);
   expect(container).not.toHaveTextContent("Mon");
+});
+
+test("labelFormatter formats the tooltip heading only", () => {
+  const payload = [{ dataKey: "requests", value: 1 }] as never;
+  const labelFormatter = vi.fn((l: unknown) => `Week of ${String(l)}`);
+  render(
+    <ChartContainer config={config} label="x">
+      <ChartTooltipContent active label="Mon" payload={payload} labelFormatter={labelFormatter} />
+    </ChartContainer>,
+  );
+  expect(document.querySelector(".rax-chart-tooltip__label")).toHaveTextContent("Week of Mon");
+  expect(labelFormatter).toHaveBeenCalledWith("Mon", payload);
+});
+
+test("ChartTooltip passes labelFormatter through to the content", async () => {
+  render(
+    <ChartContainer config={config} label="Traffic">
+      <LineChart data={[{ d: "Mon", requests: 1 }, { d: "Tue", requests: 2 }]}>
+        <XAxis dataKey="d" />
+        <Line dataKey="requests" />
+        <ChartTooltip defaultIndex={1} labelFormatter={(l) => `Day ${String(l)}`} />
+      </LineChart>
+    </ChartContainer>,
+  );
+  expect(await screen.findByText("Day Tue")).toHaveClass("rax-chart-tooltip__label");
 });
 
 test("ChartLegendContent lists config labels", () => {

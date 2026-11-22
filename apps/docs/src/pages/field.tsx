@@ -1,4 +1,5 @@
-import { Field, useBlurValidation } from "@a31labs/rax/field";
+import { Checkbox } from "@a31labs/rax/checkbox";
+import { Field, FieldGroup, useBlurValidation } from "@a31labs/rax/field";
 import { Input } from "@a31labs/rax/input";
 import { useState } from "react";
 import { ComponentPage, Stack } from "../ComponentPage";
@@ -23,6 +24,7 @@ export function FieldPage() {
         <Stack narrow>
           <Field label="With hint" hint="Shown below the control"><Input defaultValue="worker" /></Field>
           <Field label="With error" error="Enter a full URL"><Input defaultValue="localhost" /></Field>
+          <FieldGroup label="Notify on" error="Pick at least one"><Checkbox label="Deploy failed" /><Checkbox label="Health check down" /></FieldGroup>
         </Stack>
       }
       code={`const { error, onBlur } = useBlurValidation(url, validate);

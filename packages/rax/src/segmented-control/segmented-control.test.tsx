@@ -19,3 +19,13 @@ test("SegmentedControl: exactly one pressed, never empty", async () => {
   await userEvent.click(dark);
   expect(onValueChange).toHaveBeenCalledWith("dark");
 });
+
+test("SegmentedControl items take disabled and a title tooltip", async () => {
+  const onValueChange = vi.fn();
+  render(<SegmentedControl label="Mode" value="light" onValueChange={onValueChange} items={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark", disabled: true, title: "Needs a plan" }]} />);
+  const dark = screen.getByRole("button", { name: "Dark" });
+  expect(dark).toBeDisabled();
+  expect(dark).toHaveAttribute("title", "Needs a plan");
+  await userEvent.click(dark);
+  expect(onValueChange).not.toHaveBeenCalled();
+});

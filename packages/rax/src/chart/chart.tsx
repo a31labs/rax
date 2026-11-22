@@ -61,15 +61,18 @@ export type ChartTooltipContentProps = {
   payload?: TooltipPayload;
   label?: ReactNode;
   formatter?: (value: number, key: string) => ReactNode;
+  /** Formats the heading only (Recharts' signature), so axis ticks can stay short. */
+  labelFormatter?: (label: ReactNode, payload: TooltipPayload) => ReactNode;
   hideLabel?: boolean;
 };
 
-export function ChartTooltipContent({ active, payload, label, formatter, hideLabel }: ChartTooltipContentProps) {
+export function ChartTooltipContent({ active, payload, label, formatter, labelFormatter, hideLabel }: ChartTooltipContentProps) {
   const config = useChartConfig();
   if (!active || !payload?.length) return null;
+  const heading = labelFormatter && label != null && label !== "" ? labelFormatter(label, payload) : label;
   return (
     <div className="rax-chart-tooltip">
-      {!hideLabel && label != null && label !== "" && <div className="rax-chart-tooltip__label">{label}</div>}
+      {!hideLabel && heading != null && heading !== "" && <div className="rax-chart-tooltip__label">{heading}</div>}
       {payload.map((item, i) => {
         const s = series(config, item, "name");
         return (

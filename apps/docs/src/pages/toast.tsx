@@ -4,7 +4,12 @@ import { ComponentPage, Stack } from "../ComponentPage";
 
 function Live() {
   const t = useToast();
-  return <Button onClick={() => t.show({ title: "Deploy finished", description: "worker is live.", tone: "ok", action: { label: "View", onClick: () => {} } })}>Deploy worker</Button>;
+  return (
+    <>
+      <Button onClick={() => t.show({ title: "Deploy finished", description: "worker is live.", tone: "ok", action: { label: "View", onClick: () => {} } })}>Deploy worker</Button>{" "}
+      <Button variant="secondary" onClick={() => t.show({ title: "Saved", tone: "ok", duration: 4000 })}>Save</Button>
+    </>
+  );
 }
 
 export function ToastPage() {
@@ -22,7 +27,8 @@ export function ToastPage() {
       code={`<ToastProvider><App /></ToastProvider>
 
 const toast = useToast();
-toast.show({ title: "Deploy finished", tone: "ok", action: { label: "View", onClick: open } });`}
+toast.show({ title: "Deploy finished", tone: "ok", action: { label: "View", onClick: open } });
+toast.show({ title: "Saved", tone: "ok", duration: 4000 }); // short confirmations only`}
     />
   );
 }

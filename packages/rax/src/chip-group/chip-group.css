@@ -6,7 +6,7 @@
     background: var(--rax-surface); border: 1px solid var(--rax-line-strong); border-radius: 999px; cursor: pointer;
     transition: background-color 100ms ease, border-color 100ms ease;
   }
-  .rax-chip:is(:hover, [data-state="hover"]):not([data-pressed]) { background: var(--rax-surface-2); }
+  .rax-chip:is(:hover, [data-state="hover"]):not([data-pressed], .rax-chip--filter) { background: var(--rax-surface-2); }
   .rax-chip:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
   .rax-chip[data-pressed] { background: var(--rax-accent-soft); border-color: var(--rax-accent-line); }
   .rax-chip__check { width: 16px; height: 16px; flex: none; margin-left: -2px; stroke-width: 2.5; }
@@ -15,6 +15,15 @@
     border-radius: 999px; background: var(--rax-accent); color: var(--rax-accent-ink); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
   }
   .rax-chip__count { color: var(--rax-ink-2); font-variant-numeric: tabular-nums; }
+  .rax-chip--filter { gap: 2px; padding-right: 3px; cursor: default; background: var(--rax-accent-soft); border-color: var(--rax-accent-line); }
+  .rax-chip__remove {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0;
+    border: 0; border-radius: 999px; background: none; color: var(--rax-ink-2); cursor: pointer;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+  .rax-chip__remove:hover { background: var(--rax-surface); color: var(--rax-ink); }
+  .rax-chip__remove:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-chip__remove svg { width: 14px; height: 14px; }
 
-  @media (prefers-reduced-motion: reduce) { .rax-chip { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .rax-chip, .rax-chip__remove { transition: none; } }
 }

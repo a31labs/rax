@@ -37,13 +37,22 @@ export type Column<Row> = {
   firstSort?: "asc" | "desc";                                     // direction of the first click, default asc
   hideable?: boolean;                                             // listed in the Columns menu (never the first column)
   defaultHidden?: boolean;                                        // hidden until the user shows it
+  main?: boolean;                                                 // first column only: false drops the weight-600 emphasis
+  headerHidden?: boolean;                                         // header visually hidden, still the column's accessible name
+  actions?: boolean;                                              // row actions: hidden header, end-aligned, never main, sortable or hideable, clicks never navigate
+  hideBelow?: "sm" | "md" | "lg";                                 // hidden under 640, 768 or 1024px wide
 };
+
+type Paging =
+  | { page: number; pageCount: number; onPageChange: (p: number) => void }
+  | { /** Append-style paging: a "Load more" button replaces the pager. */ onLoadMore: () => void; hasMore: boolean; loadingMore?: boolean };
 
 export type DataTableProps<Row> = {
   rows: Row[]; columns: Column<Row>[]; getRowId: (row: Row) => string;
-  state?: "ready" | "loading" | "error"; error?: string; onRetry?: () => void;
-  empty?: { title: string; description?: string; action?: ReactNode };
-  /** Adds row checkboxes. Select-all acts on every row matching the filter, across pages; in manual mode, on the current page only. */
+  /** `refreshing` keeps the current rows on screen, dimmed and `aria-busy`, while new data loads. */
+  state?: "ready" | "loading" | "refreshing" | "error"; error?: string; onRetry?: () => void;
+  empty?: { title: string; description?: ReactNode; action?: ReactNode };
+  /** Adds row checkboxes; Shift-click selects or clears the range from the last clicked row. Select-all acts on every row matching the filter, across pages; in manual mode, on the current page only. */
   selectable?: boolean; selected?: Set<string>; onSelectedChange?: (s: Set<string>) => void;
   /** Filters rows in the browser. The default filter searches columns that have a `sortValue`. Ignored in manual mode: the app owns filtering (e.g. via FilterBar). */
   globalFilter?: string; filterFn?: (row: Row, query: string) => boolean;
@@ -52,9 +61,8 @@ export type DataTableProps<Row> = {
   density?: "default" | "compact";
   /** Server-driven data: `rows` render as given; sorting, filtering and paging are only reported. `page` is 0-based. */
   manual?: {
-    sort: { id: string; desc: boolean } | null; onSortChange: (s: { id: string; desc: boolean } | null) => void;
-    page: number; pageCount: number; onPageChange: (p: number) => void; total: number;
-  };
+    sort: { id: string; desc: boolean } | null; onSortChange: (s: { id: string; desc: boolean } | null) => void; total: number;
+  } & Paging;
   label: string;                // accessible table name
   /** Drag (or arrow keys on) the header edge to set column widths; double-click an edge to go back to automatic widths. */
   resizable?: boolean;
@@ -68,7 +76,11 @@ export type DataTableProps<Row> = {
   onRowNavigate?: (href: string, row: Row) => void;
   /** A row inside the panel above the table, for FilterBar and view controls. */
   toolbar?: ReactNode;
+  /** Per-row `data-*` and `aria-*` attributes; `data-disabled` dims the row. */
+  getRowAttrs?: (row: Row) => RowAttrs;
 } & Omit<PanelProps, "children" | "footer" | "flush">;
+
+export type RowAttrs = { [k: `data-${string}` | `aria-${string}`]: string | number | boolean | undefined };
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -91,7 +103,7 @@ const NO_SELECTION = new Set<string>();
 const MIN_W = 64, MAX_W = 800, KEY_STEP = 16;
 const clampW = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
 // clicks on these keep their own meaning inside a linked row
-const INTERACTIVE = "a, button, input, select, textarea, label, [role=checkbox], [role=separator]";
+const INTERACTIVE = "a, button, input, select, textarea, label, [role=checkbox], [role=separator], .rax-col-check, .rax-col-actions";
 const newTab = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey;
 // rowHref may come from user data: only http(s) and relative URLs become links (no javascript:, data:, ...)
 export const safeHref = (href: string | undefined) => {
@@ -102,11 +114,12 @@ export const safeHref = (href: string | undefined) => {
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
   globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label,
-  resizable, reorderable, storageKey, rowHref, onRowNavigate, toolbar, actions, className, ...rest
+  resizable, reorderable, storageKey, rowHref, onRowNavigate, toolbar, getRowAttrs, actions, className, ...rest
 }: DataTableProps<Row>) {
   const [layout, setLayout] = useTableLayout(storageKey);
   const [drag, setDrag] = useState<{ id: string; width: number } | null>(null);
   const thRefs = useRef(new Map<string, HTMLTableCellElement>());
+  const anchor = useRef<string | null>(null); // last clicked row checkbox, for Shift-click ranges
   const hiddenIds = new Set(layout.hidden ?? columns.filter((c) => c.defaultHidden).map((c) => c.id));
   // the first column stays first; stored ids come first, columns the stored order does not know keep their place at the end
   const ordered = useMemo(() => {
@@ -115,9 +128,10 @@ export function DataTable<Row extends RowData>({
     const rank = (id: string) => { const i = layout.order!.indexOf(id); return i < 0 ? Infinity : i; };
     return [first, ...others.sort((a, b) => rank(a.id) - rank(b.id))]; // stable, so unknown columns keep their relative order
   }, [columns, reorderable, layout.order]);
-  const hideable = ordered.filter((c, i) => i > 0 && c.hideable);
+  const canHide = (c: Column<Row>) => !!c.hideable && !c.actions;
+  const hideable = ordered.filter((c, i) => i > 0 && canHide(c));
   const menuColumns = reorderable ? ordered.slice(1) : hideable;
-  const shown = ordered.filter((c, i) => i === 0 || !(c.hideable && hiddenIds.has(c.id)));
+  const shown = ordered.filter((c, i) => i === 0 || !(canHide(c) && hiddenIds.has(c.id)));
   const widthOf = (id: string) => (drag?.id === id ? drag.width : layout.widths[id]);
   // automatic layout until the first resize; from then on every shown column has a width and the tail column takes the rest
   const fixed = !!resizable && shown.some((c) => widthOf(c.id) != null);
@@ -130,7 +144,7 @@ export function DataTable<Row extends RowData>({
     header: c.header,
     // null → undefined so the sorter's empty handling sees every missing value
     accessorFn: (r: Row) => c.sortValue?.(r) ?? undefined,
-    enableSorting: !!c.sortValue,
+    enableSorting: !!c.sortValue && !c.actions,
     sortUndefined: "last",
     sortDescFirst: c.firstSort === "desc",
     sortFn: (a: TRow<typeof features, Row>, b: TRow<typeof features, Row>, id: string) => compare(a.getValue<Value>(id), b.getValue<Value>(id)),
@@ -214,19 +228,26 @@ export function DataTable<Row extends RowData>({
     }
     onSelectedChange?.(next);
   };
-  const toggle = (id: string, on: boolean) => {
+  // Shift extends from the last clicked row within the rows on screen, to the clicked row's new state
+  const toggle = (id: string, on: boolean, shift: boolean) => {
+    const ids = pageRows.map((r) => r.id);
+    const from = shift && anchor.current ? ids.indexOf(anchor.current) : -1, to = ids.indexOf(id);
+    const range = from >= 0 && to >= 0 ? ids.slice(Math.min(from, to), Math.max(from, to) + 1) : [id];
     const next = new Set(selected);
-    if (on) next.add(id); else next.delete(id);
+    for (const r of range) { if (on) next.add(r); else next.delete(r); }
+    anchor.current = id;
     onSelectedChange?.(next);
   };
+  const colClass = (c: Column<Row>) => cx(c.numeric && "rax-num", c.wrap && "rax-col-wrap", c.actions && "rax-col-actions", c.hideBelow && `rax-hide-below-${c.hideBelow}`);
 
-  const ready = state === "ready";
+  const refreshing = state === "refreshing";
+  const ready = state === "ready" || refreshing;
   let body: ReactNode;
   if (state === "loading") {
     body = Array.from({ length: 5 }, (_, i) => (
       <tr key={i}>
         {selectable && <td className="rax-col-check" />}
-        {shown.map((c) => <td key={c.id} className={cx(c.numeric && "rax-num")}><Skeleton className="rax-table__skeleton" width={c.numeric ? "48px" : "60%"} /></td>)}
+        {shown.map((c) => <td key={c.id} className={colClass(c)}><Skeleton className="rax-table__skeleton" width={c.numeric || c.actions ? "48px" : "60%"} /></td>)}
         {filler}
       </tr>
     ));
@@ -250,17 +271,19 @@ export function DataTable<Row extends RowData>({
         onAuxClick: (e: MouseEvent) => { if (e.button === 1 && !(e.target as Element).closest(INTERACTIVE)) go(href, r.original, true); },
       } : {};
       return (
-        <tr key={r.id} aria-selected={selectable ? isSel : undefined} {...link}>
+        <tr key={r.id} {...getRowAttrs?.(r.original)} aria-selected={selectable ? isSel : undefined} {...link}>
           {selectable && (
-            <td className="rax-col-check">
-              <Checkbox aria-label={`Select ${String(columns[0]?.sortValue?.(r.original) ?? r.id)}`} checked={isSel} onCheckedChange={(on) => toggle(r.id, on)} />
+            // the whole cell is the checkbox's hit area
+            <td className="rax-col-check" onClick={(e) => { if (e.target === e.currentTarget) toggle(r.id, !isSel, e.shiftKey); }}>
+              <Checkbox aria-label={`Select ${String(columns[0]?.sortValue?.(r.original) ?? r.id)}`} checked={isSel}
+                onCheckedChange={(on, d) => toggle(r.id, on, !!(d.event as { shiftKey?: boolean } | undefined)?.shiftKey)} />
             </td>
           )}
           {shown.map((c, i) => {
             const content = c.cell(r.original);
             const sub = i === 0 ? c.subtitle?.(r.original) : undefined;
             const missing = isEmpty(content);
-            let main: ReactNode = missing ? "–" : i === 0 ? <span className="rax-cell-main">{content}</span> : content;
+            let main: ReactNode = missing ? "–" : i === 0 && c.main !== false && !c.actions ? <span className="rax-cell-main">{content}</span> : content;
             // the first cell carries a real link, so keyboard and screen-reader users reach the row target too
             if (href && i === 0) main = (
               <a href={href} className="rax-cell-link" onClick={(e) => {
@@ -268,7 +291,7 @@ export function DataTable<Row extends RowData>({
               }}>{main}</a>
             );
             return (
-              <td key={c.id} className={cx(c.numeric && "rax-num", c.wrap && "rax-col-wrap", missing && "rax-cell-empty")}>
+              <td key={c.id} className={cx(colClass(c), missing && "rax-cell-empty")}>
                 {main}{i === 0 && !missing && !isEmpty(sub) && <span className="rax-cell-sub">{sub}</span>}
               </td>
             );
@@ -279,11 +302,11 @@ export function DataTable<Row extends RowData>({
     });
   }
 
-  const pageIndex = manual ? manual.page : table.state.pagination.pageIndex;
-  const pageCount = manual ? manual.pageCount : table.getPageCount();
+  const pageIndex = manual && "page" in manual ? manual.page : table.state.pagination.pageIndex;
+  const pageCount = manual ? ("pageCount" in manual ? manual.pageCount : 1) : table.getPageCount();
   const headers = new Map(table.getHeaderGroups()[0]!.headers.map((h) => [h.id, h]));
   const total = fixed ? shown.reduce((sum, c) => sum + (widthOf(c.id) ?? MIN_W), (selectable ? 48 : 0) + tailMin) : 0;
-  const columnItem = (c: Column<Row>) => c.hideable
+  const columnItem = (c: Column<Row>) => canHide(c)
     ? <Checkbox key={c.id} label={c.header} checked={!hiddenIds.has(c.id)} onCheckedChange={(on) => toggleColumn(c.id, on)} />
     : <span key={c.id} className="rax-table-cols__name">{c.header}</span>;
   const columnMenu = menuColumns.length > 0 && (
@@ -301,12 +324,12 @@ export function DataTable<Row extends RowData>({
     <Panel {...rest} actions={actions} flush data-density={density} className={cx("rax-data-table", className)}>
       {toolbar != null && <div className="rax-data-table__toolbar">{toolbar}</div>}
       <div className="rax-table-scroll">
-        <table aria-label={label} aria-busy={state === "loading" || undefined} style={fixed ? { width: `max(100%, ${total}px)` } : undefined}
-          className={cx("rax-table", columnRules && "rax-table--rules", fixed && "rax-table--fixed")}>
+        <table aria-label={label} aria-busy={state === "loading" || refreshing || undefined} style={fixed ? { width: `max(100%, ${total}px)` } : undefined}
+          className={cx("rax-table", columnRules && "rax-table--rules", fixed && "rax-table--fixed", refreshing && "rax-table--refreshing")}>
           {fixed && (
             <colgroup>
               {selectable && <col style={{ width: 48 }} />}
-              {shown.map((c) => <col key={c.id} style={{ width: widthOf(c.id) ?? MIN_W }} />)}
+              {shown.map((c) => <col key={c.id} className={cx(c.hideBelow && `rax-hide-below-${c.hideBelow}`)} style={{ width: widthOf(c.id) ?? MIN_W }} />)}
               <col />
             </colgroup>
           )}
@@ -321,14 +344,15 @@ export function DataTable<Row extends RowData>({
                 const h = headers.get(c.id)!;
                 const sorted = h.column.getIsSorted();
                 const w = widthOf(c.id);
+                const name = c.headerHidden || c.actions ? <span className="rax-th-sr">{c.header}</span> : c.header;
                 return (
                   <th key={c.id} ref={(el) => { if (el) thRefs.current.set(c.id, el); else thRefs.current.delete(c.id); }}
-                    className={cx(c.numeric && "rax-num", resizable && "rax-th--resizable")} aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}>
+                    className={cx(colClass(c), resizable && "rax-th--resizable")} aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}>
                     {h.column.getCanSort() ? (
                       <button type="button" className="rax-th-sort" onClick={h.column.getToggleSortingHandler()}>
-                        {c.header}<ChevronUp aria-hidden className="rax-th-sort__caret" />
+                        {name}<ChevronUp aria-hidden className="rax-th-sort__caret" />
                       </button>
-                    ) : c.header}
+                    ) : name}
                     {resizable && (
                       <div role="separator" aria-orientation="vertical" tabIndex={0} className="rax-th-resize" aria-label={`Resize ${c.header} column`}
                         aria-valuenow={w ?? MIN_W} aria-valuemin={MIN_W} aria-valuemax={MAX_W} aria-valuetext={w == null ? "Automatic width" : `${w} pixels`}
@@ -350,7 +374,9 @@ export function DataTable<Row extends RowData>({
             <span>{visible.length} of {manual ? manual.total : rows.length} {label.toLowerCase()}</span>
             {selectedCount > 0 && <span>{hidden > 0 ? `${selectedCount} selected, ${hidden} hidden by filter` : `${selectedCount} selected`}</span>}
           </span>
-          {pageCount > 1 && <Pagination aria-label={`${label} pagination`} page={pageIndex} pageCount={pageCount} onPageChange={(p) => (manual ? manual.onPageChange(p) : table.setPageIndex(p))} />}
+          {manual && "onLoadMore" in manual
+            ? manual.hasMore && <Button size="sm" loading={manual.loadingMore} onClick={manual.onLoadMore}>Load more</Button>
+            : pageCount > 1 && <Pagination aria-label={`${label} pagination`} page={pageIndex} pageCount={pageCount} onPageChange={(p) => (manual && "onPageChange" in manual ? manual.onPageChange(p) : table.setPageIndex(p))} />}
         </div>
       )}
     </Panel>

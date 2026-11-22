@@ -1,1 +1,1 @@
-export { ChipGroup, type ChipGroupProps } from "./chip-group";
+export { ChipGroup, FilterChips, type ChipGroupProps, type FilterChipsProps } from "./chip-group";
