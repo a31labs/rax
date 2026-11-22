@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
@@ -207,6 +207,32 @@ test("range presets emit dates relative to today", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Period" }));
   await userEvent.click(screen.getByRole("button", { name: "Last month" }));
   expect(onValueChange).toHaveBeenLastCalledWith({ from: "2026-02-01", to: "2026-02-28" });
+});
+
+test("range presets are clamped to min and max; a preset entirely outside is disabled", async () => {
+  const onValueChange = vi.fn();
+  render(<Range onValueChange={onValueChange} min="2026-03-06" max="2026-03-08" />);
+  await userEvent.click(screen.getByRole("button", { name: "Period" }));
+  await userEvent.click(screen.getByRole("button", { name: "Last 7 days" })); // 03-04..03-10
+  expect(onValueChange).toHaveBeenLastCalledWith({ from: "2026-03-06", to: "2026-03-08" });
+  await userEvent.click(screen.getByRole("button", { name: "Period" }));
+  const list = within(screen.getByRole("list", { name: "Presets" }));
+  expect(list.getByRole("button", { name: "Last month" })).toBeDisabled(); // February, before min
+  expect(list.getByRole("button", { name: "Today" })).toBeDisabled(); // 03-10, after max
+  expect(list.getByRole("button", { name: "This month" })).toBeEnabled();
+});
+
+test("defaultOpen leaves focus outside the calendar; opening it moves focus to a day", async () => {
+  const outside = () => !document.activeElement?.closest(".rax-cal-root");
+  render(<><button>before</button><DatePicker aria-label="Due" defaultOpen today="2026-03-10" value={null} onValueChange={() => {}} /></>);
+  expect(screen.getByRole("grid")).toBeInTheDocument();
+  await act(async () => {});
+  expect(outside()).toBe(true);
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
+  await userEvent.click(screen.getByRole("button", { name: "Due" }));
+  await waitFor(() => expect(outside()).toBe(false));
+  expect(document.activeElement).toHaveAccessibleName("Today, Tuesday, March 10, 2026");
 });
 
 test("range: invalid or reversed values render empty and post empty strings", () => {

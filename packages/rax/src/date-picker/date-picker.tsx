@@ -43,7 +43,7 @@ export const useHydrated = () => useSyncExternalStore(noop, () => true, () => fa
 const CLASS_NAMES = Object.fromEntries(Object.entries(getDefaultClassNames()).map(([k, v]) => [k, v.replace("rdp-", "rax-cal-")]));
 
 /** min/max as Date bounds; a bad or crossed pair is dropped so the user is never locked out. */
-function bounds(min?: string, max?: string) {
+export function bounds(min?: string, max?: string) {
   let lo = parsePlainDate(min), hi = parsePlainDate(max);
   if (lo && hi && lo > hi) lo = hi = null;
   return { lo, hi };
@@ -73,7 +73,6 @@ export function Calendar({ navLabel, locale, weekStartsOn, today, min, max, ...r
       disabled={disabled}
       startMonth={lo ?? undefined}
       endMonth={hi ?? undefined}
-      autoFocus
       formatters={{
         formatCaption: (d) => fmt({ month: "long", year: "numeric" }).format(d),
         formatWeekdayName: (d) => fmt({ weekday: "short" }).format(d),
@@ -93,9 +92,17 @@ export function Calendar({ navLabel, locale, weekStartsOn, today, min, max, ...r
   );
 }
 
+/** Open state; a popup open from the first render (defaultOpen) leaves focus alone, one the user opens moves focus to a day. */
+export function usePickerOpen(defaultOpen: boolean | undefined, blocked: boolean | undefined) {
+  const [state, setState] = useState<"closed" | "initial" | "user">(defaultOpen && !blocked ? "initial" : "closed");
+  return { open: state !== "closed", focusDay: state === "user", setOpen: (o: boolean) => setState(o ? "user" : "closed") };
+}
+
 type ShellProps = {
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  /** Move focus into the popup (user opened it) or leave it alone (open from the first render). */
+  focusDay: boolean;
   text: string | null;
   onClear?: () => void;
   labels: PickerLabels;
@@ -106,7 +113,7 @@ type ShellProps = {
 } & Omit<PickerBaseProps, "min" | "max" | "name" | "locale" | "weekStartsOn" | "clearable" | "today" | "defaultOpen" | "labels">;
 
 /** Trigger with Input's shape, the calendar popover, the clear button beside the trigger and the form fields. */
-export function PickerShell({ open, onOpenChange, text, onClear, labels, fields, popupClassName, children, placeholder, readOnly, disabled, required, form, container, className, ref, ...rest }: ShellProps) {
+export function PickerShell({ open, onOpenChange, focusDay, text, onClear, labels, fields, popupClassName, children, placeholder, readOnly, disabled, required, form, container, className, ref, ...rest }: ShellProps) {
   const own = useRef<HTMLButtonElement | null>(null);
   const setRef = (el: HTMLButtonElement | null) => {
     own.current = el;
@@ -115,7 +122,7 @@ export function PickerShell({ open, onOpenChange, text, onClear, labels, fields,
   };
   return (
     <div className={cx("rax-date", className)}>
-      <Popover open={open && !readOnly && !disabled} onOpenChange={(o) => { if (!o || !(readOnly || disabled)) onOpenChange(o); }} container={container} aria-label={labels.popup} className={cx("rax-date__popup", popupClassName)}
+      <Popover open={open && !readOnly && !disabled} onOpenChange={(o) => { if (!o || !(readOnly || disabled)) onOpenChange(o); }} container={container} initialFocus={focusDay} aria-label={labels.popup} className={cx("rax-date__popup", popupClassName)}
         trigger={
           <button {...rest} ref={setRef} type="button" disabled={disabled} aria-required={required || undefined} data-readonly={readOnly ? "" : undefined}
             data-placeholder={text ? undefined : ""} className={cx("rax-date__trigger", onClear && "rax-date__trigger--clearable")}>
@@ -139,17 +146,17 @@ export function PickerShell({ open, onOpenChange, text, onClear, labels, fields,
 export type DatePickerProps = { value: string | null; onValueChange: (v: string | null) => void } & PickerBaseProps;
 
 export function DatePicker({ value, onValueChange, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DatePickerProps) {
-  const [open, setOpen] = useState(!!defaultOpen && !rest.readOnly && !rest.disabled);
+  const { open, setOpen, focusDay } = usePickerOpen(defaultOpen, rest.readOnly || rest.disabled);
   const date = parsePlainDate(value);
   const l = pickerLabels({}, labels);
   const hydrated = useHydrated();
   // re-clicking the selected day keeps it (the library reports undefined); the clear button clears
   return (
-    <PickerShell {...rest} open={open} onOpenChange={setOpen}
+    <PickerShell {...rest} open={open} onOpenChange={setOpen} focusDay={focusDay}
       text={date && (hydrated || locale ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : value)}
       onClear={clearable && !rest.required && date ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name, value: date ? value! : "" }]}>
-      <Calendar navLabel={l.nav} mode="single" selected={date ?? undefined} defaultMonth={date ?? parsePlainDate(today) ?? undefined}
+      <Calendar navLabel={l.nav} autoFocus={focusDay} mode="single" selected={date ?? undefined} defaultMonth={date ?? parsePlainDate(today) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={today} min={min} max={max}
         onSelect={(d: Date | undefined) => { if (d) onValueChange(formatPlainDate(d)); setOpen(false); }} />
     </PickerShell>

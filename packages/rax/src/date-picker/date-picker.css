@@ -32,7 +32,8 @@
     width: 100%; min-height: var(--rax-h-ctl-sm); padding: 0 8px; border: 0; border-radius: var(--rax-r-ctl); background: none;
     font: inherit; font-size: var(--rax-fs); color: var(--rax-ink); text-align: left; white-space: nowrap; cursor: pointer;
   }
-  .rax-date__preset:hover { background: var(--rax-surface-3); }
+  .rax-date__preset:hover:not(:disabled) { background: var(--rax-surface-3); }
+  .rax-date__preset:disabled { color: var(--rax-ink-3); cursor: not-allowed; }
   .rax-date__preset:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
   .rax-date__time { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rax-line); }
   .rax-date__time .rax-input { width: auto; }
