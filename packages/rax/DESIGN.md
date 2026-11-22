@@ -334,7 +334,7 @@ Mark props Recharts only takes as props: 2px lines `strokeWidth={2}` (Recharts d
 
 What Rax's CSS sets on Recharts parts (all under `.rax-chart`): tick label `fill` and `font-size` (ink-3, small, tabular figures), grid line `stroke` (`line`), axis lines and tick lines hidden, tooltip cursor `stroke` (`line-strong`) and `fill` (surface-3 on bars and sectors), active-dot `stroke` (surface), and the focus outline on the chart surface. These are CSS rules, so a rule with higher specificity (for example `.my-chart .rax-chart .recharts-cartesian-axis-line { display: block }`) wins, and a chart that must look different can sit in a wrapper without `.rax-chart`.
 
-Chart code belongs in client components: Recharts uses state and browser measurement, and Rax ships no `"use client"` directives, so import the chart module from a client component.
+Every built file starts with `"use client"`. In apps with server components, write charts in a client component: functions such as `chartVar` cannot be called from a server component, and Recharts itself needs the browser to measure and draw.
 
 Config keys that differ only in characters outside `[a-zA-Z0-9_-]` map to the same variable (`a.b` and `a b` are both `a-b`); keep keys distinct.
 
