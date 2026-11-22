@@ -1,0 +1,62 @@
+import type { ComponentProps, ReactNode } from "react";
+import { cx } from "../lib/cx";
+
+type ItemAttrs = Record<`data-${string}`, string>;
+export type RailLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
+export type RailItem = { label: string; href: string; icon: ReactNode; current?: boolean; attrs?: ItemAttrs };
+export type RailSubnavItem = { label: string; href: string; current?: boolean; attrs?: ItemAttrs };
+export type RailShellProps = {
+  /** Logo, top left. */
+  brand: ReactNode;
+  /** Beside the brand: where the user is, e.g. company and site pickers. */
+  context?: ReactNode;
+  /** Right side of the top bar: help, the user menu. */
+  actions?: ReactNode;
+  /** The sections, as icons with a label under each. */
+  rail: RailItem[];
+  /** Pinned to the bottom of the rail, e.g. Settings. */
+  railEnd?: RailItem[];
+  /** A second column with the current section's pages. */
+  subnav?: { title?: string; items: RailSubnavItem[] };
+  children: ReactNode;
+  renderLink?: (p: RailLinkProps) => ReactNode;
+} & Omit<ComponentProps<"div">, "children">;
+
+const defaultLink = ({ children, ...p }: RailLinkProps) => <a {...p}>{children}</a>;
+
+export function RailShell({ brand, context, actions, rail, railEnd, subnav, children, renderLink = defaultLink, className, ...rest }: RailShellProps) {
+  const railLink = (i: RailItem) => (
+    <li key={`${i.href}|${i.label}`}>
+      {renderLink({
+        href: i.href, className: "rax-rail__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs,
+        children: <><span className="rax-rail__icon" aria-hidden>{i.icon}</span><span className="rax-rail__label">{i.label}</span></>,
+      })}
+    </li>
+  );
+  return (
+    <div {...rest} className={cx("rax-rail-shell", subnav && "rax-rail-shell--subnav", className)}>
+      <header className="rax-rail-bar">
+        <div className="rax-rail-bar__brand">{brand}</div>
+        {context != null && <div className="rax-rail-bar__context">{context}</div>}
+        {actions != null && <div className="rax-rail-bar__actions">{actions}</div>}
+      </header>
+      <nav aria-label="Main" className="rax-rail">
+        <ul className="rax-rail__list">{rail.map(railLink)}</ul>
+        {railEnd && railEnd.length > 0 && <ul className="rax-rail__list rax-rail__list--end">{railEnd.map(railLink)}</ul>}
+      </nav>
+      {subnav && (
+        <nav aria-label={subnav.title ?? "Section"} className="rax-subnav">
+          {subnav.title && <div className="rax-subnav__title" aria-hidden>{subnav.title}</div>}
+          <ul className="rax-subnav__list">
+            {subnav.items.map((i) => (
+              <li key={`${i.href}|${i.label}`}>
+                {renderLink({ href: i.href, className: "rax-subnav__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs, children: i.label })}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <main className="rax-rail-shell__main">{children}</main>
+    </div>
+  );
+}

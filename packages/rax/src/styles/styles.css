@@ -14,6 +14,8 @@
 @import "../checkbox/checkbox.css";
 @import "../tabs/tabs.css";
 @import "../app-shell/app-shell.css";
+@import "../sidebar-shell/sidebar-shell.css";
+@import "../rail-shell/rail-shell.css";
 @import "../segmented-control/segmented-control.css";
 @import "../breadcrumbs/breadcrumbs.css";
 @import "../panel/panel.css";

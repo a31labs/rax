@@ -1,0 +1,29 @@
+import { render, screen, within } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { RailShell } from "./rail-shell";
+
+const rail = [{ label: "Home", href: "/", icon: <svg data-testid="icon" /> }, { label: "Stock", href: "/s", icon: <svg />, current: true }];
+
+test("rail links with labels, the current section, context and actions in the bar", () => {
+  render(<RailShell brand="Acme" context={<button type="button">Hamburg</button>} actions={<span>AL</span>} rail={rail} railEnd={[{ label: "Settings", href: "/x", icon: <svg /> }]}>Body</RailShell>);
+  const n = screen.getByRole("navigation", { name: "Main" });
+  expect(within(n).getByRole("link", { name: "Stock" })).toHaveAttribute("aria-current", "page");
+  expect(within(n).getByRole("link", { name: "Settings" })).toBeInTheDocument();
+  expect(screen.getByTestId("icon").parentElement).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getByRole("banner")).toHaveTextContent("Hamburg");
+  expect(screen.getByRole("main")).toHaveTextContent("Body");
+});
+
+test("subnav is a second navigation named by its title", () => {
+  const { container } = render(<RailShell brand="A" rail={rail} subnav={{ title: "Stock", items: [{ label: "Items", href: "/s", current: true }, { label: "Transfers", href: "/r" }] }}>B</RailShell>);
+  const sub = screen.getByRole("navigation", { name: "Stock" });
+  expect(within(sub).getByRole("link", { name: "Items" })).toHaveAttribute("aria-current", "page");
+  expect(container.firstElementChild).toHaveClass("rax-rail-shell--subnav");
+});
+
+test("native props and ref", () => {
+  const ref = { current: null as HTMLDivElement | null };
+  render(<RailShell ref={ref} data-x="1" className="extra" brand="A" rail={rail}>B</RailShell>);
+  expect(ref.current).toHaveAttribute("data-x", "1");
+  expect(ref.current).toHaveClass("rax-rail-shell", "extra");
+});

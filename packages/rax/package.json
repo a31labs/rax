@@ -64,6 +64,14 @@
       "types": "./dist/app-shell/index.d.ts",
       "import": "./dist/app-shell/index.js"
     },
+    "./sidebar-shell": {
+      "types": "./dist/sidebar-shell/index.d.ts",
+      "import": "./dist/sidebar-shell/index.js"
+    },
+    "./rail-shell": {
+      "types": "./dist/rail-shell/index.d.ts",
+      "import": "./dist/rail-shell/index.js"
+    },
     "./stat": {
       "types": "./dist/stat/index.d.ts",
       "import": "./dist/stat/index.js"

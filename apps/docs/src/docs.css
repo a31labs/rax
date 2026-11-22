@@ -115,15 +115,21 @@
   }
 }
 @layer components {
+  .docs-user { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); }
+  .docs-user__text { flex: 1; min-width: 0; display: grid; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .docs-user__text strong { font-size: var(--rax-fs); color: var(--rax-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .docs-crumb-sep { color: var(--rax-ink-3); }
+  .docs-logo { flex: none; width: 20px; height: 20px; border-radius: var(--rax-r-ctl); background: var(--rax-accent); }
   .docs-frame-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
   .docs-frame-bar__full { margin-left: auto; }
-  .docs-frame { border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); background: var(--rax-bg); overflow: clip; }
+  /* the frame is the containing block for fixed parts of a demo shell (a phone tab bar), and offsets sticky parts below the docs bar */
+  .docs-frame { --rax-shell-top: 56px; transform: translateZ(0); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); background: var(--rax-bg); overflow: clip; }
   /* above the docs bar (40), below scrims (50) and floating layers (60) */
-  .docs-frame[data-full] { position: fixed; inset: 0; z-index: 45; border: 0; border-radius: 0; overflow: auto; }
+  .docs-frame[data-full] { --rax-shell-top: 0px; position: fixed; inset: 0; z-index: 45; border: 0; border-radius: 0; overflow: auto; }
   .docs-frame__exit { position: fixed; right: 12px; bottom: 12px; z-index: 46; background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-ctl); }
   .docs-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
   .docs-screen__region { width: 160px; }
-  .docs-screen__state { display: flex; align-items: center; gap: 12px; margin-left: auto; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .docs-screen__state { display: flex; align-items: center; gap: 12px; margin-left: auto; max-width: 100%; overflow-x: auto; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   @media (max-width: 640px) { .docs-screen__state > span[aria-hidden] { display: none; } }
   .docs-screen__split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
   .docs-screen__stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }

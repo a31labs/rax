@@ -29,7 +29,7 @@ import { Button } from "@a31labs/rax/button";
 import { DataTable } from "@a31labs/rax/data-table";
 ```
 
-The root export `@a31labs/rax` re-exports the primitives and `cx` (a class join helper), and never reaches `@tanstack/react-table`. Patterns (AppShell, PageHeader, Stat, KeyValueList, EmptyState, DataTable, FilterBar, Pagination, Card, BarList, Steps, Timeline, FileDrop, SelectionBar, SortableList) are subpath-only.
+The root export `@a31labs/rax` re-exports the primitives and `cx` (a class join helper), and never reaches `@tanstack/react-table`. Patterns (AppShell, SidebarShell, RailShell, PageHeader, Stat, KeyValueList, EmptyState, DataTable, FilterBar, Pagination, Card, BarList, Steps, Timeline, FileDrop, SelectionBar, SortableList) are subpath-only.
 
 ### Accent inputs
 
@@ -264,6 +264,12 @@ Props: `code`, `title` (header bar, e.g. a filename or "JSON"), `language` (sets
 
 #### AppShell, `@a31labs/rax/app-shell`
 Props: `brand`, `nav` (`{ label, href, current, attrs }`), `actions`, children, `renderLink` (plug in a router link). 56px bar on surface with a bottom `line`; nav items look like Tabs, with a 3px bar on the current page.
+
+#### SidebarShell, `@a31labs/rax/sidebar-shell`
+Props: `brand`, `subtitle` (the current area under the brand), `switcher` (beside the brand, e.g. a Menu that switches areas), `nav` (groups of `{ label, href, icon, current, badge, attrs, children }`, a group may have a `label`), `footer` (pinned to the bottom: the signed-in user, sign out), `actions` (right side of the mobile bar), children, `renderLink`. A 260px sidebar on surface with a `line` edge, sticky at full height; the main area gets 32px 40px padding. Items are `h-ctl` high with a 20px icon, 12px gap, ink-2 text; hover surface-2. The current page has a surface-2 fill, weight 600, a 3px accent bar on the left edge and its icon in the accent. Items with `children` get a chevron toggle (`aria-expanded`) and open by themselves when one of their pages is current; sub-pages are indented and smaller. Below 1024px the sidebar becomes a 56px top bar with a menu button that opens the same navigation in a left Drawer; following a link closes it. Set `--rax-shell-top` when something sticky sits above the shell.
+
+#### RailShell, `@a31labs/rax/rail-shell`
+Props: `brand`, `context` (beside the brand, e.g. company and site pickers), `actions` (right side of the bar), `rail` (`{ label, href, icon, current, attrs }`), `railEnd` (pinned to the bottom of the rail), `subnav` (`{ title, items: { label, href, current } }`, a second column with the section's pages), children, `renderLink`. A 56px top bar across the page; below it an 88px rail of icons (20px) with their label under them at 14px, the current section on accent-soft with its icon in the accent. The subnav column is 220px with plain links, the current one on surface-2. Below 1024px the subnav becomes a scrolling row above the content; below 640px the rail becomes a tab bar fixed to the bottom. Set `--rax-shell-top` when something sticky sits above the shell.
 
 #### PageHeader, `@a31labs/rax/page-header`
 Props: `title`, `icon` (optional; a lucide icon 24px in the accent colour, 12px before the title), `breadcrumbs`, `actions`. Title 24px weight 700, actions aligned to the title baseline on the right.

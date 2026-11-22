@@ -26,6 +26,8 @@ const SelectionBarPage = lazyPage(() => import("./pages/selection-bar"), "Select
 const SortableListPage = lazyPage(() => import("./pages/sortable-list"), "SortableListPage");
 const AlertPage = lazyPage(() => import("./pages/alert"), "AlertPage");
 const AppShellPage = lazyPage(() => import("./pages/app-shell"), "AppShellPage");
+const SidebarShellPage = lazyPage(() => import("./pages/sidebar-shell"), "SidebarShellPage");
+const RailShellPage = lazyPage(() => import("./pages/rail-shell"), "RailShellPage");
 const AvatarPage = lazyPage(() => import("./pages/avatar"), "AvatarPage");
 const BadgePage = lazyPage(() => import("./pages/badge"), "BadgePage");
 const BreadcrumbsPage = lazyPage(() => import("./pages/breadcrumbs"), "BreadcrumbsPage");
@@ -69,6 +71,8 @@ const RadialChartPage = lazyPage(() => import("./pages/radial-chart"), "RadialCh
 const ChartTooltipPage = lazyPage(() => import("./pages/chart-tooltip"), "ChartTooltipPage");
 const AnalyticsScreen = lazyPage(() => import("./screens/Analytics"), "AnalyticsScreen");
 const WorkspaceScreen = lazyPage(() => import("./screens/Workspace"), "WorkspaceScreen");
+const FleetScreen = lazyPage(() => import("./screens/Fleet"), "FleetScreen");
+const InventoryScreen = lazyPage(() => import("./screens/Inventory"), "InventoryScreen");
 
 export const SECTIONS = [
   { id: "components", label: "Components" },
@@ -110,6 +114,8 @@ export const pages: DocPage[] = [
   c("segmented-control", "Segmented control", "Navigation", "Switches a mode or filter. One item is always pressed.", SegmentedControlPage),
   c("breadcrumbs", "Breadcrumbs", "Navigation", "Where the page sits in the hierarchy.", BreadcrumbsPage),
   c("app-shell", "App shell", "Layout", "Top bar with brand, navigation and actions.", AppShellPage),
+  c("sidebar-shell", "Sidebar shell", "Layout", "A wide sidebar with icon navigation, sections and the user at the bottom.", SidebarShellPage),
+  c("rail-shell", "Rail shell", "Layout", "A top bar with context pickers, an icon rail and an optional page column.", RailShellPage),
   c("page-header", "Page header", "Layout", "Title, breadcrumbs and the page's actions.", PageHeaderPage),
   c("panel", "Panel", "Layout", "Groups content on a surface. Never a panel inside a panel.", PanelPage),
   c("separator", "Separator", "Layout", "A 1px divider.", SeparatorPage),
@@ -153,6 +159,8 @@ export const pages: DocPage[] = [
   c("radial-chart", "Radial chart", "Charts", "One value against a target.", RadialChartPage),
   c("chart-tooltip", "Chart tooltip", "Charts", "Tooltip and legend content shared by every chart.", ChartTooltipPage),
   { section: "screens", slug: "workspace", title: "Workspace", description: "A service dashboard built only from Rax.", Component: WorkspaceScreen },
+  { section: "screens", slug: "fleet", title: "Fleet", description: "A dispatch overview in the sidebar layout.", Component: FleetScreen },
+  { section: "screens", slug: "inventory", title: "Inventory", description: "A stock list in the rail layout, with a page column.", Component: InventoryScreen },
   { section: "screens", slug: "analytics", title: "Analytics", description: "Traffic, services and regions over a chosen time range.", Component: AnalyticsScreen },
   { section: "foundations", slug: "tokens", title: "Tokens", description: "Colour roles with their live values and contrast.", Component: Tokens },
   { section: "foundations", slug: "rules", title: "Rules", description: "The design rules, as shipped in DESIGN.md.", Component: Rules },

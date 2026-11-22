@@ -1,0 +1,56 @@
+@layer rax {
+  /* --rax-shell-top: height of anything sticky above the shell (0 in an app, a docs bar in a preview) */
+  .rax-side-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100svh - var(--rax-shell-top, 0px)); }
+  .rax-side {
+    position: sticky; top: var(--rax-shell-top, 0px); height: calc(100svh - var(--rax-shell-top, 0px)); align-self: start;
+    display: flex; flex-direction: column; min-width: 0; background: var(--rax-surface); border-right: 1px solid var(--rax-line);
+  }
+  .rax-side__head { display: flex; align-items: center; gap: 8px; padding: 20px 20px 16px; }
+  .rax-side__brand { flex: 1; min-width: 0; }
+  .rax-side__name { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+  .rax-side__subtitle { margin-top: 2px; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rax-side__nav { flex: 1; overflow-y: auto; padding: 4px 12px 16px; }
+  .rax-side__group + .rax-side__group { margin-top: 16px; }
+  .rax-side__group-label { padding: 0 12px 6px; font-size: var(--rax-fs-sm); font-weight: 600; color: var(--rax-ink-2); }
+  .rax-side__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .rax-side__list--sub { margin-top: 2px; }
+  .rax-side__row { position: relative; display: flex; align-items: center; }
+  .rax-side__link {
+    position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: var(--rax-h-ctl); padding: 0 12px;
+    border-radius: var(--rax-r-ctl); text-decoration: none; font-size: var(--rax-fs); font-weight: 500; color: var(--rax-ink-2);
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+  .rax-side__row:has(.rax-side__toggle) .rax-side__link { padding-right: 40px; }
+  .rax-side__link--sub { min-height: var(--rax-h-ctl-sm); padding-left: 44px; font-size: var(--rax-fs-sm); }
+  .rax-side__link:hover { background: var(--rax-surface-2); color: var(--rax-ink); }
+  .rax-side__link:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-side__link[aria-current="page"] { background: var(--rax-surface-2); color: var(--rax-ink); font-weight: 600; }
+  /* the current page: a bar on the left edge and the icon in the accent */
+  .rax-side__link[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; transform: translateY(-50%); border-radius: 999px; background: var(--rax-accent); }
+  .rax-side__link[aria-current="page"] .rax-side__icon { color: color-mix(in oklab, var(--rax-accent) 85%, var(--rax-ink)); }
+  .rax-side__icon { flex: none; display: flex; }
+  .rax-side__icon svg { width: 20px; height: 20px; }
+  .rax-side__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rax-side__badge { flex: none; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); font-variant-numeric: tabular-nums; }
+  .rax-side__toggle { position: absolute; right: 4px; }
+  .rax-side__chevron { transition: transform 100ms ease; }
+  .rax-side__chevron--open { transform: rotate(90deg); }
+  .rax-side__foot { padding: 12px; border-top: 1px solid var(--rax-line); }
+  .rax-side-shell__main { min-width: 0; padding: 32px 40px; }
+
+  .rax-side-bar { display: none; }
+  .rax-side--drawer { position: static; height: auto; border: 0; margin: -20px; }
+  .rax-side--drawer .rax-side__head { display: none; }
+
+  @media (max-width: 1023px) {
+    .rax-side-shell { grid-template-columns: minmax(0, 1fr); }
+    .rax-side-shell > .rax-side { display: none; }
+    .rax-side-bar {
+      position: sticky; top: var(--rax-shell-top, 0px); z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 12px;
+      background: var(--rax-surface); border-bottom: 1px solid var(--rax-line);
+    }
+    .rax-side-bar__actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .rax-side-shell__main { padding: 24px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rax-side__link, .rax-side__chevron { transition: none; } }
+}
