@@ -1,9 +1,13 @@
-import { type ReactNode, useState } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
+
+/** Receives each page's code snippet while prerendering, for the markdown twins. */
+export const CodeSink = createContext<((code: string) => void) | null>(null);
 
 type Props = { inUse: ReactNode; variants?: ReactNode; states?: ReactNode; code: string; children?: ReactNode };
 
 /** Template for a component page: example in use first, then compact variants and states, extra sections, code on demand. */
 export function ComponentPage({ inUse, variants, states, code, children }: Props) {
+  useContext(CodeSink)?.(code);
   return (
     <>
       <Section title="In use" stage>{inUse}</Section>

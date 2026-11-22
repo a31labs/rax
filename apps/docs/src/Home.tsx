@@ -1,4 +1,6 @@
+import { BASE } from "./registry";
 import { InstallCommand } from "./InstallCommand";
+import { href, pages } from "./registry";
 import { AppShell } from "@a31labs/rax/app-shell";
 import { Avatar } from "@a31labs/rax/avatar";
 import { Badge } from "@a31labs/rax/badge";
@@ -30,7 +32,7 @@ function Workspace() {
     <div className="docs-window docs-home__window">
       <AppShell brand="Workspace" nav={nav} actions={<Avatar name="Ada Lovelace" />}>
         <div className="docs-screen">
-          <PageHeader title="Services" breadcrumbs={[{ label: "Production", href: "#/screens/workspace" }, { label: "Services" }]}
+          <PageHeader level={2} title="Services" breadcrumbs={[{ label: "Production", href: `${BASE}screens/workspace` }, { label: "Services" }]}
             actions={<><Button>Export</Button><Button variant="primary">New service</Button></>} />
           <StatGrid>
             <Stat label="Uptime" value="99.94%" />
@@ -135,7 +137,7 @@ export function Home() {
           <h1>Calm components for data&#8209;heavy apps.</h1>
           <p>Rax is a small React 19 system with flat surfaces, strong contrast and one accent you choose, in light and dark.</p>
           <div className="docs-hero__actions">
-            <a className="rax-btn rax-btn--primary" href="#/components/button">Browse components</a>
+            <a className="rax-btn rax-btn--primary" href={href(pages[0]!)}>Browse components</a>
             <InstallCommand className="docs-hero__install" pkg="@a31labs/rax" />
           </div>
         </section>

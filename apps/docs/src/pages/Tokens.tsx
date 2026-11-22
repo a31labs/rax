@@ -15,8 +15,8 @@ const ON: Record<string, string> = {
 };
 
 type Rgb = [number, number, number];
-// Resolve any CSS colour to sRGB via canvas (browser handles oklch/color-mix).
-const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+// Resolve any CSS colour to sRGB via canvas (browser handles oklch/color-mix). No canvas while prerendering; rows fill in on the client.
+const ctx = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 function toRgb(css: string): Rgb | null {
   if (!ctx) return null;
   // an unparsable colour leaves fillStyle unchanged, so probe with two different sentinels

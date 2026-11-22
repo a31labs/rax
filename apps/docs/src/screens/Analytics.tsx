@@ -57,7 +57,7 @@ export function AnalyticsScreen() {
   if (range === "custom" && !sel) {
     return (
       <div className="docs-screen">
-        <PageHeader title="Overview" actions={<>{picker}<SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} /></>} />
+        <PageHeader level={2} title="Overview" actions={<>{picker}<SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} /></>} />
         <p className="docs-note">Pick a range to see traffic.</p>
       </div>
     );
@@ -70,7 +70,7 @@ export function AnalyticsScreen() {
   const peak = data.reduce((a, d) => (d.requests > a.requests ? d : a));
   return (
     <div className="docs-screen">
-      <PageHeader title="Overview" actions={<>
+      <PageHeader level={2} title="Overview" actions={<>
         {picker}
         <SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} />
       </>} />

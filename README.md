@@ -18,8 +18,45 @@ import { Button } from "@a31labs/rax/button";
 ```
 
 - Rules for people and coding agents: [`packages/rax/DESIGN.md`](packages/rax/DESIGN.md) (also shipped in the package).
-- Docs app with every state in light and dark: `pnpm --filter docs dev`; `pnpm --filter docs build` writes a static site to `apps/docs/dist` (set `DOCS_BASE=/sub/path/` when it is not served from the root).
+- Docs app with every state in light and dark: `pnpm --filter docs dev`. See [Deploying the docs](#deploying-the-docs) for the static build.
 - Workspace: `pnpm install`, `pnpm check` (lint, typecheck, test, build).
 - Releases use changesets: add one with `pnpm changeset`.
+
+## Deploying the docs
+
+```sh
+DOCS_SITE_URL=https://docs.example.com pnpm --filter docs build
+```
+
+This writes a static site to `apps/docs/dist`: one prerendered `index.html` per route (`/`, `/components/<slug>`, `/screens/<slug>`, `/foundations/<slug>`), a `404.html`, a markdown twin of every page (`/components/button.md`, `/index.md`), `llms.txt`, `llms-full.txt`, `robots.txt` and, when `DOCS_SITE_URL` is set, `sitemap.xml`.
+
+- `DOCS_SITE_URL`: the public origin, without a trailing path. It makes canonical, Open Graph and sitemap URLs absolute. Without it the build still succeeds, prints a warning and leaves those out.
+- `DOCS_BASE`: set it (e.g. `DOCS_BASE=/docs/`) when the site is not served from the root. `robots.txt` only takes effect at the domain root, so copy its `Sitemap:` line into the root file in that case.
+- Files in `dist/assets/` have content hashes in their names and can be cached for a year; everything else should revalidate.
+
+Minimal nginx directives for the `server` block:
+
+```nginx
+root /srv/rax-docs;
+error_page 404 /404.html;
+
+location / {
+    try_files $uri $uri/index.html $uri/ =404;
+}
+location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+location ~ \.md$ {
+    types { }
+    default_type text/markdown;
+    charset utf-8;
+    charset_types text/markdown;
+}
+location ~ \.txt$ {
+    types { }
+    default_type text/plain;
+    charset utf-8;
+}
+```
 
 MIT licensed.
