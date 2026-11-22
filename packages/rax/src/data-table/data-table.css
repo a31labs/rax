@@ -28,6 +28,7 @@
 
   .rax-cell-main { font-weight: 600; color: var(--rax-ink); }
   .rax-cell-sub { margin-left: 8px; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .rax-table td.rax-col-wrap { padding-block: 8px; white-space: normal; }
   .rax-table td.rax-cell-empty { color: var(--rax-ink-3); }
 
   .rax-table__skeleton { display: inline-block; vertical-align: middle; }

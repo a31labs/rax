@@ -32,6 +32,7 @@ export type Column<Row> = {
   cell: (row: Row) => ReactNode;
   sortValue?: (row: Row) => string | number | null | undefined; // presence = sortable
   numeric?: boolean;                                              // right-aligned, tabular
+  wrap?: boolean;                                                 // text wraps onto more lines (long descriptions); the row grows
   subtitle?: (row: Row) => ReactNode;                             // first column only, inline
   firstSort?: "asc" | "desc";                                     // direction of the first click, default asc
   hideable?: boolean;                                             // listed in the Columns menu (never the first column)
@@ -267,7 +268,7 @@ export function DataTable<Row extends RowData>({
               }}>{main}</a>
             );
             return (
-              <td key={c.id} className={cx(c.numeric && "rax-num", missing && "rax-cell-empty")}>
+              <td key={c.id} className={cx(c.numeric && "rax-num", c.wrap && "rax-col-wrap", missing && "rax-cell-empty")}>
                 {main}{i === 0 && !missing && !isEmpty(sub) && <span className="rax-cell-sub">{sub}</span>}
               </td>
             );

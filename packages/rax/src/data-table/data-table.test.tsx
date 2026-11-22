@@ -36,6 +36,14 @@ test("missing values render a dash", () => {
   expect(cell).toHaveClass("rax-cell-empty");
 });
 
+test("wrap marks a column's cells as wrapping", () => {
+  const wrapCols: Column<Row>[] = [cols[0]!, { id: "desc", header: "About", cell: (r) => r.desc, wrap: true }];
+  render(<DataTable label="Services" rows={rows} columns={wrapCols} getRowId={(r) => r.id} />);
+  const [name, desc] = within(screen.getByRole("row", { name: /auth/ })).getAllByRole("cell");
+  expect(desc).toHaveClass("rax-col-wrap");
+  expect(name).not.toHaveClass("rax-col-wrap");
+});
+
 test("subtitle sits on the same line as the name", () => {
   render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} />);
   const cell = within(screen.getByRole("row", { name: /auth/ })).getAllByRole("cell")[0]!;
