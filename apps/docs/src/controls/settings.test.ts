@@ -19,6 +19,16 @@ test("applySettings writes attributes and accent inputs", () => {
   expect(document.documentElement.style.getPropertyValue("--rax-al-dark")).toBe("0.66");
   expect(document.documentElement.style.getPropertyValue("--rax-accent-ink-l")).toBe("0.99");
 });
+test("second accent is off by default and its inputs are set only when chosen", () => {
+  const root = document.documentElement;
+  applySettings({ ...DEFAULT_SETTINGS, accent2: { h: 175, c: 0.13, al: 0.5, alDark: 0.72, inkL: 0.99 } }, root);
+  expect(root.style.getPropertyValue("--rax-h2")).toBe("175");
+  expect(root.style.getPropertyValue("--rax-al2-dark")).toBe("0.72");
+  applySettings(DEFAULT_SETTINGS, root);
+  expect(root.style.getPropertyValue("--rax-h2")).toBe("");
+  const s = { ...DEFAULT_SETTINGS, accent2: { h: 290, c: 0.17, al: 0.52, alDark: 0.7, inkL: 0.99 } };
+  saveSettings(s, localStorage); expect(loadSettings(localStorage)).toEqual(s);
+});
 test("ignores corrupt stored JSON", () => { localStorage.setItem("rax-docs", "{"); expect(loadSettings(localStorage)).toEqual(DEFAULT_SETTINGS); });
 test("no-arg calls survive a throwing localStorage getter", () => {
   const d = Object.getOwnPropertyDescriptor(window, "localStorage")!;

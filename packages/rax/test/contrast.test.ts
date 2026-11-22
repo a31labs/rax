@@ -8,7 +8,7 @@ const contrast = (a: string | undefined, b: string | undefined) => wcagContrast(
 const oklabDelta = (a: string, b: string) => 100 * differenceEuclidean("oklab")(a, b);
 
 const PRESETS = {
-  blue: { h: 258, c: 0.2, al: 0.55, alDark: 0.66, inkL: 0.99, inkLDark: 0.16 },
+  blue: { h: 258, c: 0.22, al: 0.55, alDark: 0.66, inkL: 0.99, inkLDark: 0.16 },
   teal: { h: 175, c: 0.13, al: 0.5, alDark: 0.72, inkL: 0.99, inkLDark: 0.16 },
   yellow: { h: 88, c: 0.16, al: 0.8, alDark: 0.82, inkL: 0.16, inkLDark: 0.16 },
   violet: { h: 290, c: 0.17, al: 0.52, alDark: 0.7, inkL: 0.99, inkLDark: 0.16 },

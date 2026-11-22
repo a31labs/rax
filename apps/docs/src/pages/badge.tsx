@@ -11,12 +11,14 @@ export function BadgePage() {
           { key: "worker", value: <Badge tone="warn">Degraded</Badge> },
           { key: "billing", value: <Badge tone="danger">Failing</Badge> },
           { key: "Inbox", value: <Badge tone="accent">4 new</Badge> },
+          { key: "search", value: <Badge tone="accent-2">Beta</Badge> },
         ]} />
       }
       variants={
         <Row>
           <Badge>Neutral</Badge>
           <Badge tone="accent">Accent</Badge>
+          <Badge tone="accent-2">Accent 2</Badge>
           <Badge tone="ok">Ok</Badge>
           <Badge tone="warn">Warn</Badge>
           <Badge tone="danger">Danger</Badge>

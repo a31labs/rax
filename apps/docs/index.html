@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- applies the stored display settings before first paint, so there is no light/dark flash (same format as src/controls/settings.ts) -->
-    <script>try{var s=JSON.parse(localStorage.getItem("rax-docs")||"{}")||{},d=document.documentElement,a=s.accent||{},v={h:"h",c:"c",al:"al",alDark:"al-dark",inkL:"accent-ink-l"};d.dataset.mode=s.mode==="dark"?"dark":"light";d.dataset.density=s.density==="compact"?"compact":"default";for(var k in v)if(typeof a[k]==="number"&&isFinite(a[k]))d.style.setProperty("--rax-"+v[k],a[k])}catch(e){}</script>
+    <script>try{var s=JSON.parse(localStorage.getItem("rax-docs")||"{}")||{},d=document.documentElement,a=s.accent||{},v={h:"h",c:"c",al:"al",alDark:"al-dark",inkL:"accent-ink-l"};d.dataset.mode=s.mode==="dark"?"dark":"light";d.dataset.density=s.density==="compact"?"compact":"default";for(var k in v)if(typeof a[k]==="number"&&isFinite(a[k]))d.style.setProperty("--rax-"+v[k],a[k]);var t=s.accent2,w={h:"h2",c:"c2",al:"al2",alDark:"al2-dark",inkL:"accent-2-ink-l"};if(t)for(k in w)if(typeof t[k]==="number"&&isFinite(t[k]))d.style.setProperty("--rax-"+w[k],t[k])}catch(e){}</script>
     <title>Rax</title>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#030304" />

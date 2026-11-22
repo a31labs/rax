@@ -20,9 +20,10 @@
   .docs-settings__label { font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-ink-2); }
   .docs-swatches { display: flex; gap: 8px; }
   .docs-swatch-btn { width: 28px; height: 28px; padding: 0; border: 1px solid var(--rax-line); border-radius: 50%; background: var(--rax-accent); cursor: pointer; }
+  /* "none": an empty ring with a diagonal stroke */
+  .docs-swatch-btn--none { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--rax-ink-3) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--rax-surface); }
   .docs-swatch-btn[aria-pressed="true"] { outline: 2px solid var(--rax-ink); outline-offset: 2px; }
   .docs-swatch-btn:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
-  .docs-range { width: 100%; margin: 0; accent-color: var(--rax-accent); }
 
   /* section layout: sidebar and content */
   .docs-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1360px; margin: 0 auto; }

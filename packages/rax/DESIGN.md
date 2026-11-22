@@ -17,7 +17,7 @@ Import the CSS once, at the top of your app's main stylesheet, in this order:
 @import "tailwindcss";                /* only in apps that use Tailwind v4 */
 @import "@a31labs/rax/tailwind.css";  /* optional: Tailwind theme mapped to Rax tokens */
 
-:root { --rax-h: 258; --rax-c: 0.2; --rax-al: 0.55; --rax-al-dark: 0.66; }
+:root { --rax-h: 258; --rax-c: 0.22; --rax-al: 0.55; --rax-al-dark: 0.66; }
 ```
 
 Rax must come first. `styles.css` begins with `@layer theme, base, rax, components, utilities;`, and the first layer statement the browser sees fixes the order. With Rax first it sits below Tailwind's components and utilities, so your utility classes always win. If `tailwindcss` came first, `rax` would be appended as the last layer and override your utilities. Without Tailwind the layer still keeps your own CSS ahead of Rax whenever it is unlayered.
@@ -38,7 +38,7 @@ Rax ships the colour roles; the app sets the accent on `:root` with these inputs
 | Input | Meaning | Default |
 |---|---|---|
 | `--rax-h` | accent hue (oklch) | `258` |
-| `--rax-c` | accent chroma | `0.2` |
+| `--rax-c` | accent chroma | `0.22` |
 | `--rax-al` | accent lightness, light mode | `0.55` |
 | `--rax-al-dark` | accent lightness, dark mode | `0.66` |
 | `--rax-accent-ink-l` | lightness of text on the accent, light mode (about 0.99 for dark accents, about 0.16 for light ones such as yellow) | `0.99` |
@@ -48,7 +48,7 @@ Pick values so text on the accent reaches 4.5:1 and the focus ring 3:1 in both m
 
 | Preset | Inputs |
 |---|---|
-| blue (the defaults) | `--rax-h: 258; --rax-c: 0.2; --rax-al: 0.55; --rax-al-dark: 0.66` |
+| blue (the defaults) | `--rax-h: 258; --rax-c: 0.22; --rax-al: 0.55; --rax-al-dark: 0.66` |
 | teal | `--rax-h: 175; --rax-c: 0.13; --rax-al: 0.5; --rax-al-dark: 0.72` (`0.5`, not `0.55`: white on a lighter teal falls below 4.5:1) |
 | yellow | `--rax-h: 88; --rax-c: 0.16; --rax-al: 0.8; --rax-al-dark: 0.82; --rax-accent-ink-l: 0.16` |
 | graphite | `--rax-h: 260; --rax-c: 0; --rax-al: 0.25; --rax-al-dark: 0.9` |
@@ -269,7 +269,7 @@ Props: `brand`, `nav` (`{ label, href, current, attrs }`), `actions`, children, 
 Props: `title`, `breadcrumbs`, `actions`. Title 24px weight 700, actions aligned to the title baseline on the right.
 
 #### Panel, `@a31labs/rax/panel`
-Props: `title`, `description`, `actions`, `footer`, `flush`. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
+Props: `title`, `description`, `actions`, `footer`, `flush`. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on the surface, divided from the body by `line`; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
 
 #### Stat and StatGrid, `@a31labs/rax/stat`
 `Stat` takes `label` and `value`; `StatGrid` lays cells in a panel divided by `line`. Label 14px ink-2, value 24px 700 tabular.
@@ -295,7 +295,7 @@ A column is `{ id, header, cell, sortValue, numeric, subtitle, firstSort, hideab
 
 - Client-side by default: sorting, filtering and paging happen in the browser. The default filter searches columns that have a `sortValue`.
 - `manual` hands sorting, paging and totals to the app for server-loaded data: `{ sort, onSortChange, page (0-based), pageCount, onPageChange, total }`. Filtering is then owned by the app, for example through FilterBar.
-- Header row surface-2, 14px, weight 600, ink-2. Rows `--rax-row-h`, divided by `line`, hover surface-2, selected rows accent-soft with a 3px accent edge on the left. Sortable headers are buttons with `aria-sort` and a direction caret.
+- Header row on the surface with a `line-strong` rule below, 14px, weight 600, ink-2. Rows `--rax-row-h`, divided by `line`, hover surface-2, selected rows accent-soft with a 3px accent edge on the left. Sortable headers are buttons with `aria-sort` and a direction caret.
 - Selection: a header checkbox selects every row matching the filter across pages (current page only in manual mode). The footer counts selected rows including filtered-out ones ("3 selected, 2 hidden by filter"). In manual mode it counts every id in `selected`, including rows on other server pages. Row checkbox names come from the first column's `sortValue`, falling back to the row id.
 - Built-in states: loading (skeleton rows), empty (EmptyState), error (Alert with retry).
 - Columns menu: when any column is `hideable`, a columns icon button (named "Columns") at the end of the header row lists those columns as checkboxes, plus "Reset columns" once the layout differs from the defaults. `defaultHidden` columns start hidden. The first column can never be hidden. Hidden columns still take part in filtering and keep their sort.
@@ -348,12 +348,12 @@ Categorical palette, `--rax-chart-1` … `--rax-chart-6`: fixed hues, independen
 
 | Slot | Light | Dark |
 |---|---|---|
-| 1 | oklch(0.45 0.17 260) | oklch(0.50 0.16 260) |
-| 2 | oklch(0.52 0.17 355) | oklch(0.53 0.17 355) |
-| 3 | oklch(0.45 0.12 125) | oklch(0.66 0.17 125) |
-| 4 | oklch(0.64 0.17 300) | oklch(0.66 0.17 300) |
-| 5 | oklch(0.64 0.17 90) | oklch(0.50 0.14 90) |
-| 6 | oklch(0.62 0.11 210) | oklch(0.66 0.13 210) |
+| 1 | oklch(0.50 0.21 260) | oklch(0.56 0.20 260) |
+| 2 | oklch(0.60 0.22 0) | oklch(0.55 0.22 0) |
+| 3 | oklch(0.50 0.14 150) | oklch(0.67 0.18 150) |
+| 4 | oklch(0.62 0.20 300) | oklch(0.66 0.18 300) |
+| 5 | oklch(0.66 0.18 55) | oklch(0.58 0.16 60) |
+| 6 | oklch(0.60 0.13 215) | oklch(0.66 0.13 215) |
 
 In both modes every slot clears 3:1 on the surface, adjacent slots are at least 21 apart (OKLab ΔE ×100) and at least 11 apart under simulated protanopia and deuteranopia. Apps can override `--rax-chart-1` … `--rax-chart-6` in their own mode scopes; keep the order rules and re-check contrast when they do. Tailwind gets them as `chart-1` … `chart-6`. Status colours are not categorical slots: use `ok`, `warn` and `danger` only when the series means that status. With more than six series, fold the rest into "Other".
 
