@@ -15,8 +15,58 @@ import { Stat, StatGrid } from "@a31labs/rax/stat";
 import { Switch } from "@a31labs/rax/switch";
 import { ToastProvider, useToast } from "@a31labs/rax/toast";
 import { useEffect, useState } from "react";
-import { MESSAGES } from "./screens/Inbox";
 import { columns, nav, ROWS, sizes, validateUrl } from "./screens/Workspace";
+
+export const MESSAGES = [
+ {
+  "unread": false,
+  "from": "Acme <welcome@acme.dev>",
+  "time": "5:36:27 PM",
+  "subject": "Welcome to Acme!",
+  "provider": "Resend",
+  "snippet": "Welcome to Acme, Jane! Your account is ready. Here are a few things to get started."
+ },
+ {
+  "unread": false,
+  "from": "Acme Billing <billing@acme.dev>",
+  "time": "5:34:32 PM",
+  "subject": "Your invoice for June 2026",
+  "provider": "Mailgun",
+  "snippet": "Hi Jane, your invoice #2026-0614 over $49.00 is ready."
+ },
+ {
+  "unread": true,
+  "from": "Acme Orders <orders@acme.dev>",
+  "time": "5:34:15 PM",
+  "subject": "Order #10442 has shipped",
+  "provider": "SendGrid",
+  "snippet": "Good news, your order #10442 has shipped and will arrive on Thursday."
+ },
+ {
+  "unread": true,
+  "from": "Acme <no-reply@acme.dev>",
+  "time": "5:34:15 PM",
+  "subject": "Reset your password",
+  "provider": "Postmark",
+  "snippet": "Reset your password: https://acme.dev/reset"
+ },
+ {
+  "unread": true,
+  "from": "Acme Security <security@acme.dev>",
+  "time": "5:34:15 PM",
+  "subject": "New sign-in to your account",
+  "provider": "Brevo",
+  "snippet": "Hi Jane, we noticed a new sign-in to your account from Vienna."
+ },
+ {
+  "unread": true,
+  "from": "Digest Bot <digest@acme.dev>",
+  "time": "5:34:15 PM",
+  "subject": "Your weekly digest",
+  "provider": "SMTP",
+  "snippet": "Your weekly digest is ready: 3 new sign-ups, 12 emails caught."
+ }
+];
 
 function Workspace() {
   const [selected, setSelected] = useState(() => new Set(["worker"]));

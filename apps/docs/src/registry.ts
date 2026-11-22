@@ -56,7 +56,13 @@ import { TextareaPage } from "./pages/textarea";
 import { ToastPage } from "./pages/toast";
 import { Tokens } from "./pages/Tokens";
 import { TooltipPage } from "./pages/tooltip";
-import { InboxScreen } from "./screens/Inbox";
+import { AreaChartPage } from "./pages/area-chart";
+import { BarChartPage } from "./pages/bar-chart";
+import { LineChartPage } from "./pages/line-chart";
+import { PieChartPage } from "./pages/pie-chart";
+import { RadialChartPage } from "./pages/radial-chart";
+import { ChartTooltipPage } from "./pages/chart-tooltip";
+import { AnalyticsScreen } from "./screens/Analytics";
 import { WorkspaceScreen } from "./screens/Workspace";
 
 export const SECTIONS = [
@@ -66,7 +72,7 @@ export const SECTIONS = [
 ] as const;
 export type Section = (typeof SECTIONS)[number]["id"];
 /** Sidebar groups, in order. */
-export const GROUPS = ["Actions", "Forms", "Display", "Navigation", "Layout", "Overlays", "Data"] as const;
+export const GROUPS = ["Actions", "Forms", "Display", "Navigation", "Layout", "Overlays", "Data", "Charts"] as const;
 export type Group = (typeof GROUPS)[number];
 
 type Base = { slug: string; title: string; Component: ComponentType };
@@ -131,8 +137,14 @@ export const pages: DocPage[] = [
   c("drawer", "Drawer", "Overlays", "A sheet from the left or right edge. Focus is trapped.", DrawerPage),
   c("selection-bar", "Selection bar", "Data", "Bulk actions for the current selection.", SelectionBarPage),
   c("sortable-list", "Sortable list", "Data", "Reorder rows by drag or keyboard.", SortableListPage),
+  c("area-chart", "Area chart", "Charts", "One or more measures over time, on one axis.", AreaChartPage),
+  c("bar-chart", "Bar chart", "Charts", "Compares values across categories: grouped, stacked or horizontal.", BarChartPage),
+  c("line-chart", "Line chart", "Charts", "Several series over time where fills would overlap.", LineChartPage),
+  c("pie-chart", "Pie and donut chart", "Charts", "Parts of a whole, up to five slices.", PieChartPage),
+  c("radial-chart", "Radial chart", "Charts", "One value against a target.", RadialChartPage),
+  c("chart-tooltip", "Chart tooltip", "Charts", "Tooltip and legend content shared by every chart.", ChartTooltipPage),
   { section: "screens", slug: "workspace", title: "Workspace", description: "A service dashboard built only from Rax.", Component: WorkspaceScreen },
-  { section: "screens", slug: "inbox", title: "Inbox", description: "A local mail catcher: list, preview and tabs.", Component: InboxScreen },
+  { section: "screens", slug: "analytics", title: "Analytics", description: "Traffic, services and regions over a chosen time range.", Component: AnalyticsScreen },
   { section: "foundations", slug: "tokens", title: "Tokens", description: "Colour roles with their live values and contrast.", Component: Tokens },
   { section: "foundations", slug: "rules", title: "Rules", description: "The design rules, as shipped in DESIGN.md.", Component: Rules },
 ];
@@ -141,6 +153,7 @@ export const pages: DocPage[] = [
 const OLD: Record<string, string> = {
   choices: "components/checkbox", display: "components/badge", navigation: "components/tabs",
   layout: "components/panel", overlays: "components/dialog",
+  inbox: "screens/analytics", "screens/inbox": "screens/analytics",
   inputs: "components/search-input", disclosure: "components/accordion", "data-display": "components/progress", collections: "components/tile-group",
 };
 
@@ -154,6 +167,8 @@ export function resolve(hash: string): { page: DocPage | null; redirect?: string
   if (section) {
     const page = pages.find((p) => p.section === section.id && p.slug === slug);
     if (page) return { page };
+    const gone = OLD[`${sec}/${slug}`];
+    if (gone) return { page: pages.find((p) => `${p.section}/${p.slug}` === gone)!, redirect: `#/${gone}` };
     const first = pages.find((p) => p.section === section.id)!;
     return { page: first, redirect: href(first) };
   }

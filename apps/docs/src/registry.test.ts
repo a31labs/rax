@@ -8,7 +8,8 @@ test("old flat slugs redirect to their new routes", () => {
   expect(resolve("#/choices")).toMatchObject({ redirect: "#/components/checkbox" });
   expect(resolve("#/overlays")).toMatchObject({ redirect: "#/components/dialog" });
   expect(resolve("#/tokens")).toMatchObject({ redirect: "#/foundations/tokens" });
-  expect(resolve("#/inbox")).toMatchObject({ redirect: "#/screens/inbox" });
+  expect(resolve("#/inbox")).toMatchObject({ redirect: "#/screens/analytics" });
+  expect(resolve("#/screens/inbox")).toMatchObject({ redirect: "#/screens/analytics" });
   expect(resolve("#/app-shell?Services")).toMatchObject({ redirect: "#/components/app-shell" });
 });
 
