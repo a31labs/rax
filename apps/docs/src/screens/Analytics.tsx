@@ -5,6 +5,7 @@ import { PageHeader } from "@a31labs/rax/page-header";
 import { Panel } from "@a31labs/rax/panel";
 import { SegmentedControl } from "@a31labs/rax/segmented-control";
 import { Stat, StatGrid } from "@a31labs/rax/stat";
+import { Activity, ChartColumn, Globe, Route } from "lucide-react";
 import { useState } from "react";
 import { DateRangePicker } from "@a31labs/rax/date-picker";
 import { compact, fmt, traffic } from "../pages/chart-data";
@@ -80,7 +81,7 @@ export function AnalyticsScreen() {
         <Stat label="Error rate" value={`${((errors / total) * 100).toFixed(2)}%`} />
         <Stat label="p95 latency" value={`${days <= 7 ? 112 : days <= 30 ? 118 : 124} ms`} />
       </StatGrid>
-      <Panel title="Traffic" description={`Requests per day, ${what}`}>
+      <Panel icon={<Activity />} title="Traffic" description={`Requests per day, ${what}`}>
         <ChartContainer config={trafficConfig} label={`Requests per day, ${what}`}>
           <AreaChart data={data}>
             <CartesianGrid vertical={false} />
@@ -93,7 +94,7 @@ export function AnalyticsScreen() {
         <p className="docs-note">Peak: {fmt.format(peak.requests)} requests on {peak.day}.</p>
       </Panel>
       <div className="docs-screen__split">
-        <Panel title="Requests by service" description={`${what[0]!.toUpperCase()}${what.slice(1)}`}>
+        <Panel icon={<ChartColumn />} title="Requests by service" description={`${what[0]!.toUpperCase()}${what.slice(1)}`}>
           <ChartContainer config={serviceConfig} label="Requests by service" height={220}>
             <BarChart data={serviceData} layout="vertical">
               <CartesianGrid horizontal={false} />
@@ -105,7 +106,7 @@ export function AnalyticsScreen() {
           </ChartContainer>
           <p className="docs-note">{serviceData[0]!.service} handles {Math.round(services[0]!.share * 100)}% of requests.</p>
         </Panel>
-        <Panel title="Traffic by region" description="Share of requests">
+        <Panel icon={<Globe />} iconTone="accent-2" title="Traffic by region" description="Share of requests">
           <ChartContainer config={regionConfig} label="Traffic by region" height={220}>
             <PieChart>
               <ChartTooltip />
@@ -118,7 +119,7 @@ export function AnalyticsScreen() {
           <p className="docs-note">{regions.map((r) => `${r.region} ${r.share}%`).join(", ")}.</p>
         </Panel>
       </div>
-      <DataTable label={`Top endpoints, ${what}`} title={`Top endpoints, ${what}`} rows={rows} columns={columns} getRowId={(e) => e.path} />
+      <DataTable icon={<Route />} iconTone="accent-2" label={`Top endpoints, ${what}`} title={`Top endpoints, ${what}`} rows={rows} columns={columns} getRowId={(e) => e.path} />
     </div>
   );
 }

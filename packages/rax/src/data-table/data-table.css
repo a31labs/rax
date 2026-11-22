@@ -65,6 +65,10 @@
 
   .rax-table-cols { display: grid; gap: 10px; min-width: 180px; }
   .rax-table-cols__reset { justify-self: start; }
+  /* reorderable: grip rows from SortableList, tighter than the plain checkbox list */
+  .rax-table-cols--sortable { gap: 4px; min-width: 220px; }
+  .rax-table-cols--sortable .rax-sortable__item { min-height: 36px; padding: 2px 8px 2px 0; }
+  .rax-table-cols__name { color: var(--rax-ink); }
 
   @media (prefers-reduced-motion: reduce) { .rax-table tbody tr, .rax-th-resize::after { transition: none; } }
   @media (forced-colors: active) { .rax-table tbody tr[aria-selected="true"] > td:first-child { box-shadow: none; border-left: 3px solid Highlight; } }

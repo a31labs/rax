@@ -13,7 +13,8 @@ test("ordered list with title, time, description and a hidden marker per item", 
   expect(li[0]).toHaveClass("rax-timeline__item--ok");
   expect(li[1]).toHaveClass("rax-timeline__item--neutral");
   expect(screen.getByTestId("i").closest(".rax-timeline__marker")).toHaveAttribute("aria-hidden", "true");
-  expect(container.querySelectorAll(".rax-timeline__dot")).toHaveLength(1);
+  expect(container.querySelectorAll(".rax-timeline__dot")).toHaveLength(0);
+  expect(container.querySelectorAll("svg.rax-timeline__glyph")).toHaveLength(1);
   expect(container.querySelectorAll(".rax-timeline__time")).toHaveLength(1);
 });
 

@@ -202,10 +202,27 @@ test("Columns menu shows hideable columns, respects defaultHidden, persists and 
   expect(headerNames()).toEqual(["Service", "p95"]);
 });
 
+test("reorderable: grips move columns, the first column stays first, order persists and resets", async () => {
+  const { unmount } = render(<DataTable label="Services" reorderable storageKey="svc" rows={wide} columns={wideCols} getRowId={(r) => r.id} />);
+  await userEvent.click(screen.getByRole("button", { name: "Columns" }));
+  const list = await screen.findByRole("list", { name: "Services column order" });
+  expect(within(list).queryByRole("button", { name: "Reorder Service" })).toBeNull();
+  await userEvent.click(within(list).getByRole("checkbox", { name: "Region" }));
+  within(list).getByRole("button", { name: "Reorder Region" }).focus();
+  await userEvent.keyboard("{Home}");
+  expect(headerNames()).toEqual(["Service", "Region", "p95"]);
+  unmount();
+  render(<DataTable label="Services" reorderable storageKey="svc" rows={wide} columns={[...wideCols, { id: "new", header: "New", cell: () => "x" }]} getRowId={(r) => r.id} />);
+  expect(headerNames()).toEqual(["Service", "Region", "p95", "New"]); // restored; a column the stored order lacks goes last
+  await userEvent.click(screen.getByRole("button", { name: "Columns" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Reset columns" }));
+  expect(headerNames()).toEqual(["Service", "p95", "New"]);
+});
+
 test("stored layout is validated", () => {
   expect(parseLayout("not json")).toBeNull();
-  expect(parseLayout(JSON.stringify({ widths: { a: 120, b: "x", c: -1 }, hidden: ["r", 3] }))).toEqual({ widths: { a: 120 }, hidden: ["r"] });
-  expect(parseLayout(JSON.stringify({}))).toEqual({ widths: {}, hidden: null });
+  expect(parseLayout(JSON.stringify({ widths: { a: 120, b: "x", c: -1 }, hidden: ["r", 3], order: ["b", null] }))).toEqual({ widths: { a: 120 }, hidden: ["r"], order: ["b"] });
+  expect(parseLayout(JSON.stringify({}))).toEqual({ widths: {}, hidden: null, order: null });
 });
 
 test("resize handles: arrow keys switch to fixed widths, double-click returns to automatic", async () => {

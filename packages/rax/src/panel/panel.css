@@ -1,6 +1,16 @@
 @layer rax {
   .rax-panel { background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
   .rax-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; background: var(--rax-surface-2); border-bottom: 1px solid var(--rax-line); }
+  .rax-panel__lead { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .rax-panel__heading { min-width: 0; }
+  /* plain icon in the tone colour; some ink is mixed in so pale accents stay visible */
+  .rax-panel__icon { --tone: var(--rax-accent); flex: none; display: flex; color: color-mix(in oklab, var(--tone) 85%, var(--rax-ink)); }
+  .rax-panel__icon svg { width: 20px; height: 20px; }
+  .rax-panel__icon--accent-2 { --tone: var(--rax-accent-2); }
+  .rax-panel__icon--ok { --tone: var(--rax-ok); }
+  .rax-panel__icon--warn { --tone: var(--rax-warn); }
+  .rax-panel__icon--danger { --tone: var(--rax-danger); }
+  .rax-panel__icon--neutral { --tone: var(--rax-ink-2); }
   .rax-panel__title { margin: 0; font-size: var(--rax-fs-h); font-weight: 700; }
   .rax-panel__desc { margin: 0; font-size: var(--rax-fs); color: var(--rax-ink-2); }
   .rax-panel__actions { display: flex; gap: 12px; flex-shrink: 0; }

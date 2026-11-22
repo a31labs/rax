@@ -18,3 +18,7 @@ Optional second accent: set `--rax-h2`, `--rax-c2`, `--rax-al2` and `--rax-al2-d
 Fresher colours: lighter background and neutrals, accent chroma 0.22, more saturated status colours and chart slots (re-validated for contrast and colour-vision separation).
 
 DataTable takes `toolbar`, a row inside the panel above the table for FilterBar and view controls.
+
+Status glyphs in Badge, Alert, Toast, Timeline, Field, FileDrop and TagInput are lucide icons; the `--rax-g-*` mask tokens are removed.
+
+Panel (and DataTable) takes `icon` and `iconTone`: a plain lucide icon in the tone colour before the title.

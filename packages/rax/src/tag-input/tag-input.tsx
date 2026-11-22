@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { type ComponentProps, useId, useState } from "react";
 import { cx } from "../lib/cx";
+import { StatusIcon } from "../lib/status-icon";
 
 /** `className` goes to the outlined box; `ref`, `id`, `aria-*` and other native input props go to the text input, so it works inside Field. */
 export type TagInputProps = {
@@ -62,7 +63,7 @@ export function TagInput({ value, onValueChange, max, validate, suggestions, mon
           onBlur={(e) => { onBlur?.(e); if (text) setText(commit([text])); }} />
       </div>
       {suggestions && <datalist id={listId}>{suggestions.filter((s) => !value.includes(s)).map((s) => <option key={s} value={s} />)}</datalist>}
-      {error && <p id={errId} className="rax-tags__error">{error}</p>}
+      {error && <p id={errId} className="rax-tags__error"><StatusIcon tone="danger" />{error}</p>}
     </div>
   );
 }

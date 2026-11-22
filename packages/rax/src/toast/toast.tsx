@@ -4,6 +4,7 @@ import { createContext, type ReactNode, use, useCallback, useMemo, useRef, useSt
 import { Button } from "../button";
 import { IconButton } from "../icon-button";
 import { cx } from "../lib/cx";
+import { StatusIcon } from "../lib/status-icon";
 
 export type ToastInput = { title: string; description?: string; tone?: "info" | "ok" | "warn" | "danger"; action?: { label: string; onClick: () => void } };
 type Ctx = { show: (t: ToastInput) => string; dismiss: (id: string) => void };
@@ -19,7 +20,7 @@ export function useToast(): Ctx {
 export function Toast({ title, description, tone = "info", action, onDismiss, className }: ToastInput & { onDismiss?: () => void; className?: string }) {
   return (
     <div className={cx("rax-toast", `rax-toast--${tone}`, className)}>
-      <span className="rax-toast__glyph" aria-hidden />
+      <StatusIcon tone={tone} className="rax-toast__glyph" />
       <div className="rax-toast__text">
         <strong>{title}</strong>
         {description && <div className="rax-toast__desc">{description}</div>}

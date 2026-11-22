@@ -1,0 +1,12 @@
+@layer rax {
+  /* Solid glyphs from lucide outlines: the outer shape is filled, the mark inside is drawn in --rax-glyph-knock.
+     The selectors follow lucide's node order; status-icon.test.tsx fails if that order changes. */
+  .rax-status-icon { --rax-glyph-knock: var(--rax-surface); overflow: visible; }
+  .rax-status-icon--ok > *, .rax-status-icon--info > *, .rax-status-icon--warn > *, .rax-status-icon--danger > * { stroke: var(--rax-glyph-knock); stroke-width: 2.5px; }
+  .rax-status-icon--ok > circle, .rax-status-icon--info > circle,
+  .rax-status-icon--warn > path:first-child, .rax-status-icon--danger > path:first-child { fill: currentColor; stroke: currentColor; stroke-width: 2px; }
+  .rax-status-icon--idle { stroke-width: 2.5px; }
+  @media (forced-colors: active) {
+    .rax-status-icon { --rax-glyph-knock: Canvas; }
+  }
+}

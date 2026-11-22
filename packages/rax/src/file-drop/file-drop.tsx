@@ -1,6 +1,7 @@
 import { Upload } from "lucide-react";
 import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
 import { cx } from "../lib/cx";
+import { StatusIcon } from "../lib/status-icon";
 
 export type FileDropProps = {
   onFiles: (files: File[]) => void;
@@ -52,7 +53,7 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled, label, 
       </button>
       <input ref={input} type="file" hidden accept={accept} multiple={multiple} disabled={disabled} tabIndex={-1}
         onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
-      {error && <p id={errId} role="alert" className="rax-file-drop__error">{error}</p>}
+      {error && <p id={errId} role="alert" className="rax-file-drop__error"><StatusIcon tone="danger" />{error}</p>}
       {children}
     </div>
   );

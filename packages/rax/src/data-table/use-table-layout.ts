@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
-/** `hidden: null` means "use each column's defaultHidden". */
-export type TableLayout = { widths: Record<string, number>; hidden: string[] | null };
-export const EMPTY_LAYOUT: TableLayout = { widths: {}, hidden: null };
+/** `hidden: null` means "use each column's defaultHidden"; `order: null` means the order of `columns`. */
+export type TableLayout = { widths: Record<string, number>; hidden: string[] | null; order: string[] | null };
+export const EMPTY_LAYOUT: TableLayout = { widths: {}, hidden: null, order: null };
 
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
@@ -19,13 +19,13 @@ export function parseLayout(raw: string | null): TableLayout | null {
     const v = JSON.parse(raw) as Partial<TableLayout> | null;
     if (!v || typeof v !== "object") return null;
     const widths = Object.fromEntries(Object.entries(v.widths ?? {}).filter(([, w]) => typeof w === "number" && Number.isFinite(w) && w > 0));
-    const hidden = Array.isArray(v.hidden) ? v.hidden.filter((h): h is string => typeof h === "string") : null;
-    return { widths, hidden };
+    const ids = (a: unknown) => (Array.isArray(a) ? a.filter((h): h is string => typeof h === "string") : null);
+    return { widths, hidden: ids(v.hidden), order: ids(v.order) };
   } catch { return null; }
 }
 
 /**
- * Column widths and visibility, persisted in localStorage under `rax-table:<storageKey>` when a key is given.
+ * Column widths, visibility and order, persisted in localStorage under `rax-table:<storageKey>` when a key is given.
  * The server snapshot is empty, so hydration matches; the stored layout applies right after mount.
  * If storage is blocked the layout still works for the session (in-memory fallback).
  */

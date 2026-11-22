@@ -20,7 +20,7 @@ import { Stat, StatGrid } from "@a31labs/rax/stat";
 import { Switch } from "@a31labs/rax/switch";
 import { TabPanel, Tabs } from "@a31labs/rax/tabs";
 import { ToastProvider, useToast } from "@a31labs/rax/toast";
-import { Download, Plus } from "lucide-react";
+import { Cpu, Download, Plus, Server, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
 type Status = "Healthy" | "Degraded" | "Failing" | "Paused";
@@ -94,6 +94,7 @@ function Screen() {
               <span className="docs-screen__state"><span aria-hidden>State</span><SegmentedControl label="Table state" value={view} onValueChange={setView} items={views} /></span>
             </FilterBar>
           }
+          icon={<Server />} title="Services" description="All services in production"
           selectable selected={selected} onSelectedChange={setSelected}
           label="Services" rows={view === "empty" ? [] : region === "all" ? ROWS : ROWS.filter((r) => r.region === region)} columns={columns} getRowId={(s) => s.name}
           state={view === "loading" ? "loading" : view === "error" ? "error" : "ready"}
@@ -102,7 +103,7 @@ function Screen() {
           globalFilter={query} pageSize={8}
         />
         <div className="docs-screen__split">
-          <Panel title="worker" description="Background jobs"
+          <Panel icon={<Cpu />} title="worker" description="Background jobs"
             footer={<><span className="docs-screen__push"><Button variant="danger" onClick={() => setDel(true)}>Delete service</Button></span><Button>Restart</Button></>}>
             <div className="docs-screen__stack">
               <Tabs value={tab} onValueChange={setTab} items={[{ value: "overview", label: "Overview" }, { value: "environment", label: "Environment" }, { value: "logs", label: "Logs" }]}>
@@ -117,7 +118,7 @@ function Screen() {
               <Alert tone="warn" title="Elevated latency">p95 is 118 ms, above the 100 ms target since the last deploy.</Alert>
             </div>
           </Panel>
-          <Panel title="Settings" description="Applies to worker"
+          <Panel icon={<SlidersHorizontal />} iconTone="accent-2" title="Settings" description="Applies to worker"
             footer={<><Button variant="ghost">Discard</Button><Button variant="primary" loading={saving} onClick={save}>Save</Button></>}>
             <div className="docs-screen__stack">
               <Field label="Health check URL" error={error}>

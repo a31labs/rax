@@ -5,8 +5,5 @@
   .rax-field--error .rax-hint {
     display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--rax-danger-ink);
   }
-  .rax-field--error .rax-hint::before {
-    content: ""; flex: none; width: 1em; height: 1em; background: currentColor;
-    mask: var(--rax-g-danger) center / contain no-repeat;
-  }
+  .rax-hint .rax-status-icon { flex: none; width: 1em; height: 1em; }
 }

@@ -24,6 +24,7 @@ import { Pagination } from "../pagination";
 import { Panel, type PanelProps } from "../panel";
 import { Popover } from "../popover";
 import { Skeleton } from "../skeleton";
+import { SortableList } from "../sortable-list";
 import { useTableLayout } from "./use-table-layout";
 
 export type Column<Row> = {
@@ -56,7 +57,9 @@ export type DataTableProps<Row> = {
   label: string;                // accessible table name
   /** Drag (or arrow keys on) the header edge to set column widths; double-click an edge to go back to automatic widths. */
   resizable?: boolean;
-  /** Persists column widths and visibility in localStorage under `rax-table:<storageKey>`. */
+  /** Lets users reorder every column but the first, from the Columns menu (drag the grip, or arrow keys on it). */
+  reorderable?: boolean;
+  /** Persists column widths, visibility and order in localStorage under `rax-table:<storageKey>`. */
   storageKey?: string;
   /** Makes whole rows links. Ctrl/⌘/Shift-click and middle-click open a new tab. */
   rowHref?: (row: Row) => string | undefined;
@@ -98,21 +101,29 @@ export const safeHref = (href: string | undefined) => {
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
   globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label,
-  resizable, storageKey, rowHref, onRowNavigate, toolbar, actions, className, ...rest
+  resizable, reorderable, storageKey, rowHref, onRowNavigate, toolbar, actions, className, ...rest
 }: DataTableProps<Row>) {
   const [layout, setLayout] = useTableLayout(storageKey);
   const [drag, setDrag] = useState<{ id: string; width: number } | null>(null);
   const thRefs = useRef(new Map<string, HTMLTableCellElement>());
   const hiddenIds = new Set(layout.hidden ?? columns.filter((c) => c.defaultHidden).map((c) => c.id));
-  const hideable = columns.filter((c, i) => i > 0 && c.hideable);
-  const shown = columns.filter((c, i) => i === 0 || !(c.hideable && hiddenIds.has(c.id)));
+  // the first column stays first; stored ids come first, columns the stored order does not know keep their place at the end
+  const ordered = useMemo(() => {
+    const [first, ...others] = columns;
+    if (!first || !reorderable || !layout.order) return columns;
+    const rank = (id: string) => { const i = layout.order!.indexOf(id); return i < 0 ? Infinity : i; };
+    return [first, ...others.sort((a, b) => rank(a.id) - rank(b.id))]; // stable, so unknown columns keep their relative order
+  }, [columns, reorderable, layout.order]);
+  const hideable = ordered.filter((c, i) => i > 0 && c.hideable);
+  const menuColumns = reorderable ? ordered.slice(1) : hideable;
+  const shown = ordered.filter((c, i) => i === 0 || !(c.hideable && hiddenIds.has(c.id)));
   const widthOf = (id: string) => (drag?.id === id ? drag.width : layout.widths[id]);
   // automatic layout until the first resize; from then on every shown column has a width and the tail column takes the rest
   const fixed = !!resizable && shown.some((c) => widthOf(c.id) != null);
   // tail column: fills the leftover width after a resize and holds the Columns menu at the end of the header row
-  const tail = fixed || hideable.length > 0;
-  const tailMin = hideable.length > 0 ? 48 : 0;
-  const customised = layout.hidden !== null || Object.keys(layout.widths).length > 0;
+  const tail = fixed || menuColumns.length > 0;
+  const tailMin = menuColumns.length > 0 ? 48 : 0;
+  const customised = layout.hidden !== null || layout.order !== null || Object.keys(layout.widths).length > 0;
   const defs = useMemo<ColumnDef<typeof features, Row>[]>(() => columns.map((c) => ({
     id: c.id,
     header: c.header,
@@ -271,11 +282,17 @@ export function DataTable<Row extends RowData>({
   const pageCount = manual ? manual.pageCount : table.getPageCount();
   const headers = new Map(table.getHeaderGroups()[0]!.headers.map((h) => [h.id, h]));
   const total = fixed ? shown.reduce((sum, c) => sum + (widthOf(c.id) ?? MIN_W), (selectable ? 48 : 0) + tailMin) : 0;
-  const columnMenu = hideable.length > 0 && (
+  const columnItem = (c: Column<Row>) => c.hideable
+    ? <Checkbox key={c.id} label={c.header} checked={!hiddenIds.has(c.id)} onCheckedChange={(on) => toggleColumn(c.id, on)} />
+    : <span key={c.id} className="rax-table-cols__name">{c.header}</span>;
+  const columnMenu = menuColumns.length > 0 && (
     <Popover trigger={<IconButton size="sm" variant="ghost" label="Columns" icon={<Columns3 aria-hidden />} />} side="bottom">
-      <div className="rax-table-cols" role="group" aria-label={`${label} columns`}>
-        {hideable.map((c) => <Checkbox key={c.id} label={c.header} checked={!hiddenIds.has(c.id)} onCheckedChange={(on) => toggleColumn(c.id, on)} />)}
-        {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null })}>Reset columns</Button>}
+      <div className={cx("rax-table-cols", reorderable && "rax-table-cols--sortable")} role="group" aria-label={`${label} columns`}>
+        {reorderable ? (
+          <SortableList items={menuColumns} getId={(c) => c.id} itemLabel={(c) => c.header} label={`${label} column order`} renderItem={columnItem}
+            onReorder={(next) => setLayout({ ...layout, order: next.map((c) => c.id) })} />
+        ) : menuColumns.map(columnItem)}
+        {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null, order: null })}>Reset columns</Button>}
       </div>
     </Popover>
   );

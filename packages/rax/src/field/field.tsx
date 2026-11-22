@@ -1,5 +1,6 @@
 import { cloneElement, type ReactElement, type Ref, useId } from "react";
 import { cx } from "../lib/cx";
+import { StatusIcon } from "../lib/status-icon";
 
 export type FieldProps = { label: string; hint?: string; error?: string; className?: string; ref?: Ref<HTMLDivElement>; children: ReactElement<Record<string, unknown>> };
 
@@ -13,7 +14,7 @@ export function Field({ label, hint, error, className, ref, children }: FieldPro
     <div ref={ref} className={cx("rax-field", error && "rax-field--error", className)}>
       <label className="rax-label" htmlFor={id}>{label}</label>
       {cloneElement(children, { id, "aria-describedby": described, ...(error ? { "aria-invalid": true } : {}) })}
-      {note && <p id={noteId} className="rax-hint">{note}</p>}
+      {note && <p id={noteId} className="rax-hint">{error && <StatusIcon tone="danger" />}{note}</p>}
     </div>
   );
 }

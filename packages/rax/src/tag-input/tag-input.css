@@ -30,5 +30,5 @@
   .rax-tags__remove:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
   .rax-tags__remove svg { width: 14px; height: 14px; }
   .rax-tags__error { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-danger-ink); }
-  .rax-tags__error::before { content: ""; flex: none; width: 1em; height: 1em; background: currentColor; mask: var(--rax-g-danger) center / contain no-repeat; }
+  .rax-tags__error .rax-status-icon { flex: none; width: 1em; height: 1em; }
 }

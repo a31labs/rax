@@ -126,7 +126,7 @@ All custom properties are prefixed `--rax-`; all classes `rax-`. No colour or fo
 | `--rax-ink-3` | oklch(0.48 0.014 h) | oklch(0.68 0.01 h) |
 | `--rax-focus` | oklch(0.46 max(c, 0.08) h) | oklch(0.82 max(c, 0.06) h) |
 
-Also: `--rax-accent`, `--rax-accent-ink`, `--rax-accent-soft`, `--rax-accent-line`, the same four for `--rax-accent-2`, and the status roles `--rax-ok`, `--rax-warn`, `--rax-danger`, each with `-soft` (fill) and `-ink` (text on the soft fill, 4.5:1). `--rax-g-ok|warn|danger|info|idle` are the status glyph masks used by badges, alerts and field errors.
+Also: `--rax-accent`, `--rax-accent-ink`, `--rax-accent-soft`, `--rax-accent-line`, the same four for `--rax-accent-2`, and the status roles `--rax-ok`, `--rax-warn`, `--rax-danger`, each with `-soft` (fill) and `-ink` (text on the soft fill, 4.5:1). Status glyphs are lucide icons (CircleCheck, TriangleAlert, OctagonMinus, Info, Circle), drawn solid: the shape is filled and the mark is cut out of it; idle is an empty ring. They appear in badges, alerts, toasts, timelines and field errors.
 
 Contrast rules:
 
@@ -180,7 +180,7 @@ Props: `label` plus the Base UI root props; Radio comes with `RadioGroup`. 18px,
 Props: `label` plus Base UI switch props. For immediate on/off settings only; forms that submit use Checkbox.
 
 #### Badge, `@a31labs/rax/badge`
-Prop `tone`: `neutral` | `accent` | `accent-2` | `ok` | `warn` | `danger` | `idle`. 22px high, 14px, weight 600, radius 4px. Neutral has a `line-strong` outline. Status tones always show their glyph (circle check, triangle, octagon cross, empty ring) before the word. `accent` is for counts and "new"; `accent-2` marks a second category.
+Prop `tone`: `neutral` | `accent` | `accent-2` | `ok` | `warn` | `danger` | `idle`. 22px high, 14px, weight 600, radius 4px. Neutral has a `line-strong` outline. Status tones always show their glyph (filled circle with a check, triangle with an exclamation mark, octagon with a bar, empty ring) before the word. `accent` is for counts and "new"; `accent-2` marks a second category.
 
 #### Kbd, `@a31labs/rax/kbd`
 A `kbd` element in the mono font.
@@ -269,7 +269,7 @@ Props: `brand`, `nav` (`{ label, href, current, attrs }`), `actions`, children, 
 Props: `title`, `breadcrumbs`, `actions`. Title 24px weight 700, actions aligned to the title baseline on the right.
 
 #### Panel, `@a31labs/rax/panel`
-Props: `title`, `description`, `actions`, `footer`, `flush`. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
+Props: `title`, `description`, `actions`, `footer`, `flush`, `icon` (a lucide icon before the title) and `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `neutral`). The icon is plain, 20px, in the tone colour mixed with a little ink, 10px before the title. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
 
 #### Stat and StatGrid, `@a31labs/rax/stat`
 `Stat` takes `label` and `value`; `StatGrid` lays cells in a panel divided by `line`. Label 14px ink-2, value 24px 700 tabular.
@@ -289,7 +289,7 @@ Props: `page` (0-based, like DataTable's `manual.page`; the label shows "Page 1 
 #### DataTable, `@a31labs/rax/data-table`
 The only component that depends on `@tanstack/react-table` (v9); it is reachable only through this subpath.
 
-Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density` (unset by default, so the table inherits the surrounding density), `manual`, `resizable`, `storageKey`, `rowHref`, `onRowNavigate`, `toolbar` (a row inside the panel above the table, on the surface, for FilterBar and view controls), plus Panel props (`title`, `description`, `actions`).
+Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density` (unset by default, so the table inherits the surrounding density), `manual`, `resizable`, `reorderable`, `storageKey`, `rowHref`, `onRowNavigate`, `toolbar` (a row inside the panel above the table, on the surface, for FilterBar and view controls), plus Panel props (`title`, `description`, `actions`).
 
 A column is `{ id, header, cell, sortValue, numeric, subtitle, firstSort, hideable, defaultHidden }`. A `sortValue` makes the column sortable; `firstSort: "desc"` makes the first click sort descending (dates, counts); empty values (`null` or `undefined`) sort last in both directions and render `–` in `--rax-ink-3`. `numeric` right-aligns with tabular figures. `subtitle` (first column only) renders on the same line in ink-2 at 14px.
 
@@ -300,7 +300,8 @@ A column is `{ id, header, cell, sortValue, numeric, subtitle, firstSort, hideab
 - Built-in states: loading (skeleton rows), empty (EmptyState), error (Alert with retry).
 - Columns menu: when any column is `hideable`, a columns icon button (named "Columns") at the end of the header row lists those columns as checkboxes, plus "Reset columns" once the layout differs from the defaults. `defaultHidden` columns start hidden. The first column can never be hidden. Hidden columns still take part in filtering and keep their sort.
 - `resizable`: each header gets a resize handle on its right edge (a focusable separator; arrow keys change the width by 16px). Widths stay automatic until the first resize, then every shown column gets a fixed width (64 to 800px, cells truncate with an ellipsis) and a filler column takes the rest. Double-click a handle to go back to automatic widths.
-- `storageKey` persists widths and visibility in localStorage under `rax-table:<storageKey>`, shared between tabs. The server render uses the defaults, so hydration matches; the stored layout applies right after mount. Blocked storage falls back to memory.
+- `reorderable`: the Columns menu (shown even without hideable columns) becomes a SortableList of every column but the first, each with a grip ("Reorder X") and, for hideable columns, its checkbox. Drag a grip, or use Arrow Up, Arrow Down, Home and End on it. The first column always stays first. Columns missing from a stored order (added later) go to the end.
+- `storageKey` persists widths, visibility and order in localStorage under `rax-table:<storageKey>`, shared between tabs. The server render uses the defaults, so hydration matches; the stored layout applies right after mount. Blocked storage falls back to memory.
 - `rowHref` makes whole rows links: the first cell holds a real link (keyboard and screen readers), a click anywhere else in the row follows it, and Ctrl, ⌘, Shift or the middle button open a new tab. Clicks on controls inside the row (checkboxes, buttons, links) and text selection never navigate. `onRowNavigate(href, row)` plugs in client-side routing; the default is `location.assign`. Do not put links in the first column's cell when using `rowHref`. Only http(s) and relative URLs are followed; anything else (`javascript:`, `data:`) leaves the row unlinked.
 - Scrolls horizontally inside its panel on narrow screens; the page never scrolls sideways.
 
@@ -314,7 +315,7 @@ Props: `items` (`{ label, value, href, attrs }`), `format` (number to string, de
 Props: `items` (`{ label, description, status: "done" | "current" | "todo" }`), `orientation` (`horizontal` default | `vertical`), plus native `ol` props. Markers are 24px circles: done is an accent fill with a check, current a 2px accent outline with its number, todo an `edge` outline with its number. Connectors are `line`, accent after a done step. The current step has `aria-current="step"` and weight 600; status is also spoken as hidden text ("completed", "current"). Horizontal stacks vertically below 481px.
 
 #### Timeline, `@a31labs/rax/timeline`
-Props: `items` (`{ id, title, time, description, icon, tone: "neutral" | "accent" | "accent-2" | "ok" | "warn" | "danger" }`), plus native `ol` props. A vertical list with a 1px `line` rail and a 24px marker column: a dot (line-strong, accent or accent-2), a status glyph for ok, warn and danger (the badge masks, so the shape carries the status), or a custom icon in a ringed circle. Title 500 with the time right-aligned in ink-2 at 14px, wrapping under the title when space runs out; description ink-2 at 14px.
+Props: `items` (`{ id, title, time, description, icon, tone: "neutral" | "accent" | "accent-2" | "ok" | "warn" | "danger" }`), plus native `ol` props. A vertical list with a 1px `line` rail and a 24px marker column: a dot (line-strong, accent or accent-2), a status glyph for ok, warn and danger (the badge glyphs, so the shape carries the status), or a custom icon in a ringed circle. Title 500 with the time right-aligned in ink-2 at 14px, wrapping under the title when space runs out; description ink-2 at 14px.
 
 #### FileDrop, `@a31labs/rax/file-drop`
 Props: `onFiles(File[])`, `accept`, `multiple`, `maxSize` (bytes), `disabled`, `label`, `hint`, children (custom preview), plus native div props. A dashed `edge` border that turns to an accent border on accent-soft while a file is dragged over. A native button inside opens the hidden file picker on click, Enter or Space, and its focus ring shows on the whole zone. Dropped files are checked against `accept` too. Files that fail `accept` or `maxSize` are rejected with an inline error (`role="alert"`) naming each file. The input is reset after every pick, so the same file can be chosen again. No upload logic: the app uploads in `onFiles`.

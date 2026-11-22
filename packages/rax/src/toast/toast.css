@@ -1,15 +1,13 @@
 @layer rax {
   .rax-toast-stack { position: fixed; right: 16px; bottom: 16px; z-index: 70; display: grid; gap: 8px; width: min(380px, calc(100vw - 32px)); }
   .rax-toast {
-    display: flex; gap: 10px; align-items: flex-start; padding: 12px; font-size: var(--rax-fs); --g: none; --tone-ink: var(--rax-ink);
+    display: flex; gap: 10px; align-items: flex-start; padding: 12px; font-size: var(--rax-fs); --tone-ink: var(--rax-ink);
     background: var(--rax-surface); color: var(--rax-ink); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); box-shadow: var(--rax-shadow-float);
   }
-  .rax-toast__glyph { flex: none; width: 16px; height: 16px; margin-top: 3px; background: var(--tone-ink); mask: var(--g) center / contain no-repeat; }
+  .rax-toast__glyph { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--tone-ink); }
   .rax-toast__text { flex: 1; min-width: 0; display: grid; gap: 4px; justify-items: start; }
   .rax-toast__desc { color: var(--rax-ink-2); }
-  .rax-toast--info { --g: var(--rax-g-info); }
-  .rax-toast--ok { --g: var(--rax-g-ok); --tone-ink: var(--rax-ok-ink); }
-  .rax-toast--warn { --g: var(--rax-g-warn); --tone-ink: var(--rax-warn-ink); }
-  .rax-toast--danger { --g: var(--rax-g-danger); --tone-ink: var(--rax-danger-ink); }
-  @media (forced-colors: active) { .rax-toast__glyph { background: CanvasText; } }
+  .rax-toast--ok { --tone-ink: var(--rax-ok-ink); }
+  .rax-toast--warn { --tone-ink: var(--rax-warn-ink); }
+  .rax-toast--danger { --tone-ink: var(--rax-danger-ink); }
 }

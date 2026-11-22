@@ -18,5 +18,5 @@
   .rax-file-drop__label { font-size: var(--rax-fs); font-weight: 500; }
   .rax-file-drop__hint { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   .rax-file-drop__error { display: flex; align-items: center; gap: 6px; font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-danger-ink); }
-  .rax-file-drop__error::before { content: ""; flex: none; width: 1em; height: 1em; background: currentColor; mask: var(--rax-g-danger) center / contain no-repeat; }
+  .rax-file-drop__error .rax-status-icon { flex: none; width: 1em; height: 1em; }
 }

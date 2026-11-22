@@ -72,8 +72,8 @@ function Layout() {
   const [opened, setOpened] = useState<string | null>(null);
   return (
     <div className="docs-stack docs-stack--fill">
-      <p className="docs-note">Drag a header edge (or focus it and use the arrow keys) to resize; double-click resets. The button at the end of the header row hides columns (p95 starts hidden), Requests sorts descending first, and the layout is stored under <code>storageKey</code>.</p>
-      <DataTable {...base} columns={layoutColumns} resizable storageKey="docs-services"
+      <p className="docs-note">Drag a header edge (or focus it and use the arrow keys) to resize; double-click resets. The button at the end of the header row hides and reorders columns (drag a grip, or focus it and use the arrow keys; p95 starts hidden), Requests sorts descending first, and the layout is stored under <code>storageKey</code>.</p>
+      <DataTable {...base} columns={layoutColumns} resizable reorderable storageKey="docs-services"
         rowHref={(s) => `#/services/${s.id}`} onRowNavigate={(_, s) => setOpened(s.id)} />
       <p role="status">{opened ? `Opened ${opened} (Ctrl/⌘-click or middle-click opens a new tab)` : "Click a row to open it."}</p>
     </div>
@@ -150,7 +150,7 @@ const columns: Column<Service>[] = [
   empty={{ title: "No services yet", action: <Button>New service</Button> }}
   selectable selected={selected} onSelectedChange={setSelected}
   globalFilter={query} pageSize={25}
-  resizable storageKey="services" rowHref={(s) => \`/services/\${s.id}\`} onRowNavigate={(href) => router.push(href)} />
+  resizable reorderable storageKey="services" rowHref={(s) => \`/services/\${s.id}\`} onRowNavigate={(href) => router.push(href)} />
 
 // server data: rows render as given, the table reports sort and page intent
 <DataTable label="Services" rows={pageRows} columns={columns} getRowId={(s) => s.id}
