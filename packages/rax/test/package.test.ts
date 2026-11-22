@@ -12,7 +12,7 @@ test("package passes publint and exports every component", () => {
   const pkg = JSON.parse(read("package.json"));
   for (const dir of componentDirs()) expect(pkg.exports[`./${dir}`]).toBeDefined();
   expect(pkg.files).toContain("DESIGN.md");
-}, 120_000);
+}, 300_000); // a full tsup build of every entry; GitHub runners need over two minutes
 
 test("root export has no table dependency", () => {
   expect(read("dist/index.js")).not.toMatch(/@tanstack/);
