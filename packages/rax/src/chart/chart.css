@@ -5,7 +5,6 @@
   .rax-chart .recharts-cartesian-axis-tick-value, .rax-chart .recharts-polar-angle-axis-tick-value, .rax-chart .recharts-polar-radius-axis-tick-value {
     fill: var(--rax-ink-3); font-size: var(--rax-fs-sm); font-variant-numeric: tabular-nums;
   }
-  .rax-chart .recharts-line-curve { stroke-width: 2px; }
   .rax-chart .recharts-tooltip-cursor { stroke: var(--rax-line-strong); }
   .rax-chart .recharts-rectangle.recharts-tooltip-cursor, .rax-chart .recharts-sector.recharts-tooltip-cursor { fill: var(--rax-surface-3); stroke: none; }
   .rax-chart .recharts-active-dot circle { stroke: var(--rax-surface); }

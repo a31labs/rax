@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { Line, LineChart } from "recharts";
 import { beforeAll, expect, test, vi } from "vitest";
 import { ChartContainer, type ChartConfig, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, chartVar } from "./chart";
@@ -102,4 +103,36 @@ test("ChartLegend and ChartTooltip work as children of a Recharts chart", () => 
     </ChartContainer>,
   );
   expect(screen.getByRole("listitem")).toHaveTextContent("Requests");
+});
+
+test("prototype names are series keys like any other", () => {
+  const payload = [{ dataKey: "constructor", value: 1 }, { dataKey: "toString", value: 2 }] as never;
+  render(
+    <ChartContainer config={{ constructor: { label: "Builds" }, b: { label: "B" } }} label="x">
+      <ChartTooltipContent active payload={payload} />
+    </ChartContainer>,
+  );
+  const names = [...document.querySelectorAll(".rax-chart-tooltip__name")].map((n) => n.textContent);
+  expect(names).toEqual(["Builds", "toString"]);
+  const keys = document.querySelectorAll<HTMLElement>(".rax-chart-tooltip__key");
+  expect(keys[0]!.style.background).toBe("var(--rax-series-constructor)");
+  expect(keys[1]!.style.background).toBe("var(--rax-edge)");
+});
+
+test("missing values show a dash, ranges join with one", () => {
+  const payload = [{ dataKey: "requests", value: null }, { dataKey: "errors", value: [1, 2000] }] as never;
+  render(
+    <ChartContainer config={config} label="x">
+      <ChartTooltipContent active payload={payload} formatter={(v) => v.toLocaleString("en")} />
+    </ChartContainer>,
+  );
+  const values = [...document.querySelectorAll(".rax-chart-tooltip__value")].map((n) => n.textContent);
+  expect(values).toEqual(["–", "1–2,000"]);
+});
+
+test("ChartContainer renders on the server at its height", () => {
+  let html = "";
+  expect(() => { html = renderToString(<ChartContainer config={config} label="Traffic" height={300}>{chart([{ requests: 1 }])}</ChartContainer>); }).not.toThrow();
+  expect(html).toContain('role="figure"');
+  expect(html).toMatch(/height:300px/);
 });

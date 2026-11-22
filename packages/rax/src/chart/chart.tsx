@@ -45,8 +45,15 @@ export function ChartContainer({ config, height = 240, label, children, classNam
 // a payload item names its series by `name` (pie slices) or `dataKey`; a key missing from the config shows raw and neutral
 function series(config: ChartConfig, item: { name?: unknown; dataKey?: unknown; value?: unknown }, nameField: "name" | "value") {
   const candidates = [item[nameField], item.dataKey].filter((k) => k != null).map(String);
-  const key = candidates.find((k) => k in config) ?? candidates[0] ?? "";
-  return { key, label: config[key]?.label ?? key, color: key in config ? chartVar(key) : NEUTRAL };
+  const key = candidates.find((k) => Object.hasOwn(config, k));
+  return key != null ? { key, label: config[key]!.label, color: chartVar(key) } : { key: candidates[0] ?? "", label: candidates[0] ?? "", color: NEUTRAL };
+}
+
+// missing values show the DataTable dash; Recharts range values are [low, high] pairs
+function show(value: unknown, key: string, formatter?: (value: number, key: string) => ReactNode): ReactNode {
+  if (value == null) return "–";
+  if (Array.isArray(value)) return value.map((v) => show(v, key, formatter)).reduce<ReactNode[]>((out, v, i) => (i ? [...out, "–", v] : [v]), []);
+  return formatter ? formatter(value as number, key) : String(value);
 }
 
 export type ChartTooltipContentProps = {
@@ -69,7 +76,7 @@ export function ChartTooltipContent({ active, payload, label, formatter, hideLab
           <div key={`${s.key}-${i}`} className="rax-chart-tooltip__row">
             <span className="rax-chart-tooltip__key" style={{ background: s.color }} aria-hidden />
             <span className="rax-chart-tooltip__name">{s.label}</span>
-            <span className="rax-chart-tooltip__value">{formatter ? formatter(item.value as number, s.key) : String(item.value)}</span>
+            <span className="rax-chart-tooltip__value">{show(item.value, s.key, formatter)}</span>
           </div>
         );
       })}
