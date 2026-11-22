@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 // These pages embed a demo AppShell, which always renders its own <main>, inside the docs <main>.
 // AppShell has no option to drop it yet (reported upstream), so only the nesting rules are off here.
-const NESTED_SHELL = new Set(["home", "components/app-shell", "screens/workspace", "screens/analytics", "screens/fleet", "screens/inventory"]);
+const NESTED_SHELL = new Set(["home", "components/app-shell", "screens/workspace", "screens/analytics", "screens/fleet", "screens/bookings", "screens/monitoring"]);
 const nestingRules = { "landmark-main-is-top-level": { enabled: false }, "landmark-no-duplicate-main": { enabled: false }, "landmark-unique": { enabled: false } };
 
 const views = [["home", () => <Home />] as const, ...pages.map((p) => [`${p.section}/${p.slug}`, () => <PageView page={p} />] as const)];

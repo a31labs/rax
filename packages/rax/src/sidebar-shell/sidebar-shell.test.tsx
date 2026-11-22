@@ -69,3 +69,16 @@ test("without collapsible there is no collapse button", () => {
   render(<SidebarShell brand="Acme" nav={nav} defaultCollapsed>B</SidebarShell>);
   expect(screen.queryByRole("button", { name: /sidebar/ })).toBeNull();
 });
+
+test("topbar spans the page, navStart sits above the groups, collapsible groups hide behind their label", async () => {
+  const groups = [{ label: "Reports", collapsible: true, items: [{ label: "Fuel", href: "/f" }] }];
+  render(<SidebarShell topbar={<span>Acme / Uptime</span>} navStart={<a href="/org">Organisation</a>} nav={groups}>B</SidebarShell>);
+  expect(screen.getAllByRole("banner")[0]).toHaveTextContent("Acme / Uptime");
+  const n = screen.getByRole("navigation", { name: "Main" });
+  expect(within(n).getByRole("link", { name: "Organisation" })).toBeInTheDocument();
+  const toggle = within(n).getByRole("button", { name: "Reports" });
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await userEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(within(n).queryByRole("link", { name: "Fuel" })).toBeNull();
+});

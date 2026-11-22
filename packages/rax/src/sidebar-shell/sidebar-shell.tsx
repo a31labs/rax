@@ -1,4 +1,4 @@
-import { ChevronRight, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "react";
 import { Drawer } from "../drawer";
 import { IconButton } from "../icon-button";
@@ -11,10 +11,14 @@ export type SidebarItem = {
   /** One level of sub-pages, behind a chevron. */
   children?: Omit<SidebarItem, "children" | "icon">[];
 };
-export type SidebarGroup = { label?: string; items: SidebarItem[] };
+export type SidebarGroup = { label?: string; items: SidebarItem[]; /** The label becomes a toggle that hides the group. */ collapsible?: boolean };
 export type SidebarShellProps = {
-  /** Logo and product name, top left. */
-  brand: ReactNode;
+  /** Logo and product name, top left of the sidebar. Optional with `topbar`, which usually carries it. */
+  brand?: ReactNode;
+  /** A bar across the top of the page above the sidebar: context pickers, a page path, actions. */
+  topbar?: ReactNode;
+  /** Above the groups, e.g. a link back to the parent level. */
+  navStart?: ReactNode;
   /** The current area, under the brand (e.g. "Admin"). */
   subtitle?: ReactNode;
   /** Beside the brand: e.g. a Menu that switches between areas. */
@@ -42,6 +46,7 @@ const defaultLink = ({ children, ...p }: SidebarLinkProps) => <a {...p}>{childre
 
 function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav"> & { renderLink: NonNullable<SidebarShellProps["renderLink"]>; narrow?: boolean }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [shut, setShut] = useState<Record<string, boolean>>({});
   const link = (i: Omit<SidebarItem, "children">, sub = false) =>
     renderLink({
       href: i.href, className: cx("rax-side__link", sub && "rax-side__link--sub"), ...(i.current && { "aria-current": "page" as const }), ...(narrow && { title: i.label }), ...i.attrs,
@@ -51,8 +56,12 @@ function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav">
     <>
       {nav.map((g, gi) => (
         <div key={g.label ?? gi} className="rax-side__group" role={g.label ? "group" : undefined} aria-label={g.label}>
-          {g.label && <div className="rax-side__group-label" aria-hidden>{g.label}</div>}
-          <ul className="rax-side__list">
+          {g.label && (g.collapsible && !narrow ? (
+            <button type="button" className="rax-side__group-label rax-side__group-toggle" aria-expanded={!shut[g.label]} onClick={() => setShut((s) => ({ ...s, [g.label!]: !s[g.label!] }))}>
+              {g.label}<ChevronDown aria-hidden className={cx("rax-side__group-chevron", shut[g.label] && "rax-side__group-chevron--shut")} />
+            </button>
+          ) : <div className="rax-side__group-label" aria-hidden>{g.label}</div>)}
+          {!(g.collapsible && !narrow && g.label && shut[g.label]) && <ul className="rax-side__list">
             {g.items.map((i) => {
               const kids = i.children ?? [];
               const inside = !!i.current || kids.some((k) => k.current);
@@ -71,7 +80,7 @@ function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav">
                 </li>
               );
             })}
-          </ul>
+          </ul>}
         </div>
       ))}
     </>
@@ -79,14 +88,14 @@ function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav">
 }
 
 export function SidebarShell({
-  brand, subtitle, switcher, nav, footer, actions, children, renderLink = defaultLink,
+  brand, topbar, navStart, subtitle, switcher, nav, footer, actions, children, renderLink = defaultLink,
   collapsible, collapsed: controlled, defaultCollapsed = false, onCollapsedChange, brandMark, collapsedFooter, className, ...rest
 }: SidebarShellProps) {
   const [drawer, setDrawer] = useState(false);
   const [own, setOwn] = useState(defaultCollapsed);
   const narrow = !!collapsible && (controlled ?? own);
   const setNarrow = (v: boolean) => { if (controlled === undefined) setOwn(v); onCollapsedChange?.(v); };
-  const head = (
+  const head = brand == null && switcher == null ? null : (
     <div className="rax-side__head">
       <div className="rax-side__brand">
         <div className="rax-side__name">{brand}</div>
@@ -98,10 +107,10 @@ export function SidebarShell({
   // a followed link closes the mobile drawer
   const closeOnLink = (e: MouseEvent) => { if ((e.target as Element).closest("a")) setDrawer(false); };
   return (
-    <div {...rest} className={cx("rax-side-shell", narrow && "rax-side-shell--narrow", className)}>
+    <div {...rest} className={cx("rax-side-shell", narrow && "rax-side-shell--narrow", topbar != null && "rax-side-shell--bar", className)}>
       <aside className={cx("rax-side", narrow && "rax-side--narrow")}>
-        {narrow ? <div className="rax-side__head">{brandMark ?? brand}</div> : head}
-        <nav aria-label="Main" className="rax-side__nav"><Nav nav={nav} renderLink={renderLink} narrow={narrow} /></nav>
+        {narrow ? (brandMark ?? brand) != null && <div className="rax-side__head">{brandMark ?? brand}</div> : head}
+        <nav aria-label="Main" className="rax-side__nav">{navStart != null && !narrow && <div className="rax-side__start">{navStart}</div>}<Nav nav={nav} renderLink={renderLink} narrow={narrow} /></nav>
         {collapsible && (
           <div className="rax-side__collapse">
             <button type="button" className="rax-side__link rax-side__collapse-btn" aria-expanded={!narrow} title={narrow ? "Expand sidebar" : undefined} onClick={() => setNarrow(!narrow)}>
@@ -112,15 +121,22 @@ export function SidebarShell({
         )}
         {(narrow ? collapsedFooter : footer) != null && <div className="rax-side__foot">{narrow ? collapsedFooter : footer}</div>}
       </aside>
-      <header className="rax-side-bar">
-        <IconButton variant="ghost" label="Open navigation" icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />
-        <div className="rax-side__name">{brand}</div>
-        {actions != null && <div className="rax-side-bar__actions">{actions}</div>}
-      </header>
+      {topbar != null ? (
+        <header className="rax-side-top">
+          <IconButton variant="ghost" label="Open navigation" className="rax-side-top__menu" icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />
+          {topbar}
+        </header>
+      ) : (
+        <header className="rax-side-bar">
+          <IconButton variant="ghost" label="Open navigation" icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />
+          <div className="rax-side__name">{brand}</div>
+          {actions != null && <div className="rax-side-bar__actions">{actions}</div>}
+        </header>
+      )}
       <Drawer open={drawer} onOpenChange={setDrawer} side="left" title="Navigation" className="rax-side-drawer">
         <div className="rax-side rax-side--drawer" onClick={closeOnLink}>
           {head}
-          <nav aria-label="Main" className="rax-side__nav"><Nav nav={nav} renderLink={renderLink} /></nav>
+          <nav aria-label="Main" className="rax-side__nav">{navStart != null && <div className="rax-side__start">{navStart}</div>}<Nav nav={nav} renderLink={renderLink} /></nav>
           {footer != null && <div className="rax-side__foot">{footer}</div>}
         </div>
       </Drawer>

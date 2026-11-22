@@ -119,6 +119,15 @@
   .docs-user__text { flex: 1; min-width: 0; display: grid; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   .docs-user__text strong { font-size: var(--rax-fs); color: var(--rax-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .docs-crumb-sep { color: var(--rax-ink-3); }
+  .docs-top-page { padding: 0 8px; font-weight: 600; white-space: nowrap; }
+  .docs-top-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  @media (max-width: 639px) {
+    .rax-side-top .docs-crumb-sep:nth-of-type(2), .docs-top-page, .docs-top-actions .rax-btn { display: none; }
+  }
+  .docs-back { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--rax-r-ctl); font-size: var(--rax-fs-sm); color: var(--rax-ink-2); text-decoration: none; }
+  .docs-back svg { width: 16px; height: 16px; }
+  .docs-back:hover { color: var(--rax-ink); background: var(--rax-surface-2); }
+  .docs-back:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 0; }
   .docs-app-switch { display: inline-flex; align-items: center; gap: 8px; margin: -6px; padding: 6px; border: 0; border-radius: var(--rax-r-ctl); background: none; font: inherit; font-weight: 700; color: var(--rax-ink); cursor: pointer; }
   .docs-app-switch:hover { background: var(--rax-surface-2); }
   .docs-app-switch:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 0; }
