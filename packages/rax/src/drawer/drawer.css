@@ -8,6 +8,7 @@
     background: var(--rax-surface); color: var(--rax-ink); border-left: 1px solid var(--rax-line); box-shadow: var(--rax-shadow-float); outline: 0;
     transform: translateX(var(--drawer-swipe-movement-x, 0px)); transition: transform 200ms ease-out, opacity 200ms ease-out;
   }
+  .rax-drawer--lg { width: min(560px, calc(100vw - 32px)); }
   .rax-drawer--left { --rax-drawer-off: -100%; border-left: 0; border-right: 1px solid var(--rax-line); }
   .rax-drawer[data-starting-style], .rax-drawer[data-ending-style] { transform: translateX(var(--rax-drawer-off)); }
   .rax-drawer[data-swiping] { transition: none; }

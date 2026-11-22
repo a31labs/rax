@@ -1,5 +1,6 @@
 @layer rax {
-  .rax-field { display: grid; gap: 8px; }
+  /* align-content: start keeps label and control on top when a grid row stretches the field (a neighbour with a hint) */
+  .rax-field { display: grid; gap: 8px; align-content: start; }
   .rax-label { font-size: var(--rax-fs); font-weight: 500; color: var(--rax-ink); }
   .rax-hint { margin: 0; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   .rax-field--error .rax-hint {

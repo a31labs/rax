@@ -27,3 +27,8 @@ test("closed drawer renders nothing", () => {
   render(<Drawer open={false} onOpenChange={() => {}} title="Menu">links</Drawer>);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+test("size lg widens the sheet", () => {
+  render(<Drawer size="lg" open onOpenChange={() => {}} title="Rule">form</Drawer>);
+  expect(screen.getByRole("dialog", { name: "Rule" })).toHaveClass("rax-drawer--lg");
+});
