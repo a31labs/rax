@@ -240,6 +240,10 @@
       "types": "./dist/sortable-list/index.d.ts",
       "import": "./dist/sortable-list/index.js"
     },
+    "./chart": {
+      "types": "./dist/chart/index.d.ts",
+      "import": "./dist/chart/index.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./compat/shadcn.css": "./dist/compat/shadcn.css"
@@ -252,7 +256,13 @@
   "peerDependencies": {
     "lucide-react": "^1",
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "recharts": "^3"
+  },
+  "peerDependenciesMeta": {
+    "recharts": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@base-ui/react": "^1.9",
@@ -269,6 +279,7 @@
     "lucide-react": "^1.77.0",
     "publint": "^0.3.25",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.0"
   }
 }

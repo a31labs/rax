@@ -61,6 +61,14 @@
     --rax-warn-soft: color-mix(in oklab, var(--rax-warn) 14%, var(--rax-surface));
     --rax-danger-soft: color-mix(in oklab, var(--rax-danger) 11%, var(--rax-surface));
 
+    /* categorical chart slots: fixed order, never cycled; slot 1 is the accent held inside the chart lightness band */
+    --rax-chart-1: oklch(clamp(0.45, var(--rax-al), 0.62) max(var(--rax-c), 0.12) var(--rax-h));
+    --rax-chart-2: oklch(0.45 0.14 calc(var(--rax-h) + 225));
+    --rax-chart-3: oklch(0.62 0.14 calc(var(--rax-h) + 285));
+    --rax-chart-4: oklch(0.45 0.14 calc(var(--rax-h) + 135));
+    --rax-chart-5: oklch(0.62 0.14 calc(var(--rax-h) + 210));
+    --rax-chart-6: oklch(0.6 0.14 calc(var(--rax-h) + 60));
+
     --rax-shadow-float: 0 8px 24px -6px oklch(0.2 0.02 var(--rax-h) / 0.12);
     --rax-scrim: oklch(0.15 0.01 var(--rax-h) / 0.45);
 
@@ -98,6 +106,12 @@
     --rax-ok-soft: color-mix(in oklab, var(--rax-ok) 12%, var(--rax-surface));
     --rax-warn-soft: color-mix(in oklab, var(--rax-warn) 14%, var(--rax-surface));
     --rax-danger-soft: color-mix(in oklab, var(--rax-danger) 11%, var(--rax-surface));
+    --rax-chart-1: oklch(clamp(0.5, var(--rax-al-dark), 0.66) max(var(--rax-c), 0.12) var(--rax-h));
+    --rax-chart-2: oklch(0.5 0.12 calc(var(--rax-h) + 225));
+    --rax-chart-3: oklch(0.66 0.12 calc(var(--rax-h) + 285));
+    --rax-chart-4: oklch(0.5 0.12 calc(var(--rax-h) + 135));
+    --rax-chart-5: oklch(0.66 0.12 calc(var(--rax-h) + 210));
+    --rax-chart-6: oklch(0.56 0.12 calc(var(--rax-h) + 60));
     --rax-shadow-float: 0 8px 24px -6px oklch(0 0 0 / 0.6);
     --rax-scrim: oklch(0 0 0 / 0.6);
   }
@@ -129,6 +143,12 @@
       --rax-ok-soft: color-mix(in oklab, var(--rax-ok) 12%, var(--rax-surface));
       --rax-warn-soft: color-mix(in oklab, var(--rax-warn) 14%, var(--rax-surface));
       --rax-danger-soft: color-mix(in oklab, var(--rax-danger) 11%, var(--rax-surface));
+      --rax-chart-1: oklch(clamp(0.5, var(--rax-al-dark), 0.66) max(var(--rax-c), 0.12) var(--rax-h));
+      --rax-chart-2: oklch(0.5 0.12 calc(var(--rax-h) + 225));
+      --rax-chart-3: oklch(0.66 0.12 calc(var(--rax-h) + 285));
+      --rax-chart-4: oklch(0.5 0.12 calc(var(--rax-h) + 135));
+      --rax-chart-5: oklch(0.66 0.12 calc(var(--rax-h) + 210));
+      --rax-chart-6: oklch(0.56 0.12 calc(var(--rax-h) + 60));
       --rax-shadow-float: 0 8px 24px -6px oklch(0 0 0 / 0.6);
       --rax-scrim: oklch(0 0 0 / 0.6);
     }

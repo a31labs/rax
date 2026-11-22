@@ -1,0 +1,104 @@
+import { type ComponentProps, type CSSProperties, createContext, type ReactElement, type ReactNode, useContext } from "react";
+import { Legend, type LegendPayload, ResponsiveContainer, Tooltip, type TooltipPayload } from "recharts";
+import { cx } from "../lib/cx";
+
+export type ChartColor = "accent" | "ok" | "warn" | "danger" | "neutral" | 1 | 2 | 3 | 4 | 5 | 6 | (string & {});
+export type ChartConfig = Record<string, { label: string; color?: ChartColor }>;
+
+const NEUTRAL = "var(--rax-edge)";
+const NAMED: Record<string, string> = { accent: "var(--rax-accent)", ok: "var(--rax-ok)", warn: "var(--rax-warn)", danger: "var(--rax-danger)", neutral: NEUTRAL };
+
+const safeKey = (key: string) => key.replace(/[^a-zA-Z0-9_-]/g, "-");
+export const chartVar = (key: string) => `var(--rax-chart-${safeKey(key)})`;
+
+const toCss = (c: ChartColor) => (typeof c === "number" ? `var(--rax-chart-${c})` : (NAMED[c] ?? c));
+
+const ChartContext = createContext<ChartConfig>({});
+export const useChartConfig = () => useContext(ChartContext);
+
+export type ChartContainerProps = {
+  config: ChartConfig;
+  /** Height in px, default 240. */
+  height?: number;
+  /** Accessible name of the figure. */
+  label: string;
+  children: ReactElement;
+} & Omit<ComponentProps<"div">, "children">;
+
+export function ChartContainer({ config, height = 240, label, children, className, style, ...rest }: ChartContainerProps) {
+  const vars: Record<string, string> = {};
+  let slot = 0;
+  // keys without a colour take slots 1..6 in config order; past 6 they go neutral, slots never cycle
+  for (const [key, { color }] of Object.entries(config))
+    vars[`--rax-chart-${safeKey(key)}`] = color != null ? toCss(color) : ++slot <= 6 ? `var(--rax-chart-${slot})` : NEUTRAL;
+  return (
+    <ChartContext.Provider value={config}>
+      <div {...rest} role="figure" aria-label={label} className={cx("rax-chart", className)} style={{ ...vars, height, ...style } as CSSProperties}>
+        <ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer>
+      </div>
+    </ChartContext.Provider>
+  );
+}
+
+// a payload item names its series by `name` (pie slices) or `dataKey`; a key missing from the config shows raw and neutral
+function series(config: ChartConfig, item: { name?: unknown; dataKey?: unknown; value?: unknown }, nameField: "name" | "value") {
+  const candidates = [item[nameField], item.dataKey].filter((k) => k != null).map(String);
+  const key = candidates.find((k) => k in config) ?? candidates[0] ?? "";
+  return { key, label: config[key]?.label ?? key, color: key in config ? chartVar(key) : NEUTRAL };
+}
+
+export type ChartTooltipContentProps = {
+  active?: boolean;
+  payload?: TooltipPayload;
+  label?: ReactNode;
+  formatter?: (value: number, key: string) => ReactNode;
+  hideLabel?: boolean;
+};
+
+export function ChartTooltipContent({ active, payload, label, formatter, hideLabel }: ChartTooltipContentProps) {
+  const config = useChartConfig();
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rax-chart-tooltip">
+      {!hideLabel && label != null && label !== "" && <div className="rax-chart-tooltip__label">{label}</div>}
+      {payload.map((item, i) => {
+        const s = series(config, item, "name");
+        return (
+          <div key={`${s.key}-${i}`} className="rax-chart-tooltip__row">
+            <span className="rax-chart-tooltip__key" style={{ background: s.color }} aria-hidden />
+            <span className="rax-chart-tooltip__name">{s.label}</span>
+            <span className="rax-chart-tooltip__value">{formatter ? formatter(item.value as number, s.key) : String(item.value)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ChartTooltip(props: ComponentProps<typeof Tooltip>) {
+  return <Tooltip content={<ChartTooltipContent />} isAnimationActive={false} {...props} />;
+}
+
+export type ChartLegendContentProps = { payload?: readonly LegendPayload[] };
+
+export function ChartLegendContent({ payload }: ChartLegendContentProps) {
+  const config = useChartConfig();
+  if (!payload?.length) return null;
+  return (
+    <ul className="rax-chart-legend">
+      {payload.map((item, i) => {
+        const s = series(config, item, "value");
+        return (
+          <li key={`${s.key}-${i}`} className="rax-chart-legend__item">
+            <span className="rax-chart-legend__key" style={{ background: s.color }} aria-hidden />
+            {s.label}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function ChartLegend(props: ComponentProps<typeof Legend>) {
+  return <Legend content={<ChartLegendContent />} {...props} />;
+}

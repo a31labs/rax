@@ -1,0 +1,30 @@
+@layer rax {
+  .rax-chart { position: relative; width: 100%; min-width: 0; font-family: var(--rax-font); font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .rax-chart .recharts-cartesian-grid line, .rax-chart .recharts-polar-grid line, .rax-chart .recharts-polar-grid path { stroke: var(--rax-line); }
+  .rax-chart .recharts-cartesian-axis-line, .rax-chart .recharts-cartesian-axis-tick-line { display: none; }
+  .rax-chart .recharts-cartesian-axis-tick-value, .rax-chart .recharts-polar-angle-axis-tick-value, .rax-chart .recharts-polar-radius-axis-tick-value {
+    fill: var(--rax-ink-3); font-size: var(--rax-fs-sm); font-variant-numeric: tabular-nums;
+  }
+  .rax-chart .recharts-line-curve { stroke-width: 2px; }
+  .rax-chart .recharts-tooltip-cursor { stroke: var(--rax-line-strong); }
+  .rax-chart .recharts-rectangle.recharts-tooltip-cursor, .rax-chart .recharts-sector.recharts-tooltip-cursor { fill: var(--rax-surface-3); stroke: none; }
+  .rax-chart .recharts-active-dot circle { stroke: var(--rax-surface); }
+  .rax-chart .recharts-surface { outline: none; }
+  .rax-chart .recharts-surface:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; border-radius: var(--rax-r-ctl); }
+
+  .rax-chart-tooltip {
+    display: grid; gap: 4px; min-width: 128px; padding: 8px 10px;
+    background: var(--rax-surface); border: 1px solid var(--rax-line-strong); border-radius: var(--rax-r-ctl); box-shadow: var(--rax-shadow-float);
+    font-size: var(--rax-fs-sm); color: var(--rax-ink);
+  }
+  .rax-chart-tooltip__label { font-weight: 500; }
+  .rax-chart-tooltip__row { display: flex; align-items: center; gap: 8px; }
+  .rax-chart-tooltip__key, .rax-chart-legend__key { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+  .rax-chart-tooltip__name { color: var(--rax-ink-2); }
+  .rax-chart-tooltip__value { margin-inline-start: auto; padding-inline-start: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .rax-chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; padding: 8px 0 0; list-style: none; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .rax-chart-legend__item { display: inline-flex; align-items: center; gap: 6px; }
+
+  @media (forced-colors: active) { .rax-chart-tooltip__key, .rax-chart-legend__key { forced-color-adjust: none; } }
+}

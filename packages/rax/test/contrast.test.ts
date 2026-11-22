@@ -1,15 +1,17 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
-import { wcagContrast } from "culori";
+import { differenceEuclidean, wcagContrast } from "culori";
 import { describe, expect, test } from "vitest";
 import { parseBlocks, readTokens } from "./tokens-parse";
 
 const contrast = (a: string | undefined, b: string | undefined) => wcagContrast(a!, b!);
+const oklabDelta = (a: string, b: string) => 100 * differenceEuclidean("oklab")(a, b);
 
 const PRESETS = {
   blue: { h: 258, c: 0.2, al: 0.55, alDark: 0.66, inkL: 0.99, inkLDark: 0.16 },
   teal: { h: 175, c: 0.13, al: 0.5, alDark: 0.72, inkL: 0.99, inkLDark: 0.16 },
   yellow: { h: 88, c: 0.16, al: 0.8, alDark: 0.82, inkL: 0.16, inkLDark: 0.16 },
+  violet: { h: 290, c: 0.17, al: 0.52, alDark: 0.7, inkL: 0.99, inkLDark: 0.16 },
   graphite: { h: 260, c: 0, al: 0.25, alDark: 0.9, inkL: 0.99, inkLDark: 0.16 },
 };
 
@@ -39,6 +41,12 @@ for (const mode of ["light", "dark"] as const)
       test("accent-soft and idle badge text", () => {
         expect(contrast(t["--rax-ink"], t["--rax-accent-soft"])).toBeGreaterThanOrEqual(4.5);
         expect(contrast(t["--rax-ink-2"], t["--rax-surface-3"])).toBeGreaterThanOrEqual(4.5);
+      });
+      // the full colour-vision check is the palette validator run, recorded with the chart module
+      test("chart slots: adjacent pairs apart, each mark readable on the surface", () => {
+        const slots = [1, 2, 3, 4, 5, 6].map((i) => t[`--rax-chart-${i}`]!);
+        for (let i = 0; i < 5; i++) expect(oklabDelta(slots[i]!, slots[i + 1]!), `slots ${i + 1}-${i + 2}`).toBeGreaterThanOrEqual(15);
+        for (const [i, c] of slots.entries()) expect(contrast(c, t["--rax-surface"]), `slot ${i + 1}`).toBeGreaterThanOrEqual(3);
       });
       test("status ink on soft fill", () => {
         for (const s of ["ok", "warn", "danger"])

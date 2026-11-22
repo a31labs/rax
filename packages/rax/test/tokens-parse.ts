@@ -42,7 +42,13 @@ const split = (s: string) => {
 
 function evaluate(v: string): string {
   let m: RegExpExecArray | null;
-  while ((m = /max\(([^()]*)\)/.exec(v))) v = v.replace(m[0], String(Math.max(...split(m[1]!).map(Number))));
+  // innermost numeric math first: calc(a + b - c), clamp(lo, v, hi), max(...)
+  while ((m = /(calc|clamp|max)\(([^()]*)\)/.exec(v))) {
+    const args = split(m[2]!);
+    const n = m[1] === "calc" ? m[2]!.split(/\s+(?=[+-]\s)/).reduce((s, t) => s + Number(t.replace(/^\+\s*|\s+/g, "")), 0)
+      : m[1] === "clamp" ? Math.min(Number(args[2]), Math.max(Number(args[0]), Number(args[1]))) : Math.max(...args.map(Number));
+    v = v.replace(m[0], String(n));
+  }
   const mix = /^color-mix\(in oklab,(.*)\)$/.exec(v);
   if (mix) {
     const [a, b] = split(mix[1]!).map((p) => {

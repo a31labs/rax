@@ -16,6 +16,7 @@ test("package passes publint and exports every component", () => {
 
 test("root export has no table dependency", () => {
   expect(read("dist/index.js")).not.toMatch(/@tanstack/);
+  expect(read("dist/index.js")).not.toMatch(/recharts/);
 });
 
 test("DESIGN.md names every exported component", () => {
