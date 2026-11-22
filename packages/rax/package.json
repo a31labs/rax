@@ -244,23 +244,32 @@
       "types": "./dist/chart/index.d.ts",
       "import": "./dist/chart/index.js"
     },
+    "./date-picker": {
+      "types": "./dist/date-picker/index.d.ts",
+      "import": "./dist/date-picker/index.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./compat/shadcn.css": "./dist/compat/shadcn.css"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run && pnpm run test:tz",
     "typecheck": "tsc -p tsconfig.json",
-    "build": "NODE_OPTIONS=--max-old-space-size=8192 tsup && node scripts/copy-css.mjs"
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 tsup && node scripts/copy-css.mjs",
+    "test:tz": "TZ=America/Los_Angeles vitest run src/date-picker && TZ=Pacific/Auckland vitest run src/date-picker"
   },
   "peerDependencies": {
     "lucide-react": "^1",
     "react": "^19",
     "react-dom": "^19",
-    "recharts": "^3.11"
+    "recharts": "^3.11",
+    "react-day-picker": "^10.0.2"
   },
   "peerDependenciesMeta": {
     "recharts": {
+      "optional": true
+    },
+    "react-day-picker": {
       "optional": true
     }
   },
@@ -279,6 +288,7 @@
     "lucide-react": "^1.77.0",
     "publint": "^0.3.25",
     "react": "^19.3.1",
+    "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.0"
   }

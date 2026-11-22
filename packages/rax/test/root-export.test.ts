@@ -5,8 +5,8 @@ import { expect, test } from "vitest";
 const src = new URL("../src/", import.meta.url).pathname;
 const importsOf = (file: string) => [...readFileSync(file, "utf8").matchAll(/(?:from|import) "([^"]+)"/g)].map((m) => m[1]!);
 
-// walk relative imports from the root entry; TanStack and Recharts must only be reachable via their subpaths
-test("root index does not reach @tanstack/react-table, recharts or patterns", () => {
+// walk relative imports from the root entry; TanStack, Recharts and the date picker must only be reachable via their subpaths
+test("root index does not reach @tanstack/react-table, recharts, react-day-picker, date-fns or patterns", () => {
   const seen = new Set<string>(), external = new Set<string>();
   const visit = (file: string) => {
     if (seen.has(file)) return;
@@ -20,6 +20,6 @@ test("root index does not reach @tanstack/react-table, recharts or patterns", ()
     }
   };
   visit(`${src}index.ts`);
-  expect([...external].filter((e) => e.startsWith("@tanstack") || e.startsWith("recharts"))).toEqual([]);
-  expect([...seen].filter((f) => /\/(data-table|pagination|chart)\//.test(f))).toEqual([]);
+  expect([...external].filter((e) => /^(@tanstack|recharts|react-day-picker|date-fns|@date-fns)/.test(e))).toEqual([]);
+  expect([...seen].filter((f) => /\/src\/(data-table|pagination|chart|date-picker)\//.test(f))).toEqual([]);
 });

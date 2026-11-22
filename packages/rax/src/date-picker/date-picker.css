@@ -1,0 +1,78 @@
+@layer rax {
+  .rax-date { position: relative; display: flex; align-items: center; width: 100%; }
+  .rax-date__trigger {
+    width: 100%; height: var(--rax-h-ctl); padding: 0 10px; font: inherit; font-size: var(--rax-fs); color: var(--rax-ink);
+    background: var(--rax-surface); border: 1px solid var(--rax-edge); border-radius: var(--rax-r-ctl);
+    transition: border-color 100ms ease, background-color 100ms ease;
+    display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+  }
+  .rax-date__trigger--clearable { padding-right: 36px; }
+  .rax-date__trigger:hover:not(:disabled):not([data-readonly]) { border-color: var(--rax-ink-3); }
+  .rax-date__trigger:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
+  .rax-date__trigger[data-readonly] { background: var(--rax-surface-2); cursor: default; }
+  .rax-date__trigger:disabled { opacity: 0.55; cursor: not-allowed; }
+  .rax-date__trigger[aria-invalid="true"] { border-color: var(--rax-danger); }
+  .rax-date__trigger[data-placeholder] { color: var(--rax-ink-3); }
+  .rax-date__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rax-date__icon { width: 16px; height: 16px; flex: none; color: var(--rax-ink-3); }
+  .rax-date__clear {
+    position: absolute; right: 4px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+    border: 0; border-radius: var(--rax-r-ctl); background: none; color: var(--rax-ink-3); cursor: pointer;
+  }
+  .rax-date__clear:hover { background: var(--rax-surface-3); color: var(--rax-ink); }
+  .rax-date__clear:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 0; }
+  .rax-date__clear svg { width: 14px; height: 14px; }
+  /* posts the value and takes part in required validation; kept in layout so the browser can anchor its message */
+  .rax-date__value { position: absolute; inset: auto 0 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+
+  .rax-popover.rax-date__popup { max-width: calc(100vw - 16px); padding: 12px; }
+  .rax-date__popup--range { display: flex; gap: 12px; align-items: flex-start; }
+  .rax-date__presets { list-style: none; margin: 0; padding: 0 12px 0 0; border-right: 1px solid var(--rax-line); display: grid; gap: 2px; }
+  .rax-date__preset {
+    width: 100%; min-height: var(--rax-h-ctl-sm); padding: 0 8px; border: 0; border-radius: var(--rax-r-ctl); background: none;
+    font: inherit; font-size: var(--rax-fs); color: var(--rax-ink); text-align: left; white-space: nowrap; cursor: pointer;
+  }
+  .rax-date__preset:hover { background: var(--rax-surface-3); }
+  .rax-date__preset:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-date__time { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rax-line); }
+  .rax-date__time .rax-input { width: auto; }
+  .rax-date__zone { color: var(--rax-ink-2); font-size: var(--rax-fs-sm); }
+  @media (max-width: 639px) {
+    .rax-date__popup--range { flex-direction: column; }
+    .rax-date__presets { padding: 0 0 12px; border-right: 0; border-bottom: 1px solid var(--rax-line); grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); width: 100%; }
+  }
+
+  /* calendar: the library's markup under rax-cal-* names */
+  .rax-cal-root { --rax-cal-day: 40px; position: relative; font-variant-numeric: tabular-nums; }
+  @media (pointer: coarse) { .rax-cal-root { --rax-cal-day: 44px; } }
+  .rax-cal-months { display: flex; flex-wrap: wrap; gap: 24px; position: relative; }
+  .rax-cal-month_caption { display: flex; align-items: center; height: var(--rax-cal-day); padding: 0 8px; font-weight: 600; }
+  .rax-cal-nav { position: absolute; top: 0; right: 0; z-index: 1; display: flex; gap: 2px; height: var(--rax-cal-day); align-items: center; }
+  .rax-cal-button_previous, .rax-cal-button_next {
+    display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--rax-r-ctl);
+    background: none; color: var(--rax-ink-2); cursor: pointer;
+  }
+  .rax-cal-button_previous:hover:not(:disabled), .rax-cal-button_next:hover:not(:disabled) { background: var(--rax-surface-3); color: var(--rax-ink); }
+  .rax-cal-button_previous:disabled, .rax-cal-button_next:disabled { color: var(--rax-ink-3); cursor: default; opacity: 0.5; }
+  .rax-cal-button_previous:focus-visible, .rax-cal-button_next:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 0; }
+  .rax-cal-chevron { width: 16px; height: 16px; fill: currentColor; }
+  .rax-cal-month_grid { border-collapse: collapse; }
+  .rax-cal-weekday { height: 32px; width: var(--rax-cal-day); padding: 0; font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-ink-3); text-align: center; }
+  .rax-cal-day { width: var(--rax-cal-day); height: var(--rax-cal-day); padding: 0; text-align: center; }
+  .rax-cal-day_button {
+    display: grid; place-items: center; width: 100%; height: 100%; padding: 0; margin: 0; font: inherit; color: var(--rax-ink);
+    background: none; border: 0; border-radius: var(--rax-r-ctl); cursor: pointer;
+  }
+  .rax-cal-day:not(.rax-cal-disabled):not(.rax-cal-selected) .rax-cal-day_button:hover { background: var(--rax-surface-3); }
+  .rax-cal-day_button:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; position: relative; z-index: 1; }
+  .rax-cal-outside .rax-cal-day_button { color: var(--rax-ink-3); }
+  .rax-cal-today .rax-cal-day_button { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .rax-cal-disabled .rax-cal-day_button { color: var(--rax-ink-3); cursor: not-allowed; }
+  .rax-cal-selected .rax-cal-day_button { background: var(--rax-accent); color: var(--rax-accent-ink); font-weight: 600; }
+  .rax-cal-range_middle { background: var(--rax-accent-soft); }
+  .rax-cal-range_middle .rax-cal-day_button { background: none; color: var(--rax-ink); border-radius: 0; font-weight: 400; }
+  .rax-cal-range_start:not(.rax-cal-range_end) { background: linear-gradient(90deg, transparent 50%, var(--rax-accent-soft) 50%); }
+  .rax-cal-range_end:not(.rax-cal-range_start) { background: linear-gradient(90deg, var(--rax-accent-soft) 50%, transparent 50%); }
+  .rax-cal-hidden { visibility: hidden; }
+  .rax-cal-footer { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+}
