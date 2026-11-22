@@ -6,10 +6,14 @@ import { Panel } from "@a31labs/rax/panel";
 import { SegmentedControl } from "@a31labs/rax/segmented-control";
 import { Stat, StatGrid } from "@a31labs/rax/stat";
 import { useState } from "react";
+import { DateRangePicker } from "@a31labs/rax/date-picker";
 import { compact, fmt, traffic } from "../pages/chart-data";
 
-const ranges = (["7", "30", "90"] as const).map((v) => ({ value: v, label: `${v} d` }));
-type Range = (typeof ranges)[number]["value"];
+const ranges = [...(["7", "30", "90"] as const).map((v) => ({ value: v, label: `${v} d` })), { value: "custom", label: "Custom" }];
+type Range = "7" | "30" | "90" | "custom";
+const TODAY = "2026-11-22";
+const DAY = 86400000;
+const length = (r: { from: string; to: string }) => Math.round((Date.parse(r.to) - Date.parse(r.from)) / DAY) + 1;
 
 // shares of the range total; the rest is traffic to smaller services
 const services = [
@@ -40,7 +44,9 @@ const regionConfig = Object.fromEntries(regions.map((r) => [r.region, { label: r
 
 export function AnalyticsScreen() {
   const [range, setRange] = useState<Range>("30");
-  const days = Number(range);
+  const [custom, setCustom] = useState<{ from: string; to: string } | null>({ from: "2026-11-01", to: "2026-11-14" });
+  // an empty custom range falls back to 30 days; the data is always the last `days` days up to today
+  const days = range === "custom" ? Math.min(Math.max(custom ? length(custom) : 30, 1), 365) : Number(range);
   const data = traffic(days);
   const total = data.reduce((a, d) => a + d.requests, 0);
   const errors = data.reduce((a, d) => a + d.errors, 0);
@@ -50,12 +56,15 @@ export function AnalyticsScreen() {
   const peak = data.reduce((a, d) => (d.requests > a.requests ? d : a));
   return (
     <div className="docs-screen">
-      <PageHeader title="Overview" actions={<SegmentedControl label="Time range" value={range} onValueChange={setRange} items={ranges} />} />
+      <PageHeader title="Overview" actions={<>
+        {range === "custom" && <DateRangePicker aria-label="Custom range" value={custom} onValueChange={setCustom} today={TODAY} max={TODAY} locale="en" />}
+        <SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} />
+      </>} />
       <StatGrid>
         <Stat label="Visitors" value={fmt.format(visitors)} />
         <Stat label="Requests" value={compact.format(total)} />
         <Stat label="Error rate" value={`${((errors / total) * 100).toFixed(2)}%`} />
-        <Stat label="p95 latency" value={`${range === "7" ? 112 : range === "30" ? 118 : 124} ms`} />
+        <Stat label="p95 latency" value={`${days <= 7 ? 112 : days <= 30 ? 118 : 124} ms`} />
       </StatGrid>
       <Panel title="Traffic" description={`Requests per day, last ${days} days`}>
         <ChartContainer config={trafficConfig} label={`Requests per day, last ${days} days`}>

@@ -1,4 +1,8 @@
 import type { ComponentType } from "react";
+import { DatePickerPage } from "./pages/date-picker";
+import { DateRangePickerPage } from "./pages/date-range-picker";
+import { TimeInputPage } from "./pages/time-input";
+import { DateTimePickerPage } from "./pages/date-time-picker";
 import { SearchInputPage } from "./pages/search-input";
 import { ComboboxPage } from "./pages/combobox";
 import { TagInputPage } from "./pages/tag-input";
@@ -118,6 +122,10 @@ export const pages: DocPage[] = [
   c("filter-bar", "Filter bar", "Data", "One row of filters above a table.", FilterBarPage),
   c("pagination", "Pagination", "Data", "Moves through pages of results.", PaginationPage),
   c("search-input", "Search input", "Forms", "Text entry for filtering a list. Escape clears.", SearchInputPage),
+  c("date-picker", "Date picker", "Forms", "One calendar day as a plain YYYY-MM-DD string.", DatePickerPage),
+  c("date-range-picker", "Date range picker", "Forms", "A period of days, with presets beside two months.", DateRangePickerPage),
+  c("time-input", "Time input", "Forms", "A time of day as HH:mm.", TimeInputPage),
+  c("date-time-picker", "Date time picker", "Forms", "An instant, picked as wall-clock time in a chosen zone.", DateTimePickerPage),
   c("combobox", "Combobox", "Forms", "Type to find one or several values in a longer list.", ComboboxPage),
   c("tag-input", "Tag input", "Forms", "Free-form values entered as removable tags.", TagInputPage),
   c("color-input", "Color input", "Forms", "A hex colour with a swatch.", ColorInputPage),
