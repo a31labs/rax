@@ -36,12 +36,12 @@
   :root, [data-mode="light"] {
     color-scheme: light;
     /* colour roles, light */
-    --rax-bg: oklch(0.982 0.004 var(--rax-h));
+    --rax-bg: oklch(0.985 0.003 var(--rax-h));
     --rax-surface: oklch(1 0 0);
-    --rax-surface-2: oklch(0.97 0.005 var(--rax-h));
+    --rax-surface-2: oklch(0.968 0.005 var(--rax-h));
     --rax-surface-3: oklch(0.94 0.007 var(--rax-h));
-    --rax-line: oklch(0.91 0.007 var(--rax-h));
-    --rax-line-strong: oklch(0.83 0.01 var(--rax-h));
+    --rax-line: oklch(0.915 0.006 var(--rax-h));
+    --rax-line-strong: oklch(0.85 0.008 var(--rax-h));
     --rax-edge: oklch(0.6 0.014 var(--rax-h));
     --rax-ink: oklch(0.19 0.02 var(--rax-h));
     --rax-ink-2: oklch(0.4 0.016 var(--rax-h));

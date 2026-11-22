@@ -116,7 +116,9 @@
 }
 @layer components {
   .docs-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
-  .docs-screen__bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .docs-screen__region { width: 160px; }
+  .docs-screen__state { display: flex; align-items: center; gap: 12px; margin-left: auto; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  @media (max-width: 640px) { .docs-screen__state > span[aria-hidden] { display: none; } }
   .docs-screen__split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
   .docs-screen__stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
   .docs-screen__push { margin-right: auto; }

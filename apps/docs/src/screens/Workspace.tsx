@@ -20,6 +20,7 @@ import { Stat, StatGrid } from "@a31labs/rax/stat";
 import { Switch } from "@a31labs/rax/switch";
 import { TabPanel, Tabs } from "@a31labs/rax/tabs";
 import { ToastProvider, useToast } from "@a31labs/rax/toast";
+import { Download, Plus } from "lucide-react";
 import { useState } from "react";
 
 type Status = "Healthy" | "Degraded" | "Failing" | "Paused";
@@ -51,6 +52,7 @@ export const nav = [
   { label: "Settings", href: `${BASE}screens/workspace` },
 ];
 export const sizes = [{ value: "small", label: "Small, 1 vCPU" }, { value: "medium", label: "Medium, 2 vCPU" }, { value: "large", label: "Large, 4 vCPU" }];
+const regions = [{ value: "all", label: "All regions" }, ...["eu-central", "us-east", "ap-south"].map((r) => ({ value: r, label: r }))];
 const views = (["full", "loading", "empty", "error"] as const).map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }));
 type View = (typeof views)[number]["value"];
 export const validateUrl = (x: string) => (/^https?:\/\/\S+$/.test(x) ? undefined : "Enter a full URL, e.g. https://example.com/health");
@@ -59,6 +61,8 @@ function Screen() {
   const toast = useToast();
   const [view, setView] = useState<View>("full");
   const [query, setQuery] = useState("");
+  const [region, setRegion] = useState("all");
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(["worker"]));
   const [tab, setTab] = useState("overview");
   const [del, setDel] = useState(false);
   const [url, setUrl] = useState("https://worker.example.com/health");
@@ -76,19 +80,22 @@ function Screen() {
     <AppShell brand="Workspace" nav={nav} actions={<Avatar name="Ada Lovelace" />}>
       <div className="docs-screen">
         <PageHeader level={2} title="Services" breadcrumbs={[{ label: "Production", href: `${BASE}screens/workspace` }, { label: "Services" }]}
-          actions={<><Button>Export</Button><Button variant="primary">New service</Button></>} />
+          actions={<><Button><Download aria-hidden />Export</Button><Button variant="primary"><Plus aria-hidden />New service</Button></>} />
         <StatGrid>
           <Stat label="Uptime" value="99.94%" />
           <Stat label="Requests, 24 h" value="1,285,300" />
           <Stat label="p95 latency" value="118 ms" />
           <Stat label="Failing services" value="1" />
         </StatGrid>
-        <div className="docs-screen__bar">
-          <FilterBar query={query} onQueryChange={setQuery} placeholder="Filter services" />
-          <SegmentedControl label="Table state" value={view} onValueChange={setView} items={views} />
-        </div>
         <DataTable
-          label="Services" rows={view === "empty" ? [] : ROWS} columns={columns} getRowId={(s) => s.name}
+          toolbar={
+            <FilterBar query={query} onQueryChange={setQuery} placeholder="Filter services">
+              <Select aria-label="Region" value={region} onValueChange={setRegion} items={regions} className="docs-screen__region" />
+              <span className="docs-screen__state"><span aria-hidden>State</span><SegmentedControl label="Table state" value={view} onValueChange={setView} items={views} /></span>
+            </FilterBar>
+          }
+          selectable selected={selected} onSelectedChange={setSelected}
+          label="Services" rows={view === "empty" ? [] : region === "all" ? ROWS : ROWS.filter((r) => r.region === region)} columns={columns} getRowId={(s) => s.name}
           state={view === "loading" ? "loading" : view === "error" ? "error" : "ready"}
           error="Could not load services. The API timed out after 10 seconds." onRetry={() => setView("full")}
           empty={{ title: "No services yet", description: "Services you create appear here with their health and traffic.", action: <Button variant="primary" size="sm">New service</Button> }}

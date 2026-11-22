@@ -41,12 +41,13 @@ function Interactive() {
   const [selected, setSelected] = useState(() => new Set(["worker"]));
   return (
     <div className="docs-stack docs-stack--fill">
-      <div className="docs-screen__bar">
-        <FilterBar query={query} onQueryChange={setQuery} placeholder="Filter services" />
-        <SegmentedControl label="Table state" value={view} onValueChange={setView} items={views} />
-      </div>
       <DataTable
         {...base}
+        toolbar={
+          <FilterBar query={query} onQueryChange={setQuery} placeholder="Filter services">
+            <span className="docs-screen__state"><span aria-hidden>State</span><SegmentedControl label="Table state" value={view} onValueChange={setView} items={views} /></span>
+          </FilterBar>
+        }
         rows={view === "empty" ? [] : services}
         state={view === "loading" ? "loading" : view === "error" ? "error" : "ready"}
         error="Could not load services. The API timed out after 10 seconds."

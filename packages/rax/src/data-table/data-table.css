@@ -2,10 +2,10 @@
   /* shrink inside grid/flex parents so the table scrolls, not the page */
   .rax-data-table { min-width: 0; }
   .rax-table-scroll { overflow-x: auto; }
+  .rax-data-table__toolbar { padding: 12px var(--rax-cell-px); border-bottom: 1px solid var(--rax-line); }
   .rax-table { width: 100%; border-collapse: collapse; font-size: var(--rax-fs); color: var(--rax-ink); }
   .rax-table th, .rax-table td { height: var(--rax-row-h); padding: 0 var(--rax-cell-px); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rax-line); }
-  .rax-table thead th { border-bottom-color: var(--rax-line-strong); }
-  .rax-table th { background: var(--rax-surface); font-size: var(--rax-fs-sm); font-weight: 600; color: var(--rax-ink-2); }
+  .rax-table th { background: var(--rax-surface-2); font-size: var(--rax-fs-sm); font-weight: 600; color: var(--rax-ink-2); }
   .rax-table--rules :is(th, td) + :is(th, td) { border-left: 1px solid var(--rax-line); }
   .rax-table .rax-num { text-align: right; font-variant-numeric: tabular-nums; }
   .rax-table tbody tr { transition: background-color 100ms ease; }

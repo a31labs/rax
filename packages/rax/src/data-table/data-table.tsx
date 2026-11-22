@@ -62,6 +62,8 @@ export type DataTableProps<Row> = {
   rowHref?: (row: Row) => string | undefined;
   /** Client-side navigation for plain clicks (e.g. a router's push). Default: `location.assign`. */
   onRowNavigate?: (href: string, row: Row) => void;
+  /** A row inside the panel above the table, for FilterBar and view controls. */
+  toolbar?: ReactNode;
 } & Omit<PanelProps, "children" | "footer" | "flush">;
 
 const features = tableFeatures({
@@ -96,7 +98,7 @@ export const safeHref = (href: string | undefined) => {
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
   globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label,
-  resizable, storageKey, rowHref, onRowNavigate, actions, className, ...rest
+  resizable, storageKey, rowHref, onRowNavigate, toolbar, actions, className, ...rest
 }: DataTableProps<Row>) {
   const [layout, setLayout] = useTableLayout(storageKey);
   const [drag, setDrag] = useState<{ id: string; width: number } | null>(null);
@@ -279,6 +281,7 @@ export function DataTable<Row extends RowData>({
   );
   return (
     <Panel {...rest} actions={actions} flush data-density={density} className={cx("rax-data-table", className)}>
+      {toolbar != null && <div className="rax-data-table__toolbar">{toolbar}</div>}
       <div className="rax-table-scroll">
         <table aria-label={label} aria-busy={state === "loading" || undefined} style={fixed ? { width: `max(100%, ${total}px)` } : undefined}
           className={cx("rax-table", columnRules && "rax-table--rules", fixed && "rax-table--fixed")}>

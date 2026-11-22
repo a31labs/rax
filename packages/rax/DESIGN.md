@@ -269,7 +269,7 @@ Props: `brand`, `nav` (`{ label, href, current, attrs }`), `actions`, children, 
 Props: `title`, `breadcrumbs`, `actions`. Title 24px weight 700, actions aligned to the title baseline on the right.
 
 #### Panel, `@a31labs/rax/panel`
-Props: `title`, `description`, `actions`, `footer`, `flush`. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on the surface, divided from the body by `line`; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
+Props: `title`, `description`, `actions`, `footer`, `flush`. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
 
 #### Stat and StatGrid, `@a31labs/rax/stat`
 `Stat` takes `label` and `value`; `StatGrid` lays cells in a panel divided by `line`. Label 14px ink-2, value 24px 700 tabular.
@@ -289,13 +289,13 @@ Props: `page` (0-based, like DataTable's `manual.page`; the label shows "Page 1 
 #### DataTable, `@a31labs/rax/data-table`
 The only component that depends on `@tanstack/react-table` (v9); it is reachable only through this subpath.
 
-Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density` (unset by default, so the table inherits the surrounding density), `manual`, `resizable`, `storageKey`, `rowHref`, `onRowNavigate`, plus Panel props (`title`, `description`, `actions`).
+Props: `rows`, `columns`, `getRowId`, `label` (accessible name), `state` (`ready` | `loading` | `error`), `error`, `onRetry`, `empty` (`{ title, description, action }`), `selectable` with `selected` and `onSelectedChange` (a `Set` of row ids), `globalFilter` and `filterFn`, `pageSize` (default 25), `columnRules` (default off), `density` (unset by default, so the table inherits the surrounding density), `manual`, `resizable`, `storageKey`, `rowHref`, `onRowNavigate`, `toolbar` (a row inside the panel above the table, on the surface, for FilterBar and view controls), plus Panel props (`title`, `description`, `actions`).
 
 A column is `{ id, header, cell, sortValue, numeric, subtitle, firstSort, hideable, defaultHidden }`. A `sortValue` makes the column sortable; `firstSort: "desc"` makes the first click sort descending (dates, counts); empty values (`null` or `undefined`) sort last in both directions and render `–` in `--rax-ink-3`. `numeric` right-aligns with tabular figures. `subtitle` (first column only) renders on the same line in ink-2 at 14px.
 
 - Client-side by default: sorting, filtering and paging happen in the browser. The default filter searches columns that have a `sortValue`.
 - `manual` hands sorting, paging and totals to the app for server-loaded data: `{ sort, onSortChange, page (0-based), pageCount, onPageChange, total }`. Filtering is then owned by the app, for example through FilterBar.
-- Header row on the surface with a `line-strong` rule below, 14px, weight 600, ink-2. Rows `--rax-row-h`, divided by `line`, hover surface-2, selected rows accent-soft with a 3px accent edge on the left. Sortable headers are buttons with `aria-sort` and a direction caret.
+- Header row surface-2, 14px, weight 600, ink-2. Rows `--rax-row-h`, divided by `line`, hover surface-2, selected rows accent-soft with a 3px accent edge on the left. Sortable headers are buttons with `aria-sort` and a direction caret.
 - Selection: a header checkbox selects every row matching the filter across pages (current page only in manual mode). The footer counts selected rows including filtered-out ones ("3 selected, 2 hidden by filter"). In manual mode it counts every id in `selected`, including rows on other server pages. Row checkbox names come from the first column's `sortValue`, falling back to the row id.
 - Built-in states: loading (skeleton rows), empty (EmptyState), error (Alert with retry).
 - Columns menu: when any column is `hideable`, a columns icon button (named "Columns") at the end of the header row lists those columns as checkboxes, plus "Reset columns" once the layout differs from the defaults. `defaultHidden` columns start hidden. The first column can never be hidden. Hidden columns still take part in filtering and keep their sort.

@@ -258,3 +258,10 @@ test("rowHref only accepts http(s) and relative URLs", async () => {
   await userEvent.click(within(row).getAllByRole("cell")[1]!);
   expect(nav).not.toHaveBeenCalled();
 });
+
+test("toolbar renders inside the panel, above the table", () => {
+  const { container } = render(<DataTable label="S" rows={[]} columns={[]} getRowId={() => ""} toolbar={<button type="button">Filter</button>} />);
+  const bar = container.querySelector(".rax-data-table__toolbar")!;
+  expect(bar).toContainElement(screen.getByRole("button", { name: "Filter" }));
+  expect(bar.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
