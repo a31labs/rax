@@ -135,7 +135,7 @@
 .docs-swatch { display: block; width: 48px; height: 24px; border: 1px solid var(--rax-edge); border-radius: var(--rax-r-badge); }
 
 @layer components {
-  .docs-wide { width: 100%; min-width: 0; }
+  .docs-fill { width: 100%; min-width: 0; }
   .docs-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; width: 100%; min-width: 0; }
   .docs-gallery figure { margin: 0; min-width: 0; }
   .docs-gallery figcaption { margin-bottom: 8px; color: var(--rax-ink-2); font-size: var(--rax-fs-sm); }

@@ -20,7 +20,7 @@ const Radial = ({ value, height = 200 }: { value: number; height?: number }) => 
 export function RadialChartPage() {
   return (
     <ComponentPage
-      inUse={<Panel title="Request quota" description="November" className="docs-wide"><Radial value={72} height={240} /></Panel>}
+      inUse={<Panel title="Request quota" description="November" className="docs-fill"><Radial value={72} height={240} /></Panel>}
       variants={<div className="docs-gallery"><figure><figcaption>Low</figcaption><Radial value={18} /></figure><figure><figcaption>Nearly full</figcaption><Radial value={94} /></figure></div>}
       code={`<ChartContainer config={{ used: { label: "Used" } }} label="Monthly request quota, 72% used">
   <RadialBarChart data={[{ used: 72 }]} innerRadius="70%" startAngle={90} endAngle={-270}>

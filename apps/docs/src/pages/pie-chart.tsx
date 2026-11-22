@@ -12,7 +12,7 @@ function Donut({ inner, height = 240, center }: { inner: number; height?: number
       <ChartContainer config={errorConfig} label="Errors by service" height={height}>
         <PieChart>
           <ChartTooltip />
-          <ChartLegend itemSorter={null} />
+          <ChartLegend />
           <Pie isAnimationActive={false} data={errorShare} dataKey="errors" nameKey="service" innerRadius={inner} outerRadius="85%" {...slice}>
             {errorShare.map((s) => <Cell key={s.service} fill={chartVar(s.service)} />)}
           </Pie>
@@ -26,12 +26,12 @@ function Donut({ inner, height = 240, center }: { inner: number; height?: number
 export function PieChartPage() {
   return (
     <ComponentPage
-      inUse={<Panel title="Errors by service" description="Last 24 hours" className="docs-wide"><Donut inner={64} center /></Panel>}
+      inUse={<Panel title="Errors by service" description="Last 24 hours" className="docs-fill"><Donut inner={64} center /></Panel>}
       variants={<div className="docs-gallery"><figure><figcaption>Pie</figcaption><Donut inner={0} height={220} /></figure></div>}
       code={`<ChartContainer config={config} label="Errors by service">
   <PieChart>
     <ChartTooltip />
-    <ChartLegend itemSorter={null} />
+    <ChartLegend />
     <Pie isAnimationActive={false} data={data} dataKey="errors" nameKey="service" innerRadius={64} stroke="var(--rax-surface)" strokeWidth={2}>
       {data.map((s) => <Cell key={s.service} fill={chartVar(s.service)} />)}
     </Pie>

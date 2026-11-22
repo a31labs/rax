@@ -89,7 +89,7 @@ export function AnalyticsScreen() {
           <ChartContainer config={regionConfig} label="Traffic by region" height={220}>
             <PieChart>
               <ChartTooltip />
-              <ChartLegend itemSorter={null} />
+              <ChartLegend />
               <Pie isAnimationActive={false} data={regions} dataKey="share" nameKey="region" innerRadius={52} outerRadius="85%" stroke="var(--rax-surface)" strokeWidth={2}>
                 {regions.map((r) => <Cell key={r.region} fill={chartVar(r.region)} />)}
               </Pie>

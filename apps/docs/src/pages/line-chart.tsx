@@ -19,7 +19,7 @@ export function LineChartPage() {
   return (
     <ComponentPage
       inUse={
-        <Panel title="Cache hits" description="Last 30 days" className="docs-wide">
+        <Panel title="Cache hits" description="Last 30 days" className="docs-fill">
           <ChartContainer config={config} label="Requests and cached requests per day, last 30 days">
             <LineChart data={data}>
               {axes}

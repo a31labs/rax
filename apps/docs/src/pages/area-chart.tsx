@@ -17,7 +17,7 @@ export function AreaChartPage() {
   return (
     <ComponentPage
       inUse={
-        <Panel title="Requests" description="Last 30 days" className="docs-wide">
+        <Panel title="Requests" description="Last 30 days" className="docs-fill">
           <ChartContainer config={trafficConfig} label="Requests per day, last 30 days">
             <AreaChart data={thirty}>
               {axes}

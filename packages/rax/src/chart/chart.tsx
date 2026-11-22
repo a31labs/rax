@@ -84,8 +84,9 @@ export function ChartTooltipContent({ active, payload, label, formatter, hideLab
   );
 }
 
+// a constant sort key keeps the drawing order (the default sorts by name)
 export function ChartTooltip(props: ComponentProps<typeof Tooltip>) {
-  return <Tooltip content={<ChartTooltipContent />} isAnimationActive={false} {...props} />;
+  return <Tooltip content={<ChartTooltipContent />} isAnimationActive={false} itemSorter={() => 0} {...props} />;
 }
 
 export type ChartLegendContentProps = { payload?: readonly LegendPayload[] };
@@ -109,5 +110,6 @@ export function ChartLegendContent({ payload }: ChartLegendContentProps) {
 }
 
 export function ChartLegend(props: ComponentProps<typeof Legend>) {
-  return <Legend content={<ChartLegendContent />} {...props} />;
+  // itemSorter null: items follow the drawing order instead of alphabetical
+  return <Legend content={<ChartLegendContent />} itemSorter={null} {...props} />;
 }

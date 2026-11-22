@@ -14,7 +14,7 @@ export function BarChartPage() {
   return (
     <ComponentPage
       inUse={
-        <Panel title="Deploys" description="This week" className="docs-wide">
+        <Panel title="Deploys" description="This week" className="docs-fill">
           <ChartContainer config={{ deploys: { label: "Deploys" } }} label="Deploys per weekday">
             <BarChart data={weekdays}>
               {grid}{x}{y}

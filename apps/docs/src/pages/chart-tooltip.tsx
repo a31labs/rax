@@ -8,7 +8,7 @@ export function ChartTooltipPage() {
   return (
     <ComponentPage
       inUse={
-        <Panel title="Deploys" description="Hover or focus a bar" className="docs-wide">
+        <Panel title="Deploys" description="Hover or focus a bar" className="docs-fill">
           <ChartContainer config={deployConfig} label="Deploys and rollbacks per weekday">
             <BarChart data={weekdays} accessibilityLayer>
               <CartesianGrid vertical={false} />
