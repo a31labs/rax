@@ -1,4 +1,4 @@
-import { type ComponentProps, type MouseEvent, useId } from "react";
+import { type ComponentProps, type MouseEvent, type ReactNode, useId } from "react";
 import { cx } from "../lib/cx";
 import { Spinner } from "../spinner";
 
@@ -31,4 +31,23 @@ export function Button({ variant = "secondary", tone = "accent", size = "default
       {loading ? <><span id={labelId} className="rax-btn__label">{children}</span><Spinner className="rax-btn__spinner" /></> : children}
     </button>
   );
+}
+
+export type ButtonLinkRenderProps = { href: string; className: string; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "className" | "children">;
+export type ButtonLinkProps = Pick<ButtonProps, "variant" | "tone" | "size"> & {
+  href: string;
+  /** Plugs in the router's link (e.g. react-router's Link); the default is a plain `<a>`. */
+  renderLink?: (p: ButtonLinkRenderProps) => ReactNode;
+} & Omit<ComponentProps<"a">, "href">;
+
+const defaultLink = ({ children, ...p }: ButtonLinkRenderProps) => <a {...p}>{children}</a>;
+
+/** Navigation that looks like a Button: a real link (new tab, middle click), styled like Button. */
+export function ButtonLink({ variant = "secondary", tone = "accent", size = "default", href, renderLink = defaultLink, className, children, ...rest }: ButtonLinkProps) {
+  return renderLink({
+    ...rest,
+    href,
+    className: cx("rax-btn", `rax-btn--${variant}`, tone !== "accent" && `rax-btn--tone-${tone}`, size === "sm" && "rax-btn--sm", className),
+    children,
+  });
 }

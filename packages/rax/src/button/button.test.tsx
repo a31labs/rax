@@ -69,3 +69,13 @@ test("the accent tone adds no modifier", () => {
   render(<Button variant="outline">Go</Button>);
   expect(screen.getByRole("button", { name: "Go" }).className).not.toMatch(/tone/);
 });
+
+test("ButtonLink is a real link with button classes, renderLink plugs in a router link", async () => {
+  const { ButtonLink } = await import("./button");
+  const { getByRole, rerender } = render(<ButtonLink href="/x" variant="primary" size="sm">Open</ButtonLink>);
+  const a = getByRole("link", { name: "Open" });
+  expect(a).toHaveAttribute("href", "/x");
+  expect(a).toHaveClass("rax-btn", "rax-btn--primary", "rax-btn--sm");
+  rerender(<ButtonLink href="/y" renderLink={({ href, children, ...p }) => <a data-router="" href={href} {...p}>{children}</a>}>Go</ButtonLink>);
+  expect(getByRole("link", { name: "Go" })).toHaveAttribute("data-router");
+});

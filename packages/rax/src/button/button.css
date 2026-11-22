@@ -4,7 +4,7 @@
     height: var(--rax-h-ctl); padding: 0 var(--rax-px-ctl);
     border: 1px solid transparent; border-radius: var(--rax-r-ctl);
     font: inherit; font-size: var(--rax-fs); font-weight: 600; line-height: 1; white-space: nowrap;
-    cursor: pointer; user-select: none;
+    cursor: pointer; user-select: none; text-decoration: none;
     transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
   }
   .rax-btn svg { width: 16px; height: 16px; flex: none; }
