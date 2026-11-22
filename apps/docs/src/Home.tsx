@@ -1,4 +1,5 @@
 import { InstallCommand } from "./InstallCommand";
+import { href, pages } from "./registry";
 import { AppShell } from "@a31labs/rax/app-shell";
 import { Avatar } from "@a31labs/rax/avatar";
 import { Badge } from "@a31labs/rax/badge";
@@ -135,7 +136,7 @@ export function Home() {
           <h1>Calm components for data&#8209;heavy apps.</h1>
           <p>Rax is a small React 19 system with flat surfaces, strong contrast and one accent you choose, in light and dark.</p>
           <div className="docs-hero__actions">
-            <a className="rax-btn rax-btn--primary" href="#/components/button">Browse components</a>
+            <a className="rax-btn rax-btn--primary" href={href(pages[0]!)}>Browse components</a>
             <InstallCommand className="docs-hero__install" pkg="@a31labs/rax" />
           </div>
         </section>

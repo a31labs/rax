@@ -7,47 +7,88 @@ import { useEffect, useState } from "react";
 import { HeaderControls } from "./controls/HeaderControls";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./controls/settings";
 import { Home } from "./Home";
-import { type DocPage, GROUPS, href, pages, resolve, SECTIONS } from "./registry";
+import { applyHead } from "./head";
+import { BASE, type DocPage, GROUPS, href, pages, resolve, type Route, SECTIONS } from "./registry";
 
-function useRoute() {
-  const read = () => {
-    const r = resolve(location.hash);
-    if (r.redirect) history.replaceState(null, "", r.redirect);
-    return r.page;
-  };
-  const [page, setPage] = useState(read);
-  useEffect(() => {
-    const on = () => { setPage(read()); scrollTo(0, 0); };
-    addEventListener("hashchange", on);
-    return () => removeEventListener("hashchange", on);
-  }, []);
-  return page;
+function current(): Route {
+  const r = resolve(location.pathname, location.hash);
+  if (r.redirect) history.replaceState(null, "", r.redirect + location.search);
+  return r;
 }
 
-export function App() {
+/** Client-side navigation to a path under BASE. */
+export function navigate(to: string) {
+  history.pushState(null, "", to);
+  scrollTo(0, 0);
+  dispatchEvent(new PopStateEvent("popstate"));
+}
+
+// plain left clicks on same-origin path links stay in the app; hash links and modified clicks keep browser behaviour
+function onClick(e: MouseEvent) {
+  const a = (e.target as Element | null)?.closest?.("a");
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !a || a.target || a.hasAttribute("download")) return;
+  if (a.origin !== location.origin || !a.getAttribute("href")?.startsWith(BASE) || /\.(md|txt|xml|png|svg)$/.test(a.pathname)) return;
+  e.preventDefault();
+  navigate(a.pathname + a.search + a.hash);
+}
+
+function useRoute(initial?: Route) {
+  const [route, setRoute] = useState<Route>(() => initial ?? current());
+  useEffect(() => {
+    const on = () => setRoute(current());
+    const onHash = () => { if (location.hash.startsWith("#/")) on(); };
+    addEventListener("popstate", on);
+    addEventListener("hashchange", onHash);
+    document.addEventListener("click", onClick);
+    return () => { removeEventListener("popstate", on); removeEventListener("hashchange", onHash); document.removeEventListener("click", onClick); };
+  }, []);
+  return route;
+}
+
+/** The docs app. `route` is given when prerendering; in the browser the route comes from the location. */
+export function App({ route: initial }: { route?: Route }) {
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
-  const page = useRoute();
+  const route = useRoute(initial);
+  const { page } = route;
   useEffect(() => { applySettings(settings); saveSettings(settings); }, [settings]);
-  useEffect(() => { document.title = page ? `${page.title} · Rax` : "Rax"; }, [page]);
+  useEffect(() => applyHead(route), [route]);
+  const first = (id: string) => pages.find((p) => p.section === id)!;
   return (
-    <AppShell
-      className="docs-app"
-      brand={<a className="docs-brand" href="#/"><span className="docs-brand__mark" aria-hidden />Rax</a>}
-      nav={SECTIONS.map((s) => ({ label: s.label, href: `#/${s.id}`, current: page?.section === s.id }))}
-      actions={
-        <>
-          <span className="docs-sectionmenu">
-            <Menu
-              trigger={<IconButton variant="ghost" label="Sections" icon={<MenuIcon size={18} aria-hidden />} />}
-              items={SECTIONS.map((s) => ({ label: s.label, onSelect: () => { location.hash = `/${s.id}`; } }))}
-            />
-          </span>
-          <HeaderControls settings={settings} onChange={setSettings} />
-        </>
-      }
-    >
-      {page ? <PageView page={page} /> : <Home />}
-    </AppShell>
+    <>
+      <a className="docs-skip" href="#content">Skip to content</a>
+      <AppShell
+        className="docs-app"
+        brand={<a className="docs-brand" href={href(null)}><span className="docs-brand__mark" aria-hidden />Rax</a>}
+        nav={SECTIONS.map((s) => ({ label: s.label, href: href(first(s.id)), current: page?.section === s.id }))}
+        actions={
+          <>
+            <span className="docs-sectionmenu">
+              <Menu
+                trigger={<IconButton variant="ghost" label="Sections" icon={<MenuIcon size={18} aria-hidden />} />}
+                items={SECTIONS.map((s) => ({ label: s.label, onSelect: () => navigate(href(first(s.id))) }))}
+              />
+            </span>
+            <HeaderControls settings={settings} onChange={setSettings} />
+          </>
+        }
+      >
+        <div id="content" tabIndex={-1} className="docs-main">
+          {route.notFound ? <NotFound /> : page ? <PageView page={page} /> : <Home />}
+        </div>
+      </AppShell>
+    </>
+  );
+}
+
+export function NotFound() {
+  return (
+    <div className="docs-wide">
+      <header className="docs-head">
+        <h1>Page not found</h1>
+        <p>This page does not exist, or it has moved.</p>
+      </header>
+      <p><a className="rax-btn rax-btn--primary" href={href(pages[0]!)}>Browse components</a></p>
+    </div>
   );
 }
 
@@ -76,7 +117,7 @@ export function PageView({ page }: { page: DocPage }) {
       <h1>{page.title}</h1>
       {page.description && <p>{page.description}</p>}
       {page.section === "screens" && (
-        <SegmentedControl label="Screen" value={page.slug} onValueChange={(v) => { location.hash = `/screens/${v}`; }} items={screens.map((p) => ({ value: p.slug, label: p.title }))} />
+        <SegmentedControl label="Screen" value={page.slug} onValueChange={(v) => navigate(href(screens.find((p) => p.slug === v)!))} items={screens.map((p) => ({ value: p.slug, label: p.title }))} />
       )}
     </header>
   );

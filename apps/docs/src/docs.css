@@ -2,6 +2,9 @@
   /* shell: the docs are an AppShell themselves */
   .docs-app > .rax-shell__bar { position: sticky; top: 0; z-index: 40; padding: 0 24px; }
   .docs-app > .rax-shell__main { padding: 0; }
+  .docs-main:focus { outline: none; }
+  .docs-skip { position: absolute; left: 8px; top: -100px; z-index: 50; padding: 8px 12px; border-radius: var(--rax-r-badge); background: var(--rax-surface); color: var(--rax-ink); }
+  .docs-skip:focus { top: 8px; }
   .docs-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--rax-ink); text-decoration: none; font-weight: 700; font-size: var(--rax-fs-h); }
   .docs-brand__mark { width: 14px; height: 14px; border-radius: var(--rax-r-badge); background: var(--rax-accent); }
   .docs-dot { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--rax-accent); }

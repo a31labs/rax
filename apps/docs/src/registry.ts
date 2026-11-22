@@ -79,8 +79,8 @@ export type Section = (typeof SECTIONS)[number]["id"];
 export const GROUPS = ["Actions", "Forms", "Display", "Navigation", "Layout", "Overlays", "Data", "Charts"] as const;
 export type Group = (typeof GROUPS)[number];
 
-type Base = { slug: string; title: string; Component: ComponentType };
-export type DocPage = Base & ({ section: "components"; group: Group; description: string } | { section: "screens" | "foundations"; description?: string });
+type Base = { slug: string; title: string; description: string; Component: ComponentType };
+export type DocPage = Base & ({ section: "components"; group: Group } | { section: "screens" | "foundations" });
 
 // A new component needs one entry here and one file in pages/. The sidebar sorts by GROUPS, then by this order.
 const c = (slug: string, title: string, group: Group, description: string, Component: ComponentType): DocPage => ({ section: "components", slug, title, group, description, Component });
@@ -165,22 +165,33 @@ const OLD: Record<string, string> = {
   inputs: "components/search-input", disclosure: "components/accordion", "data-display": "components/progress", collections: "components/tile-group",
 };
 
-export const href = (p: DocPage) => `#/${p.section}/${p.slug}`;
+/** The site root, with a trailing slash (DOCS_BASE at build time). */
+export const BASE = import.meta.env.BASE_URL;
+/** Route of a page relative to BASE; "" is the start page. */
+export const routeOf = (p: DocPage | null) => (p ? `${p.section}/${p.slug}` : "");
+export const href = (p: DocPage | null) => BASE + routeOf(p);
+/** Every prerendered route: the start page, then each page. */
+export const routes = [null, ...pages];
 
-/** Maps a location hash to a page (null is the start page), or to a redirect for old and partial routes. */
-export function resolve(hash: string): { page: DocPage | null; redirect?: string } {
+export type Route = { page: DocPage | null; notFound?: boolean };
+
+/** Maps an old hash route (#/<section>/<slug> or the flat #/<slug>) to a page. */
+function legacy(hash: string): DocPage | null {
   const [sec, slug] = hash.replace(/^#\/?/, "").split(/[?#]/)[0]!.split("/");
+  if (!sec) return null;
+  const find = (r: string | undefined) => pages.find((p) => routeOf(p) === r);
+  if (SECTIONS.some((s) => s.id === sec)) return find(`${sec}/${slug}`) ?? find(OLD[`${sec}/${slug}`]) ?? pages.find((p) => p.section === sec)!;
+  return find(OLD[sec] ?? pages.find((p) => p.slug === sec)?.section + "/" + sec) ?? null;
+}
+
+/** Maps a location to a page (null is the start page), a 404, or a redirect for old hash routes and section roots. */
+export function resolve(pathname: string, hash = ""): Route & { redirect?: string } {
+  if (hash.startsWith("#/")) { const page = legacy(hash); return { page, redirect: href(page) }; }
+  if (!(pathname + "/").startsWith(BASE)) return { page: null, notFound: true };
+  const [sec, slug, ...rest] = pathname.slice(BASE.length).replace(/(^|\/)index\.html$/, "").split("/").filter(Boolean);
   if (!sec) return { page: null };
-  const section = SECTIONS.find((s) => s.id === sec);
-  if (section) {
-    const page = pages.find((p) => p.section === section.id && p.slug === slug);
-    if (page) return { page };
-    const gone = OLD[`${sec}/${slug}`];
-    if (gone) return { page: pages.find((p) => `${p.section}/${p.slug}` === gone)!, redirect: `#/${gone}` };
-    const first = pages.find((p) => p.section === section.id)!;
-    return { page: first, redirect: href(first) };
-  }
-  const moved = OLD[sec] ?? pages.find((p) => p.slug === sec)?.section + "/" + sec;
-  const page = pages.find((p) => `${p.section}/${p.slug}` === moved);
-  return page ? { page, redirect: href(page) } : { page: null, redirect: "#/" };
+  const page = pages.find((p) => p.section === sec && p.slug === slug);
+  if (page && !rest.length) return { page };
+  const first = !slug && pages.find((p) => p.section === sec);
+  return first ? { page: first, redirect: href(first) } : { page: null, notFound: true };
 }
