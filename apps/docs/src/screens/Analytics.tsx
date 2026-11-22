@@ -1,4 +1,7 @@
+import { AppShell } from "@a31labs/rax/app-shell";
+import { Avatar } from "@a31labs/rax/avatar";
 import { type Column, DataTable } from "@a31labs/rax/data-table";
+import { nav } from "./Workspace";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartLegend, ChartTooltip, chartVar } from "@a31labs/rax/chart";
 import { PageHeader } from "@a31labs/rax/page-header";
@@ -45,7 +48,7 @@ const trafficConfig = { requests: { label: "Requests" } };
 const serviceConfig = { requests: { label: "Requests" } };
 const regionConfig = Object.fromEntries(regions.map((r) => [r.region, { label: r.region }]));
 
-export function AnalyticsScreen() {
+function Overview() {
   const [range, setRange] = useState<Range>("30");
   const [custom, setCustom] = useState<{ from: string; to: string } | null>({ from: "2026-11-01", to: "2026-11-14" });
   const all = traffic(DATA_DAYS);
@@ -121,5 +124,13 @@ export function AnalyticsScreen() {
       </div>
       <DataTable icon={<Route />} iconTone="accent-2" label={`Top endpoints, ${what}`} title={`Top endpoints, ${what}`} rows={rows} columns={columns} getRowId={(e) => e.path} />
     </div>
+  );
+}
+
+export function AnalyticsScreen() {
+  return (
+    <AppShell brand="Workspace" nav={nav.map((n) => ({ ...n, current: n.label === "Analytics" }))} actions={<Avatar name="Ada Lovelace" />}>
+      <Overview />
+    </AppShell>
   );
 }

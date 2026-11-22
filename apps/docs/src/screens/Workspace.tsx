@@ -47,6 +47,7 @@ export const columns: Column<Row>[] = [
 ];
 export const nav = [
   { label: "Services", href: `${BASE}screens/workspace`, current: true },
+  { label: "Analytics", href: `${BASE}screens/analytics` },
   { label: "Deployments", href: `${BASE}screens/workspace` },
   { label: "Secrets", href: `${BASE}screens/workspace` },
   { label: "Settings", href: `${BASE}screens/workspace` },

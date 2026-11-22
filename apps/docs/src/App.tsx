@@ -1,4 +1,5 @@
 import { AppShell } from "@a31labs/rax/app-shell";
+import { ScreenFrame } from "./ScreenFrame";
 import { Button } from "@a31labs/rax/button";
 import { IconButton } from "@a31labs/rax/icon-button";
 import { Menu } from "@a31labs/rax/menu";
@@ -145,16 +146,15 @@ export function PageView({ page }: { page: DocPage }) {
     <header className="docs-head">
       <h1>{page.title}</h1>
       {page.description && <p>{page.description}</p>}
-      {page.section === "screens" && (
-        <SegmentedControl label="Screen" value={page.slug} onValueChange={(v) => navigate(href(screens.find((p) => p.slug === v)!))} items={screens.map((p) => ({ value: p.slug, label: p.title }))} />
-      )}
     </header>
   );
   if (page.section === "screens") {
     return (
       <div className="docs-wide">
         {head}
-        <page.Component key={page.slug} />
+        <ScreenFrame bar={<SegmentedControl label="Screen" value={page.slug} onValueChange={(v) => navigate(href(screens.find((p) => p.slug === v)!))} items={screens.map((p) => ({ value: p.slug, label: p.title }))} />}>
+          <page.Component key={page.slug} />
+        </ScreenFrame>
       </div>
     );
   }
