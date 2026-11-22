@@ -56,6 +56,13 @@ test("DST: a skipped time moves past the gap, a repeated time takes the earlier 
   expect(zonedInstant("2026-10-25", "01:59", "Europe/Vienna")!.toISOString()).toBe("2026-10-24T23:59:00.000Z");
 });
 
+test("DST of other sizes: Troll (2 h) and Lord Howe (30 min) repeated times take the earlier instant", () => {
+  // Troll 2026-10-25 03:00 +02 → 01:00 +00; 02:30 at +02 is 00:30Z, at +00 is 02:30Z
+  expect(zonedInstant("2026-10-25", "02:30", "Antarctica/Troll")!.toISOString()).toBe("2026-10-25T00:30:00.000Z");
+  // Lord Howe 2026-04-05 02:00 +11 → 01:30 +10:30; 01:45 at +11 is 14:45Z the day before, at +10:30 is 15:15Z
+  expect(zonedInstant("2026-04-05", "01:45", "Australia/Lord_Howe")!.toISOString()).toBe("2026-04-04T14:45:00.000Z");
+});
+
 test("zonedInstant rejects bad input", () => {
   expect(zonedInstant("2026-02-30", "09:00", "Europe/Vienna")).toBeNull();
   expect(zonedInstant("2026-03-01", "24:00", "Europe/Vienna")).toBeNull();

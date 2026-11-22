@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
-import { Calendar, type PickerBaseProps, PickerShell } from "./date-picker";
+import { Calendar, type PickerBaseProps, pickerLabels, PickerShell, useHydrated } from "./date-picker";
 import { addDays, formatPlainDate, parsePlainDate, todayIn } from "./plain-date";
 
 export type PlainRange = { from: string; to: string };
@@ -29,8 +29,10 @@ export type DateRangePickerProps = {
 } & PickerBaseProps;
 
 /** `name` posts two fields, `<name>_from` and `<name>_to`. */
-export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESETS, months, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, ...rest }: DateRangePickerProps) {
-  const [open, setOpen] = useState(!!defaultOpen);
+export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESETS, months, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DateRangePickerProps) {
+  const l = pickerLabels({ clear: "Clear range", popup: "Choose date range" }, labels);
+  const hydrated = useHydrated();
+  const [open, setOpen] = useState(!!defaultOpen && !rest.readOnly && !rest.disabled);
   const from = parsePlainDate(value?.from), to = parsePlainDate(value?.to);
   const valid = from && to && from <= to ? { from, to } : null;
   const [draft, setDraft] = useState<DateRange | undefined>();
@@ -40,19 +42,19 @@ export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESET
   const day = parsePlainDate(today) ? today! : todayIn();
   return (
     <PickerShell {...rest} open={open} onOpenChange={onOpenChange}
-      text={valid && new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).formatRange(valid.from, valid.to)}
+      text={valid && (hydrated || locale ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).formatRange(valid.from, valid.to) : `${value!.from} – ${value!.to}`)}
       placeholder={rest.placeholder ?? "Pick a range"}
-      onClear={clearable && !rest.required && valid ? () => onValueChange(null) : undefined} clearLabel="Clear range" popupLabel="Choose date range"
+      onClear={clearable && !rest.required && valid ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name: name && `${name}_from`, value: valid ? value!.from : "" }, { name: name && `${name}_to`, value: valid ? value!.to : "" }]}
       popupClassName="rax-date__popup--range">
       {presets.length > 0 && (
-        <ul className="rax-date__presets" aria-label="Presets">
+        <ul className="rax-date__presets" aria-label={l.presets}>
           {presets.map((p) => (
             <li key={p.label}><button type="button" className="rax-date__preset" onClick={() => emit(p.range(day))}>{p.label}</button></li>
           ))}
         </ul>
       )}
-      <Calendar mode="range" resetOnSelect excludeDisabled selected={draft ?? valid ?? undefined}
+      <Calendar navLabel={l.nav} mode="range" resetOnSelect excludeDisabled selected={draft ?? valid ?? undefined}
         numberOfMonths={months ?? (narrow ? 1 : 2)} defaultMonth={valid?.from ?? parsePlainDate(day) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={today} min={min} max={max}
         onSelect={(r: DateRange | undefined) => {

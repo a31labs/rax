@@ -51,9 +51,11 @@ export function zonedInstant(date: string, time: string, timeZone?: string): Dat
   if (!d || !isTime(time)) return null;
   const zone = zoneOf(timeZone);
   const t = new TZDate(d.getFullYear(), d.getMonth(), d.getDate(), Number(time.slice(0, 2)), Number(time.slice(3)), zone).getTime();
-  // TZDate picks either instant of a repeated hour depending on the system zone; prefer the earlier one if it shows the same wall clock.
-  // ponytail: assumes 1h DST shifts; zones with 30 min shifts (Lord Howe) keep TZDate's pick.
-  const earlier = new Date(t - 3_600_000);
-  const same = zonedParts(earlier, zone);
-  return same.date === date && same.time === time ? earlier : new Date(t);
+  // TZDate picks either instant of a repeated time depending on the system zone. Probe earlier instants (largest shift first,
+  // so the first hit is the earliest) and keep one Intl shows at the same wall clock; covers 30 min, 1 h and 2 h shifts.
+  for (const min of [120, 60, 30]) {
+    const earlier = new Date(t - min * 60_000), p = zonedParts(earlier, zone);
+    if (p.date === date && p.time === time) return earlier;
+  }
+  return new Date(t);
 }

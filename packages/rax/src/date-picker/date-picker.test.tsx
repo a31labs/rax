@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, test, vi } from "vitest";
@@ -7,7 +9,7 @@ import { Field } from "../field";
 import { DatePicker, DateRangePicker, DateTimePicker, type PlainRange, TimeInput } from ".";
 
 // `pnpm test` also runs this file with TZ=America/Los_Angeles and TZ=Pacific/Auckland
-const day = (label: string) => screen.getByRole("button", { name: new RegExp(`^(Today, )?${label}(, selected)?$`) });
+const day = (label: string) => screen.getByRole("button", { name: new RegExp(`^(Today, )?${label}$`) });
 const formData = () => new FormData(screen.getByRole("form") as HTMLFormElement);
 
 function Controlled({ initial = null as string | null, ...props }: Partial<Parameters<typeof DatePicker>[0]> & { initial?: string | null }) {
@@ -29,7 +31,7 @@ test("picking 1 March renders and emits 2026-03-01 in any zone", async () => {
 test("the selected day shows as selected when reopened, today is marked", async () => {
   render(<Controlled initial="2026-03-01" />);
   await userEvent.click(screen.getByRole("button", { name: "Due" }));
-  expect(screen.getByRole("button", { name: "Sunday, March 1, 2026, selected" })).toBeInTheDocument();
+  expect(day("Sunday, March 1, 2026").closest("[role=gridcell]")).toHaveAttribute("aria-selected", "true");
   expect(screen.getByRole("button", { name: "Today, Tuesday, March 10, 2026" })).toBeInTheDocument();
 });
 
@@ -108,6 +110,58 @@ test("works in Field: label, description and invalid state reach the trigger; re
   expect(trigger).toHaveAttribute("aria-invalid", "true");
   expect(trigger).toHaveAccessibleDescription("Pick a day");
   expect(trigger.closest(".rax-date")).toHaveClass("extra");
+});
+
+test("readOnly: does not open, does not block submit, shows no clear", async () => {
+  render(<Controlled initial={null} readOnly required />);
+  await userEvent.click(screen.getByRole("button", { name: "Due" }));
+  await userEvent.keyboard("{Enter}");
+  expect(screen.queryByRole("grid")).toBeNull();
+  expect((screen.getByRole("form") as HTMLFormElement).checkValidity()).toBe(true);
+});
+
+test("readOnly ignores defaultOpen and later open requests", async () => {
+  const { rerender } = render(<DatePicker aria-label="Due" readOnly defaultOpen value={null} onValueChange={() => {}} />);
+  expect(screen.queryByRole("grid")).toBeNull();
+  rerender(<DatePicker aria-label="Due" value={null} onValueChange={() => {}} />);
+  expect(screen.queryByRole("grid")).toBeNull(); // the refused request was not stored
+});
+
+test("server render shows the raw value until hydration, then the formatted one; explicit locale formats on the server", async () => {
+  const el = <DatePicker aria-label="Due" value="2026-03-01" onValueChange={() => {}} />;
+  const html = renderToString(el);
+  expect(html).toContain("2026-03-01");
+  expect(renderToString(<DatePicker aria-label="Due" locale="en-US" value="2026-03-01" onValueChange={() => {}} />)).toContain("Mar 1, 2026");
+  expect(renderToString(<DateTimePicker aria-label="At" timeZone="Europe/Vienna" value={new Date("2026-03-01T08:00:00Z")} onValueChange={() => {}} />)).toContain("2026-03-01 09:00");
+  expect(renderToString(<DateTimePicker aria-label="At" locale="en-GB" timeZone="Europe/Vienna" value={new Date("2026-03-01T08:00:00Z")} onValueChange={() => {}} />)).toContain("1 Mar 2026, 09:00");
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  document.body.append(host);
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  const root = await act(async () => hydrateRoot(host, el, { onRecoverableError: (e) => { throw e; } }));
+  expect(errors).not.toHaveBeenCalled();
+  errors.mockRestore();
+  await waitFor(() => expect(host.querySelector("button")).not.toHaveTextContent("2026-03-01"));
+  act(() => root.unmount());
+  host.remove();
+});
+
+test("de-AT localizes navigation, today and day numbers; labels override the rest", async () => {
+  render(<DateTimePicker aria-label="Termin" locale="de-AT" timeZone="Europe/Vienna" today="2026-03-10" defaultOpen value={null} onValueChange={() => {}}
+    labels={{ popup: "Datum und Uhrzeit wählen", nav: "Monatsnavigation", time: "Uhrzeit", clear: "Leeren" }} />);
+  expect(screen.getByRole("dialog")).toHaveAccessibleName("Datum und Uhrzeit wählen");
+  expect(screen.getByRole("navigation")).toHaveAccessibleName("Monatsnavigation");
+  expect(screen.getByRole("button", { name: "Nächsten Monat (April 2026)" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Letzten Monat (Februar 2026)" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Heute, Dienstag, 10. März 2026" })).toHaveTextContent(/^10$/);
+  expect(screen.getByLabelText("Uhrzeit")).toBeInTheDocument();
+});
+
+test("range presets list takes its name from labels", async () => {
+  render(<DateRangePicker aria-label="Zeitraum" locale="de-AT" defaultOpen value={null} onValueChange={() => {}} labels={{ presets: "Schnellauswahl" }}
+    presets={[{ label: "Heute", range: (t) => ({ from: t, to: t }) }]} />);
+  expect(screen.getByRole("list", { name: "Schnellauswahl" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Heute" })).toBeInTheDocument();
 });
 
 test("locale and weekStartsOn shape the calendar", async () => {

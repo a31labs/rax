@@ -1,5 +1,5 @@
 import { CalendarDays, X } from "lucide-react";
-import { type ComponentProps, type ReactNode, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
 import { DayPicker, type DayPickerProps, getDefaultClassNames, type Matcher } from "react-day-picker";
 import { cx } from "../lib/cx";
 import { Popover } from "../popover";
@@ -24,7 +24,20 @@ export type PickerBaseProps = {
   today?: string;
   defaultOpen?: boolean;
   container?: HTMLElement | null;
+  /** Copy that is not a date: the clear button, the popup's name, the presets list, the time field, the month navigation. */
+  labels?: Partial<PickerLabels>;
 } & Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children" | "name" | "form" | "type">;
+
+export type PickerLabels = { clear: string; popup: string; presets: string; time: string; nav: string };
+const LABELS: PickerLabels = { clear: "Clear date", popup: "Choose date", presets: "Presets", time: "Time", nav: "Month navigation" };
+export const pickerLabels = (own: Partial<PickerLabels>, theirs?: Partial<PickerLabels>): PickerLabels => ({ ...LABELS, ...own, ...theirs });
+
+const noop = () => () => {};
+/**
+ * False on the server and during hydration, true after. Default locale and zone differ between server and browser,
+ * so text formatted with them waits for this; with an explicit locale (and zone) it renders on the server.
+ */
+export const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 // the library's markup, renamed into the rax namespace; its stylesheet is never imported
 const CLASS_NAMES = Object.fromEntries(Object.entries(getDefaultClassNames()).map(([k, v]) => [k, v.replace("rdp-", "rax-cal-")]));
@@ -36,17 +49,19 @@ function bounds(min?: string, max?: string) {
   return { lo, hi };
 }
 
-type Own = "locale" | "weekStartsOn" | "today" | "min" | "max";
-type CalendarProps = { locale?: string; weekStartsOn?: PickerBaseProps["weekStartsOn"]; today?: string; min?: string; max?: string }
+type Own = "locale" | "weekStartsOn" | "today" | "min" | "max" | "labels";
+type CalendarProps = { navLabel: string; locale?: string; weekStartsOn?: PickerBaseProps["weekStartsOn"]; today?: string; min?: string; max?: string }
   & (DayPickerProps extends infer P ? (P extends unknown ? Omit<P, Own> : never) : never); // keeps the mode union intact
 
 /** DayPicker with Rax classes, Intl formatting for the locale and min/max as disabled days. */
-export function Calendar({ locale, weekStartsOn, today, min, max, ...rest }: CalendarProps) {
+export function Calendar({ navLabel, locale, weekStartsOn, today, min, max, ...rest }: CalendarProps) {
   const { lo, hi } = bounds(min, max);
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, o);
   // getWeekInfo() is the standard; some engines ship the older weekInfo getter, others neither (then the library's default)
   const loc = new Intl.Locale(fmt({}).resolvedOptions().locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
   const week = loc.getWeekInfo?.() ?? loc.weekInfo;
+  const rel = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const cap = (x: string) => x.charAt(0).toLocaleUpperCase(locale) + x.slice(1);
   const disabled: Matcher[] = [lo && { before: lo }, hi && { after: hi }].filter((m) => !!m);
   return (
     <DayPicker
@@ -62,11 +77,17 @@ export function Calendar({ locale, weekStartsOn, today, min, max, ...rest }: Cal
       formatters={{
         formatCaption: (d) => fmt({ month: "long", year: "numeric" }).format(d),
         formatWeekdayName: (d) => fmt({ weekday: "short" }).format(d),
+        formatDay: (d) => fmt({ day: "numeric" }).format(d),
       }}
       labels={{
         labelGrid: (d) => fmt({ month: "long", year: "numeric" }).format(d),
         labelWeekday: (d) => fmt({ weekday: "long" }).format(d),
-        labelDayButton: (d, m) => `${m.today ? "Today, " : ""}${fmt({ dateStyle: "full" }).format(d)}${m.selected ? ", selected" : ""}`,
+        labelNav: () => navLabel,
+        // the target month in the name keeps it apart from a "Last month" preset
+        labelPrevious: (m) => `${cap(rel.format(-1, "month"))}${m ? ` (${fmt({ month: "long", year: "numeric" }).format(m)})` : ""}`,
+        labelNext: (m) => `${cap(rel.format(1, "month"))}${m ? ` (${fmt({ month: "long", year: "numeric" }).format(m)})` : ""}`,
+        // selection is announced through aria-selected on the cell
+        labelDayButton: (d, m) => `${m.today ? `${cap(rel.format(0, "day"))}, ` : ""}${fmt({ dateStyle: "full" }).format(d)}`,
       }}
     />
   );
@@ -77,17 +98,15 @@ type ShellProps = {
   onOpenChange: (o: boolean) => void;
   text: string | null;
   onClear?: () => void;
-  clearLabel: string;
-  /** Accessible name of the calendar popup. */
-  popupLabel: string;
+  labels: PickerLabels;
   /** Posted fields; each is a visually hidden input so `required` blocks submit (a type="hidden" input cannot). */
   fields: { name?: string; value: string }[];
   popupClassName?: string;
   children: ReactNode;
-} & Omit<PickerBaseProps, "min" | "max" | "name" | "locale" | "weekStartsOn" | "clearable" | "today" | "defaultOpen">;
+} & Omit<PickerBaseProps, "min" | "max" | "name" | "locale" | "weekStartsOn" | "clearable" | "today" | "defaultOpen" | "labels">;
 
 /** Trigger with Input's shape, the calendar popover, the clear button beside the trigger and the form fields. */
-export function PickerShell({ open, onOpenChange, text, onClear, clearLabel, popupLabel, fields, popupClassName, children, placeholder, readOnly, disabled, required, form, container, className, ref, ...rest }: ShellProps) {
+export function PickerShell({ open, onOpenChange, text, onClear, labels, fields, popupClassName, children, placeholder, readOnly, disabled, required, form, container, className, ref, ...rest }: ShellProps) {
   const own = useRef<HTMLButtonElement | null>(null);
   const setRef = (el: HTMLButtonElement | null) => {
     own.current = el;
@@ -96,7 +115,7 @@ export function PickerShell({ open, onOpenChange, text, onClear, clearLabel, pop
   };
   return (
     <div className={cx("rax-date", className)}>
-      <Popover open={open && !readOnly && !disabled} onOpenChange={onOpenChange} container={container} aria-label={popupLabel} className={cx("rax-date__popup", popupClassName)}
+      <Popover open={open && !readOnly && !disabled} onOpenChange={(o) => { if (!o || !(readOnly || disabled)) onOpenChange(o); }} container={container} aria-label={labels.popup} className={cx("rax-date__popup", popupClassName)}
         trigger={
           <button {...rest} ref={setRef} type="button" disabled={disabled} aria-required={required || undefined} data-readonly={readOnly ? "" : undefined}
             data-placeholder={text ? undefined : ""} className={cx("rax-date__trigger", onClear && "rax-date__trigger--clearable")}>
@@ -107,10 +126,10 @@ export function PickerShell({ open, onOpenChange, text, onClear, clearLabel, pop
         {children}
       </Popover>
       {onClear && !readOnly && !disabled && (
-        <button type="button" className="rax-date__clear" aria-label={clearLabel} onClick={() => { onClear(); own.current?.focus(); }}><X aria-hidden /></button>
+        <button type="button" className="rax-date__clear" aria-label={labels.clear} onClick={() => { onClear(); own.current?.focus(); }}><X aria-hidden /></button>
       )}
       {(fields[0]?.name || required) && fields.map((f, i) => (
-        <input key={i} className="rax-date__value" aria-hidden tabIndex={-1} name={f.name} form={form} value={f.value} required={required} disabled={disabled}
+        <input key={i} className="rax-date__value" aria-hidden tabIndex={-1} name={f.name} form={form} value={f.value} required={required && !readOnly} disabled={disabled}
           onChange={() => {}} onInvalid={() => own.current?.focus()} />
       ))}
     </div>
@@ -119,16 +138,18 @@ export function PickerShell({ open, onOpenChange, text, onClear, clearLabel, pop
 
 export type DatePickerProps = { value: string | null; onValueChange: (v: string | null) => void } & PickerBaseProps;
 
-export function DatePicker({ value, onValueChange, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, ...rest }: DatePickerProps) {
-  const [open, setOpen] = useState(!!defaultOpen);
+export function DatePicker({ value, onValueChange, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DatePickerProps) {
+  const [open, setOpen] = useState(!!defaultOpen && !rest.readOnly && !rest.disabled);
   const date = parsePlainDate(value);
+  const l = pickerLabels({}, labels);
+  const hydrated = useHydrated();
   // re-clicking the selected day keeps it (the library reports undefined); the clear button clears
   return (
     <PickerShell {...rest} open={open} onOpenChange={setOpen}
-      text={date && new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date)}
-      onClear={clearable && !rest.required && date ? () => onValueChange(null) : undefined} clearLabel="Clear date" popupLabel="Choose date"
+      text={date && (hydrated || locale ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : value)}
+      onClear={clearable && !rest.required && date ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name, value: date ? value! : "" }]}>
-      <Calendar mode="single" selected={date ?? undefined} defaultMonth={date ?? parsePlainDate(today) ?? undefined}
+      <Calendar navLabel={l.nav} mode="single" selected={date ?? undefined} defaultMonth={date ?? parsePlainDate(today) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={today} min={min} max={max}
         onSelect={(d: Date | undefined) => { if (d) onValueChange(formatPlainDate(d)); setOpen(false); }} />
     </PickerShell>
