@@ -1,3 +1,4 @@
+import { BASE } from "../registry";
 import { Alert } from "@a31labs/rax/alert";
 import { AppShell } from "@a31labs/rax/app-shell";
 import { Avatar } from "@a31labs/rax/avatar";
@@ -44,10 +45,10 @@ export const columns: Column<Row>[] = [
   { id: "deploy", header: "Last deploy", cell: (s) => s.deploy, sortValue: (s) => s.deploy },
 ];
 export const nav = [
-  { label: "Services", href: "#/workspace", current: true },
-  { label: "Deployments", href: "#/workspace" },
-  { label: "Secrets", href: "#/workspace" },
-  { label: "Settings", href: "#/workspace" },
+  { label: "Services", href: `${BASE}screens/workspace`, current: true },
+  { label: "Deployments", href: `${BASE}screens/workspace` },
+  { label: "Secrets", href: `${BASE}screens/workspace` },
+  { label: "Settings", href: `${BASE}screens/workspace` },
 ];
 export const sizes = [{ value: "small", label: "Small, 1 vCPU" }, { value: "medium", label: "Medium, 2 vCPU" }, { value: "large", label: "Large, 4 vCPU" }];
 const views = (["full", "loading", "empty", "error"] as const).map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }));
@@ -74,7 +75,7 @@ function Screen() {
   return (
     <AppShell brand="Workspace" nav={nav} actions={<Avatar name="Ada Lovelace" />}>
       <div className="docs-screen">
-        <PageHeader title="Services" breadcrumbs={[{ label: "Production", href: "#/workspace" }, { label: "Services" }]}
+        <PageHeader level={2} title="Services" breadcrumbs={[{ label: "Production", href: `${BASE}screens/workspace` }, { label: "Services" }]}
           actions={<><Button>Export</Button><Button variant="primary">New service</Button></>} />
         <StatGrid>
           <Stat label="Uptime" value="99.94%" />

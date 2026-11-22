@@ -41,7 +41,7 @@ root /srv/rax-docs;
 error_page 404 /404.html;
 
 location / {
-    try_files $uri $uri/ $uri/index.html =404;
+    try_files $uri $uri/index.html $uri/ =404;
 }
 location /assets/ {
     add_header Cache-Control "public, max-age=31536000, immutable";

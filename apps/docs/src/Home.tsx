@@ -1,3 +1,4 @@
+import { BASE } from "./registry";
 import { InstallCommand } from "./InstallCommand";
 import { href, pages } from "./registry";
 import { AppShell } from "@a31labs/rax/app-shell";
@@ -31,7 +32,7 @@ function Workspace() {
     <div className="docs-window docs-home__window">
       <AppShell brand="Workspace" nav={nav} actions={<Avatar name="Ada Lovelace" />}>
         <div className="docs-screen">
-          <PageHeader title="Services" breadcrumbs={[{ label: "Production", href: "#/screens/workspace" }, { label: "Services" }]}
+          <PageHeader level={2} title="Services" breadcrumbs={[{ label: "Production", href: `${BASE}screens/workspace` }, { label: "Services" }]}
             actions={<><Button>Export</Button><Button variant="primary">New service</Button></>} />
           <StatGrid>
             <Stat label="Uptime" value="99.94%" />

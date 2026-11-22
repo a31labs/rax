@@ -17,8 +17,8 @@ test("every route is prerendered with a unique title, description and canonical"
   expect(new Set(descriptions).size).toBe(routes.length);
   expect(withSite["components/button/index.html"]).toContain('<link rel="canonical" href="https://docs.example.test/components/button" />');
   expect(withSite["components/button/index.html"]).toMatch(/<div id="root">.*<h1>Button<\/h1>/s);
-  // demo PageHeaders render their own h1 (the package has no heading-level option yet), so only the docs' own h1 counts
-  for (const [, s] of html) expect(s.match(/<h1>/g)).toHaveLength(1);
+  // exactly one h1 per page, demo PageHeaders included (they render at level 2)
+  for (const [, s] of html) expect(s.match(/<h1[\s>]/g)).toHaveLength(1);
 });
 
 test("sitemap lists every route only when the site URL is known", () => {

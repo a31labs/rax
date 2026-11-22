@@ -1,3 +1,4 @@
+import { BASE } from "../registry";
 import { AppShell } from "@a31labs/rax/app-shell";
 import { Avatar } from "@a31labs/rax/avatar";
 import { Button } from "@a31labs/rax/button";
@@ -5,7 +6,7 @@ import { Kbd } from "@a31labs/rax/kbd";
 import { Search } from "lucide-react";
 import { ComponentPage } from "../ComponentPage";
 
-const href = "#/components/app-shell";
+const href = `${BASE}components/app-shell`;
 const nav = [
   { label: "Services", href, current: true },
   { label: "Deployments", href },

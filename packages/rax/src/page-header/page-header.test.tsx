@@ -13,3 +13,9 @@ test("renders breadcrumbs and actions", () => {
   expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Deploy" })).toBeInTheDocument();
 });
+
+test("level renders the title at a lower heading level", () => {
+  render(<PageHeader title="Services" level={2} />);
+  expect(screen.getByRole("heading", { level: 2, name: "Services" })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+});
