@@ -23,6 +23,12 @@
   --color-danger: var(--rax-danger);
   --color-danger-soft: var(--rax-danger-soft);
   --color-danger-ink: var(--rax-danger-ink);
+  --color-chart-1: var(--rax-chart-1);
+  --color-chart-2: var(--rax-chart-2);
+  --color-chart-3: var(--rax-chart-3);
+  --color-chart-4: var(--rax-chart-4);
+  --color-chart-5: var(--rax-chart-5);
+  --color-chart-6: var(--rax-chart-6);
   --radius-ctl: var(--rax-r-ctl);
   --radius-panel: var(--rax-r-panel);
   --radius-badge: var(--rax-r-badge);

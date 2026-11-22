@@ -21,23 +21,30 @@ const chart = (data: object[] = []) => (
   </LineChart>
 );
 
-test("ChartContainer sets a CSS variable per config key", () => {
+test("ChartContainer sets a CSS variable per config key; a single uncoloured series takes the accent", () => {
   render(<ChartContainer config={config} label="Traffic">{chart()}</ChartContainer>);
   const root = screen.getByRole("figure");
-  expect(root.style.getPropertyValue("--rax-chart-requests")).toBe("var(--rax-chart-1)");
-  expect(root.style.getPropertyValue("--rax-chart-errors")).toBe("var(--rax-danger)");
-  expect(root.style.getPropertyValue("--rax-chart-p-95-x")).toBe("var(--rax-chart-3)");
-  expect(chartVar("p 95.x")).toBe("var(--rax-chart-p-95-x)");
+  expect(root.style.getPropertyValue("--rax-series-requests")).toBe("var(--rax-accent)");
+  expect(root.style.getPropertyValue("--rax-series-errors")).toBe("var(--rax-danger)");
+  expect(root.style.getPropertyValue("--rax-series-p-95-x")).toBe("var(--rax-chart-3)");
+  expect(chartVar("p 95.x")).toBe("var(--rax-series-p-95-x)");
 });
 
 test("uncoloured keys take slots in order and never cycle", () => {
   const many = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`s${i}`, { label: `S${i}` }]));
   render(<ChartContainer config={{ a: { label: "A", color: "accent" }, ...many }} label="x">{chart()}</ChartContainer>);
   const root = screen.getByRole("figure");
-  expect(root.style.getPropertyValue("--rax-chart-a")).toBe("var(--rax-accent)");
-  expect(root.style.getPropertyValue("--rax-chart-s0")).toBe("var(--rax-chart-1)");
-  expect(root.style.getPropertyValue("--rax-chart-s5")).toBe("var(--rax-chart-6)");
-  expect(root.style.getPropertyValue("--rax-chart-s6")).toBe("var(--rax-edge)");
+  expect(root.style.getPropertyValue("--rax-series-a")).toBe("var(--rax-accent)");
+  expect(root.style.getPropertyValue("--rax-series-s0")).toBe("var(--rax-chart-1)");
+  expect(root.style.getPropertyValue("--rax-series-s5")).toBe("var(--rax-chart-6)");
+  expect(root.style.getPropertyValue("--rax-series-s6")).toBe("var(--rax-edge)");
+});
+
+test("a key named like a slot cannot shadow the slot token", () => {
+  render(<ChartContainer config={{ "1": { label: "One" }, b: { label: "B" } }} label="x">{chart()}</ChartContainer>);
+  const root = screen.getByRole("figure");
+  expect(root.style.getPropertyValue("--rax-series-1")).toBe("var(--rax-chart-1)");
+  expect(root.style.getPropertyValue("--rax-chart-1")).toBe("");
 });
 
 test("ChartContainer has a figure role and name", () => {
@@ -62,7 +69,7 @@ test("ChartTooltipContent shows config labels and formatted values", () => {
   const tip = document.querySelector(".rax-chart-tooltip") as HTMLElement;
   for (const text of ["Mon", "Requests", "1,200", "unknown", "3"]) expect(tip).toHaveTextContent(text);
   const keys = tip.querySelectorAll<HTMLElement>(".rax-chart-tooltip__key");
-  expect(keys[0]!.style.background).toBe("var(--rax-chart-requests)");
+  expect(keys[0]!.style.background).toBe("var(--rax-series-requests)");
   expect(keys[1]!.style.background).toBe("var(--rax-edge)");
 });
 

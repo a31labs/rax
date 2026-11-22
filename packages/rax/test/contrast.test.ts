@@ -48,6 +48,11 @@ for (const mode of ["light", "dark"] as const)
         for (let i = 0; i < 5; i++) expect(oklabDelta(slots[i]!, slots[i + 1]!), `slots ${i + 1}-${i + 2}`).toBeGreaterThanOrEqual(15);
         for (const [i, c] of slots.entries()) expect(contrast(c, t["--rax-surface"]), `slot ${i + 1}`).toBeGreaterThanOrEqual(3);
       });
+      // a single uncoloured series takes the accent; the pale light yellow accent (1.9:1) is the known exception,
+      // DESIGN.md tells such apps to colour single series with a slot
+      test.skipIf(mode === "light" && name === "yellow")("accent reads as a chart mark on the surface", () => {
+        expect(contrast(t["--rax-accent"], t["--rax-surface"])).toBeGreaterThanOrEqual(3);
+      });
       test("status ink on soft fill", () => {
         for (const s of ["ok", "warn", "danger"])
           expect(contrast(t[`--rax-${s}-ink`], t[`--rax-${s}-soft`])).toBeGreaterThanOrEqual(4.5);

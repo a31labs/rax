@@ -9,7 +9,7 @@ const NEUTRAL = "var(--rax-edge)";
 const NAMED: Record<string, string> = { accent: "var(--rax-accent)", ok: "var(--rax-ok)", warn: "var(--rax-warn)", danger: "var(--rax-danger)", neutral: NEUTRAL };
 
 const safeKey = (key: string) => key.replace(/[^a-zA-Z0-9_-]/g, "-");
-export const chartVar = (key: string) => `var(--rax-chart-${safeKey(key)})`;
+export const chartVar = (key: string) => `var(--rax-series-${safeKey(key)})`;
 
 const toCss = (c: ChartColor) => (typeof c === "number" ? `var(--rax-chart-${c})` : (NAMED[c] ?? c));
 
@@ -27,10 +27,12 @@ export type ChartContainerProps = {
 
 export function ChartContainer({ config, height = 240, label, children, className, style, ...rest }: ChartContainerProps) {
   const vars: Record<string, string> = {};
+  const entries = Object.entries(config);
+  const single = entries.filter(([, s]) => s.color == null).length === 1;
   let slot = 0;
-  // keys without a colour take slots 1..6 in config order; past 6 they go neutral, slots never cycle
-  for (const [key, { color }] of Object.entries(config))
-    vars[`--rax-chart-${safeKey(key)}`] = color != null ? toCss(color) : ++slot <= 6 ? `var(--rax-chart-${slot})` : NEUTRAL;
+  // one uncoloured series takes the accent; several take slots 1..6 in config order, past 6 neutral, never cycled
+  for (const [key, { color }] of entries)
+    vars[`--rax-series-${safeKey(key)}`] = toCss(color ?? (single ? "accent" : ++slot <= 6 ? (slot as ChartColor) : "neutral"));
   return (
     <ChartContext.Provider value={config}>
       <div {...rest} role="figure" aria-label={label} className={cx("rax-chart", className)} style={{ ...vars, height, ...style } as CSSProperties}>

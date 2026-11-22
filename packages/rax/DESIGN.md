@@ -325,24 +325,25 @@ Props: `items`, `getId`, `renderItem`, `onReorder` (called with the new array), 
 A thin layer over plain Recharts (`recharts` ^3, an optional peer dependency: install it only in apps that chart). Apps keep writing `AreaChart`, `Bar`, `XAxis` and so on; Rax sizes, colours and styles them. The root `@a31labs/rax` entry never imports Recharts.
 
 - `ChartContainer`: props `config`, `label` (required; the root is `role="figure"` with `aria-label`), `height` (px, default 240), one Recharts chart as the child, plus native div props. Wraps the chart in a `ResponsiveContainer` at full width. Grid lines are `line`, axis lines and tick lines are hidden, tick labels are ink-3 at 14px with tabular figures, lines are 2px, the hover cursor is `line-strong` (a surface-3 band on bars), the active dot has a surface ring, and the focused chart (Recharts' keyboard layer) shows the focus ring. Empty `data` keeps the height. Give every chart a text alternative nearby too: a summary sentence or a table.
-- `ChartConfig`: `Record<seriesKey, { label, color? }>`. `color` is `"accent" | "ok" | "warn" | "danger" | "neutral"`, a slot number `1`–`6`, or any CSS colour. Keys without a colour take slots 1, 2, 3, … in config order; a seventh uncoloured key gets `neutral` (`edge`), never a repeated slot. Each key becomes `--rax-chart-<key>` on the container; characters outside `[a-zA-Z0-9_-]` turn into `-`. Use `chartVar(key)` for marks: `<Area dataKey="requests" fill={chartVar("requests")} />`. Do not name keys `1`–`6`: they would shadow the slot tokens.
+- `ChartConfig`: `Record<seriesKey, { label, color? }>`. `color` is `"accent" | "ok" | "warn" | "danger" | "neutral"`, a slot number `1`–`6`, or any CSS colour. If exactly one series has no colour, it takes the accent, so single-series charts carry the app's brand. Otherwise series without a colour take slots 1, 2, 3, … in config order; a seventh uncoloured series gets `neutral` (`edge`), never a repeated slot. Each key becomes `--rax-series-<key>` on the container (characters outside `[a-zA-Z0-9_-]` turn into `-`), a separate namespace from the slot tokens. Use `chartVar(key)` for marks: `<Area dataKey="requests" fill={chartVar("requests")} />`. With a pale accent (under 3:1 on the surface, such as a light yellow), colour a single series with a slot: `color: 1`.
 - `ChartTooltip` (Recharts `Tooltip` with `ChartTooltipContent`) and `ChartTooltipContent` (`formatter(value, key)`, `hideLabel`): a surface panel with a `line-strong` border, radius 6px and the float shadow; the label, then one row per series with a 10px colour key, the config label in ink-2 and the value right-aligned in tabular figures. Text is always ink, never the series colour. A series missing from the config shows its raw key with a neutral key.
 - `ChartLegend` and `ChartLegendContent`: a centred, wrapping row of 10px keys and config labels in ink-2.
 - `useChartConfig()` returns the config, for custom tooltip or legend content.
 
 Mark props Recharts only takes as props: rounded bar ends `radius={[4, 4, 0, 0]}` (horizontal bars `[0, 4, 4, 0]`), and a 2px surface gap between adjacent fills (stacked bars, pie and radial segments) `stroke="var(--rax-surface)" strokeWidth={2}`. No dual-axis charts: two measures on different scales are two charts.
 
-Categorical palette, `--rax-chart-1` … `--rax-chart-6`, in fixed order, never cycled. Slot 1 is the accent held inside the chart band: `oklch(clamp(0.45, al, 0.62) max(c, 0.12) h)` light, `oklch(clamp(0.50, al-dark, 0.66) max(c, 0.12) h)` dark, so it equals `--rax-accent` whenever the accent already fits (blue in both modes, teal and violet in light) and stays a readable colour for pale, dark or grey accents. Slots 2–6 are fixed offsets from the accent hue that alternate dark and light:
+Categorical palette, `--rax-chart-1` … `--rax-chart-6`: fixed hues, independent of the accent, in fixed order, never cycled. Lightness alternates so neighbours stay apart without colour vision.
 
 | Slot | Light | Dark |
 |---|---|---|
-| 2 | oklch(0.45 0.14 h+225) | oklch(0.50 0.12 h+225) |
-| 3 | oklch(0.62 0.14 h+285) | oklch(0.66 0.12 h+285) |
-| 4 | oklch(0.45 0.14 h+135) | oklch(0.50 0.12 h+135) |
-| 5 | oklch(0.62 0.14 h+210) | oklch(0.66 0.12 h+210) |
-| 6 | oklch(0.60 0.14 h+60) | oklch(0.56 0.12 h+60) |
+| 1 | oklch(0.45 0.17 260) | oklch(0.50 0.16 260) |
+| 2 | oklch(0.52 0.17 355) | oklch(0.53 0.17 355) |
+| 3 | oklch(0.45 0.12 125) | oklch(0.66 0.17 125) |
+| 4 | oklch(0.64 0.17 300) | oklch(0.66 0.17 300) |
+| 5 | oklch(0.64 0.17 90) | oklch(0.50 0.14 90) |
+| 6 | oklch(0.62 0.11 210) | oklch(0.66 0.13 210) |
 
-For every docs accent preset in both modes, each slot clears 3:1 on the surface, adjacent slots are at least 15 apart (OKLab ΔE ×100) and stay apart under simulated protanopia and deuteranopia. Status colours are not categorical slots: use `ok`, `warn` and `danger` only when the series means that status. With more than six series, fold the rest into "Other".
+In both modes every slot clears 3:1 on the surface, adjacent slots are at least 21 apart (OKLab ΔE ×100) and at least 11 apart under simulated protanopia and deuteranopia. Apps can override `--rax-chart-1` … `--rax-chart-6` in their own mode scopes; keep the order rules and re-check contrast when they do. Tailwind gets them as `chart-1` … `chart-6`. Status colours are not categorical slots: use `ok`, `warn` and `danger` only when the series means that status. With more than six series, fold the rest into "Other".
 
 ## Interaction rules
 
