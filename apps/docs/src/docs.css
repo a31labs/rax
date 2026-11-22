@@ -11,6 +11,9 @@
   .docs-skip { position: absolute; left: 8px; top: -100px; z-index: 50; padding: 8px 12px; border-radius: var(--rax-r-badge); background: var(--rax-surface); color: var(--rax-ink); }
   .docs-skip:focus { top: 8px; }
   .docs-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--rax-ink); text-decoration: none; font-weight: 700; font-size: var(--rax-fs-h); }
+  .docs-version { align-self: center; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--rax-line); border-radius: 999px; font-size: var(--rax-fs-sm); font-variant-numeric: tabular-nums; color: var(--rax-ink-2); text-decoration: none; }
+  .docs-version:hover { color: var(--rax-ink); border-color: var(--rax-line-strong); }
+  .docs-version:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
   .docs-brand__mark { width: 14px; height: 14px; border-radius: var(--rax-r-badge); background: var(--rax-accent); }
   .docs-dot { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--rax-accent); }
 

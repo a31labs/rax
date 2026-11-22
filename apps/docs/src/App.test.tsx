@@ -30,3 +30,22 @@ test("the footer links the imprint and privacy notice", () => {
   expect(screen.getByRole("link", { name: "Imprint" }).getAttribute("href")).toBe("https://a31.at/imprint/");
   expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("https://a31.at/privacy/");
 });
+
+test("header and footer show the package version the docs were built from", async () => {
+  const { version } = (await import("../../../packages/rax/package.json")).default;
+  history.replaceState(null, "", "/");
+  render(<App />);
+  expect(screen.getByRole("link", { name: `Version ${version} on npm` }).textContent).toBe(`v${version}`);
+  expect(document.querySelector(".docs-foot")!.textContent).toContain(`Rax ${version} is MIT licensed.`);
+});
+
+test("pointing at a page link starts loading that page", async () => {
+  const { pages } = await import("./registry");
+  const input = pages.find((p) => p.slug === "input")!;
+  const preload = vi.spyOn(input.Component, "preload");
+  history.replaceState(null, "", "/components/button");
+  render(<App />);
+  fireEvent.pointerOver(screen.getByRole("link", { name: "Input" }));
+  expect(preload).toHaveBeenCalled();
+  preload.mockRestore();
+});

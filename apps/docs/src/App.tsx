@@ -1,5 +1,8 @@
 import { AppShell } from "@a31labs/rax/app-shell";
 import { ScreenFrame } from "./ScreenFrame";
+import { VERSION } from "./version";
+
+const NPM = "https://www.npmjs.com/package/@a31labs/rax";
 import { Button } from "@a31labs/rax/button";
 import { IconButton } from "@a31labs/rax/icon-button";
 import { Menu } from "@a31labs/rax/menu";
@@ -25,13 +28,26 @@ export function navigate(to: string) {
   dispatchEvent(new PopStateEvent("popstate"));
 }
 
-// plain left clicks on same-origin path links stay in the app; hash links and modified clicks keep browser behaviour
-function onClick(e: MouseEvent) {
+/** The link under an event when it is a same-origin page link the app handles itself. */
+function appLink(e: Event): HTMLAnchorElement | null {
   const a = (e.target as Element | null)?.closest?.("a");
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !a || a.target || a.hasAttribute("download")) return;
-  if (a.origin !== location.origin || !a.getAttribute("href")?.startsWith(BASE) || /\.(md|txt|xml|png|svg)$/.test(a.pathname)) return;
+  if (!a || a.target || a.hasAttribute("download")) return null;
+  if (a.origin !== location.origin || !a.getAttribute("href")?.startsWith(BASE) || /\.(md|txt|xml|png|svg)$/.test(a.pathname)) return null;
+  return a;
+}
+
+// plain left clicks on app links stay in the app; hash links and modified clicks keep browser behaviour
+function onClick(e: MouseEvent) {
+  const a = appLink(e);
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !a) return;
   e.preventDefault();
   navigate(a.pathname + a.search + a.hash);
+}
+
+// pointing at or focusing a link starts loading its page, so the click usually finds the chunk ready
+function onIntent(e: Event) {
+  const a = appLink(e);
+  if (a) resolve(a.pathname).page?.Component.preload().catch(() => {}); // a failed load is retried and reported on navigation
 }
 
 function useRoute(initial?: Route) {
@@ -43,7 +59,12 @@ function useRoute(initial?: Route) {
     addEventListener("popstate", on);
     addEventListener("hashchange", onHash);
     document.addEventListener("click", onClick);
-    return () => { removeEventListener("popstate", on); removeEventListener("hashchange", onHash); document.removeEventListener("click", onClick); };
+    const intents = ["pointerover", "focusin", "touchstart"] as const;
+    for (const t of intents) document.addEventListener(t, onIntent, { passive: true });
+    return () => {
+      removeEventListener("popstate", on); removeEventListener("hashchange", onHash); document.removeEventListener("click", onClick);
+      for (const t of intents) document.removeEventListener(t, onIntent);
+    };
   }, []);
   return route;
 }
@@ -61,7 +82,7 @@ export function App({ route: initial }: { route?: Route }) {
       <a className="docs-skip" href="#content">Skip to content</a>
       <AppShell
         className="docs-app"
-        brand={<a className="docs-brand" href={href(null)}><span className="docs-brand__mark" aria-hidden />Rax</a>}
+        brand={<><a className="docs-brand" href={href(null)}><span className="docs-brand__mark" aria-hidden />Rax</a><a className="docs-version" href={NPM} aria-label={`Version ${VERSION} on npm`}>v{VERSION}</a></>}
         nav={SECTIONS.map((s) => ({ label: s.label, href: href(first(s.id)), current: page?.section === s.id }))}
         actions={
           <>
@@ -83,7 +104,7 @@ export function App({ route: initial }: { route?: Route }) {
           </PageBoundary>
         </div>
         <footer className="docs-foot">
-          <span>Rax is MIT licensed.</span>
+          <span>Rax {VERSION} is MIT licensed.</span>
           <a href="https://a31.at/imprint/">Imprint</a>
           <a href="https://a31.at/privacy/">Privacy</a>
         </footer>
