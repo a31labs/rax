@@ -5,10 +5,12 @@ const ROLES = [
   "bg", "surface", "surface-2", "surface-3", "line", "line-strong", "edge", "ink", "ink-2", "ink-3",
   "focus", "accent", "accent-ink", "accent-soft", "accent-line",
   "ok", "ok-soft", "ok-ink", "warn", "warn-soft", "warn-ink", "danger", "danger-soft", "danger-ink",
+  "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6",
 ];
 // role -> background it is meant to sit on
 const ON: Record<string, string> = {
   "accent-ink": "accent", "ok-ink": "ok-soft", "warn-ink": "warn-soft", "danger-ink": "danger-soft",
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`chart-${n}`, "surface"])),
   ink: "bg", "ink-2": "bg", "ink-3": "bg", focus: "bg", accent: "bg", "line-strong": "bg", edge: "bg",
 };
 
