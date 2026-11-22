@@ -18,3 +18,15 @@ test("Menu takes ref and className on its popup", () => {
   expect(ref.current).toBe(screen.getByRole("menu"));
   expect(ref.current).toHaveClass("rax-menu", "extra");
 });
+
+test("rich items show an icon, a description and mark the current one", () => {
+  render(<Menu defaultOpen trigger={<button>Switch</button>} items={[
+    { label: "Operations", description: "Routes and vehicles", icon: <svg data-testid="i" />, current: true, onSelect: () => {} },
+    { label: "Billing", description: "Invoices", onSelect: () => {} },
+  ]} />);
+  const cur = screen.getByRole("menuitem", { name: /Operations/ });
+  expect(cur).toHaveTextContent("Routes and vehicles");
+  expect(cur).toHaveAttribute("aria-current", "true");
+  expect(screen.getByTestId("i").parentElement).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getByRole("menuitem", { name: /Billing/ })).not.toHaveAttribute("aria-current");
+});

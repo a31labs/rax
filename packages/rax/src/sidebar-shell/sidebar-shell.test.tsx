@@ -49,3 +49,23 @@ test("renderLink, footer, native props and ref", () => {
   expect(ref.current).toHaveAttribute("data-x", "1");
   expect(ref.current).toHaveClass("rax-side-shell", "extra");
 });
+
+test("collapsible: the button narrows the sidebar to icons, keeping names for assistive tech", async () => {
+  const onCollapsedChange = vi.fn();
+  render(<SidebarShell brand="Acme" brandMark={<span>A</span>} nav={nav} collapsible onCollapsedChange={onCollapsedChange} footer={<span>Ada Lovelace</span>} collapsedFooter={<span>AL</span>}>B</SidebarShell>);
+  const btn = screen.getByRole("button", { name: "Collapse sidebar" });
+  expect(btn).toHaveAttribute("aria-expanded", "true");
+  await userEvent.click(btn);
+  expect(onCollapsedChange).toHaveBeenCalledWith(true);
+  expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
+  const n = screen.getByRole("navigation", { name: "Main" });
+  expect(within(n).getByRole("link", { name: "Dashboard" })).toHaveAttribute("title", "Dashboard");
+  expect(within(n).queryByRole("button", { name: /Environments pages/ })).toBeNull();
+  expect(screen.getByText("AL")).toBeInTheDocument();
+  expect(screen.queryByText("Ada Lovelace")).toBeNull();
+});
+
+test("without collapsible there is no collapse button", () => {
+  render(<SidebarShell brand="Acme" nav={nav} defaultCollapsed>B</SidebarShell>);
+  expect(screen.queryByRole("button", { name: /sidebar/ })).toBeNull();
+});

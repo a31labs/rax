@@ -119,6 +119,10 @@
   .docs-user__text { flex: 1; min-width: 0; display: grid; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   .docs-user__text strong { font-size: var(--rax-fs); color: var(--rax-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .docs-crumb-sep { color: var(--rax-ink-3); }
+  .docs-app-switch { display: inline-flex; align-items: center; gap: 8px; margin: -6px; padding: 6px; border: 0; border-radius: var(--rax-r-ctl); background: none; font: inherit; font-weight: 700; color: var(--rax-ink); cursor: pointer; }
+  .docs-app-switch:hover { background: var(--rax-surface-2); }
+  .docs-app-switch:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 0; }
+  .docs-app-switch__chevron { width: 16px; height: 16px; color: var(--rax-ink-3); }
   .docs-logo { flex: none; width: 20px; height: 20px; border-radius: var(--rax-r-ctl); background: var(--rax-accent); }
   .docs-frame-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
   .docs-frame-bar__full { margin-left: auto; }

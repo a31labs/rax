@@ -10,7 +10,7 @@ import { Panel } from "@a31labs/rax/panel";
 import { SidebarShell } from "@a31labs/rax/sidebar-shell";
 import { Stat, StatGrid } from "@a31labs/rax/stat";
 import { Timeline } from "@a31labs/rax/timeline";
-import { Bell, ChartPie, Fuel, LayoutDashboard, LayoutGrid, LogOut, Plus, Route, TriangleAlert, Truck, Users, Wrench } from "lucide-react";
+import { Bell, ChartPie, ChevronsUpDown, Fuel, LayoutDashboard, LogOut, Plus, Receipt, Route, Shield, TriangleAlert, Truck, Users, Wrench } from "lucide-react";
 
 const here = `${BASE}screens/fleet`;
 const nav = [
@@ -37,11 +37,20 @@ const user = (
   </div>
 );
 
+const areas = [
+  { label: "Operations", description: "Routes, vehicles and drivers", icon: <Truck />, current: true, onSelect: () => {} },
+  { label: "Billing", description: "Invoices and fuel costs", icon: <Receipt />, onSelect: () => {} },
+  { label: "Admin", description: "Users, depots and settings", icon: <Shield />, onSelect: () => {} },
+];
+// the app icon opens the area switcher; collapsed, the icon alone does
+const brand = <Menu items={areas} trigger={<button type="button" className="docs-app-switch" aria-label="Switch area, current: Operations"><span className="docs-logo" aria-hidden />Fleetline<ChevronsUpDown aria-hidden className="docs-app-switch__chevron" /></button>} />;
+const mark = <Menu items={areas} trigger={<button type="button" className="docs-app-switch" aria-label="Switch area, current: Operations"><span className="docs-logo" aria-hidden /></button>} />;
+
 export function FleetScreen() {
   return (
     <SidebarShell
-      brand={<><span className="docs-logo" aria-hidden />Fleetline</>} subtitle="Operations" nav={nav} footer={user} actions={<Avatar name="Mara Okafor" />}
-      switcher={<Menu trigger={<IconButton variant="ghost" size="sm" label="Switch area" icon={<LayoutGrid aria-hidden />} />} items={[{ label: "Operations", onSelect: () => {} }, { label: "Billing", onSelect: () => {} }, { label: "Admin", onSelect: () => {} }]} />}
+      brand={brand} brandMark={mark} subtitle="Operations" nav={nav} footer={user} collapsedFooter={<Avatar name="Mara Okafor" />} actions={<Avatar name="Mara Okafor" />}
+      collapsible
     >
       <div className="docs-screen">
         <PageHeader level={2} icon={<LayoutDashboard />} title="Overview" actions={<Button variant="primary"><Plus aria-hidden />New route</Button>} />

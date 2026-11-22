@@ -1,4 +1,4 @@
-import { ChevronRight, Menu as MenuIcon } from "lucide-react";
+import { ChevronRight, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "react";
 import { Drawer } from "../drawer";
 import { IconButton } from "../icon-button";
@@ -26,15 +26,25 @@ export type SidebarShellProps = {
   actions?: ReactNode;
   children: ReactNode;
   renderLink?: (p: SidebarLinkProps) => ReactNode;
+  /** Adds a button that narrows the sidebar to its icons. */
+  collapsible?: boolean;
+  /** Controlled collapsed state; leave unset to let the shell keep it. */
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Shown instead of `brand` while collapsed, e.g. the logo alone. */
+  brandMark?: ReactNode;
+  /** Shown instead of `footer` while collapsed, e.g. the avatar alone. */
+  collapsedFooter?: ReactNode;
 } & Omit<ComponentProps<"div">, "children">;
 
 const defaultLink = ({ children, ...p }: SidebarLinkProps) => <a {...p}>{children}</a>;
 
-function Nav({ nav, renderLink }: Pick<SidebarShellProps, "nav"> & { renderLink: NonNullable<SidebarShellProps["renderLink"]> }) {
+function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav"> & { renderLink: NonNullable<SidebarShellProps["renderLink"]>; narrow?: boolean }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const link = (i: Omit<SidebarItem, "children">, sub = false) =>
     renderLink({
-      href: i.href, className: cx("rax-side__link", sub && "rax-side__link--sub"), ...(i.current && { "aria-current": "page" as const }), ...i.attrs,
+      href: i.href, className: cx("rax-side__link", sub && "rax-side__link--sub"), ...(i.current && { "aria-current": "page" as const }), ...(narrow && { title: i.label }), ...i.attrs,
       children: <>{i.icon != null && <span className="rax-side__icon" aria-hidden>{i.icon}</span>}<span className="rax-side__label">{i.label}</span>{i.badge != null && <span className="rax-side__badge">{i.badge}</span>}</>,
     });
   return (
@@ -51,13 +61,13 @@ function Nav({ nav, renderLink }: Pick<SidebarShellProps, "nav"> & { renderLink:
                 <li key={`${i.href}|${i.label}`}>
                   <div className="rax-side__row">
                     {link(i)}
-                    {kids.length > 0 && (
+                    {kids.length > 0 && !narrow && (
                       <IconButton variant="ghost" size="sm" className="rax-side__toggle" label={`${isOpen ? "Hide" : "Show"} ${i.label} pages`} aria-expanded={isOpen}
                         icon={<ChevronRight aria-hidden className={cx("rax-side__chevron", isOpen && "rax-side__chevron--open")} />}
                         onClick={() => setOpen((o) => ({ ...o, [i.href]: !isOpen }))} />
                     )}
                   </div>
-                  {isOpen && <ul className="rax-side__list rax-side__list--sub">{kids.map((k) => <li key={`${k.href}|${k.label}`}>{link(k, true)}</li>)}</ul>}
+                  {isOpen && !narrow && <ul className="rax-side__list rax-side__list--sub">{kids.map((k) => <li key={`${k.href}|${k.label}`}>{link(k, true)}</li>)}</ul>}
                 </li>
               );
             })}
@@ -68,8 +78,14 @@ function Nav({ nav, renderLink }: Pick<SidebarShellProps, "nav"> & { renderLink:
   );
 }
 
-export function SidebarShell({ brand, subtitle, switcher, nav, footer, actions, children, renderLink = defaultLink, className, ...rest }: SidebarShellProps) {
+export function SidebarShell({
+  brand, subtitle, switcher, nav, footer, actions, children, renderLink = defaultLink,
+  collapsible, collapsed: controlled, defaultCollapsed = false, onCollapsedChange, brandMark, collapsedFooter, className, ...rest
+}: SidebarShellProps) {
   const [drawer, setDrawer] = useState(false);
+  const [own, setOwn] = useState(defaultCollapsed);
+  const narrow = !!collapsible && (controlled ?? own);
+  const setNarrow = (v: boolean) => { if (controlled === undefined) setOwn(v); onCollapsedChange?.(v); };
   const head = (
     <div className="rax-side__head">
       <div className="rax-side__brand">
@@ -82,11 +98,19 @@ export function SidebarShell({ brand, subtitle, switcher, nav, footer, actions, 
   // a followed link closes the mobile drawer
   const closeOnLink = (e: MouseEvent) => { if ((e.target as Element).closest("a")) setDrawer(false); };
   return (
-    <div {...rest} className={cx("rax-side-shell", className)}>
-      <aside className="rax-side">
-        {head}
-        <nav aria-label="Main" className="rax-side__nav"><Nav nav={nav} renderLink={renderLink} /></nav>
-        {footer != null && <div className="rax-side__foot">{footer}</div>}
+    <div {...rest} className={cx("rax-side-shell", narrow && "rax-side-shell--narrow", className)}>
+      <aside className={cx("rax-side", narrow && "rax-side--narrow")}>
+        {narrow ? <div className="rax-side__head">{brandMark ?? brand}</div> : head}
+        <nav aria-label="Main" className="rax-side__nav"><Nav nav={nav} renderLink={renderLink} narrow={narrow} /></nav>
+        {collapsible && (
+          <div className="rax-side__collapse">
+            <button type="button" className="rax-side__link rax-side__collapse-btn" aria-expanded={!narrow} title={narrow ? "Expand sidebar" : undefined} onClick={() => setNarrow(!narrow)}>
+              <span className="rax-side__icon" aria-hidden>{narrow ? <PanelLeftOpen /> : <PanelLeftClose />}</span>
+              <span className="rax-side__label">{narrow ? "Expand sidebar" : "Collapse sidebar"}</span>
+            </button>
+          </div>
+        )}
+        {(narrow ? collapsedFooter : footer) != null && <div className="rax-side__foot">{narrow ? collapsedFooter : footer}</div>}
       </aside>
       <header className="rax-side-bar">
         <IconButton variant="ghost" label="Open navigation" icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />

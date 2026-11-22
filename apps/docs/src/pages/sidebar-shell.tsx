@@ -6,9 +6,10 @@ export function SidebarShellPage() {
     <ComponentPage
       inUse={<p className="docs-flat">A full-page layout, so it is shown in its own screen: <a href={`${BASE}screens/fleet`}>Fleet</a>. Open it full screen there, and narrow the window below 1024px to see the top bar and the navigation drawer.</p>}
       code={`<SidebarShell
-  brand={<><Logo /> Fleetline</>}
+  brand={<Menu trigger={<AppButton />} items={[{ label: "Operations", description: "Routes, vehicles and drivers", icon: <Truck />, current: true, onSelect }]} />}
+  brandMark={<Logo />}
   subtitle="Operations"
-  switcher={<Menu trigger={<IconButton variant="ghost" size="sm" label="Switch area" icon={<LayoutGrid />} />} items={areas} />}
+  collapsible
   nav={[
     { items: [
       { label: "Overview", href: "/", icon: <LayoutDashboard />, current: true },
@@ -17,6 +18,7 @@ export function SidebarShellPage() {
     { label: "Reports", items: [{ label: "Notifications", href: "/notifications", icon: <Bell />, badge: "5" }] },
   ]}
   footer={<UserCard />}
+  collapsedFooter={<Avatar name="Mara Okafor" />}
   renderLink={(p) => <NextLink {...p} />}
 >
   {children}
