@@ -87,7 +87,7 @@ export function NotFound() {
         <h1>Page not found</h1>
         <p>This page does not exist, or it has moved.</p>
       </header>
-      <p><a className="rax-btn rax-btn--primary" href={href(pages[0]!)}>Browse components</a></p>
+      <a className="rax-btn rax-btn--primary" href={href(pages[0]!)}>Browse components</a>
     </div>
   );
 }
