@@ -53,6 +53,15 @@ for (const mode of ["light", "dark"] as const)
       test.skipIf(mode === "light" && name === "yellow")("accent reads as a chart mark on the surface", () => {
         expect(contrast(t["--rax-accent"], t["--rax-surface"])).toBeGreaterThanOrEqual(3);
       });
+      test("outline buttons: tone text and edge read on the surface", () => {
+        for (const t2 of ["accent-text", "ok-ink", "warn-ink", "danger-ink"]) expect(contrast(t[`--rax-${t2}`], t["--rax-surface"]), t2).toBeGreaterThanOrEqual(4.5);
+        for (const e of ["ok", "warn", "danger"]) expect(contrast(t[`--rax-${e}`], t["--rax-surface"]), e).toBeGreaterThanOrEqual(2);
+      });
+      test("solid status buttons: label on fill", () => {
+        expect(contrast(t["--rax-surface"], t["--rax-ok-ink"])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t["--rax-surface"], t["--rax-danger-ink"])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t["--rax-warn-on"], t["--rax-warn"])).toBeGreaterThanOrEqual(4.5);
+      });
       test("status ink on soft fill", () => {
         for (const s of ["ok", "warn", "danger"])
           expect(contrast(t[`--rax-${s}-ink`], t[`--rax-${s}-soft`])).toBeGreaterThanOrEqual(4.5);

@@ -55,3 +55,17 @@ test("aria-disabled blocks clicks and form submit like loading", () => {
   expect(onClick).not.toHaveBeenCalled();
   expect(submit).not.toHaveBeenCalled();
 });
+
+test.each([
+  ["primary", "ok", "rax-btn--tone-ok"],
+  ["outline", "warn", "rax-btn--tone-warn"],
+  ["outline", "danger", "rax-btn--tone-danger"],
+] as const)("%s button with tone %s", (variant, tone, cls) => {
+  render(<Button variant={variant} tone={tone}>Go</Button>);
+  expect(screen.getByRole("button", { name: "Go" })).toHaveClass(`rax-btn--${variant}`, cls);
+});
+
+test("the accent tone adds no modifier", () => {
+  render(<Button variant="outline">Go</Button>);
+  expect(screen.getByRole("button", { name: "Go" }).className).not.toMatch(/tone/);
+});

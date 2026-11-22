@@ -1,5 +1,5 @@
 import { Button } from "@a31labs/rax/button";
-import { Plus } from "lucide-react";
+import { Check, MessageSquareWarning, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { ComponentPage, Row, Stack } from "../ComponentPage";
 
@@ -11,7 +11,16 @@ function Save() {
 export function ButtonPage() {
   return (
     <ComponentPage
-      inUse={<Row><Button variant="ghost">Cancel</Button><Button>Preview</Button><Save /></Row>}
+      inUse={
+        <Stack>
+          <Row><Button variant="ghost">Cancel</Button><Button>Preview</Button><Save /></Row>
+          <Row>
+            <Button variant="outline" tone="danger"><X aria-hidden />Decline</Button>
+            <Button variant="outline" tone="warn"><MessageSquareWarning aria-hidden />Request changes</Button>
+            <Button variant="primary" tone="ok"><Check aria-hidden />Approve</Button>
+          </Row>
+        </Stack>
+      }
       variants={
         <Stack>
           <Row>
@@ -19,6 +28,17 @@ export function ButtonPage() {
             <Button>Secondary</Button>
             <Button variant="ghost">Ghost</Button>
             <Button variant="danger">Danger</Button>
+          </Row>
+          <Row>
+            <Button variant="outline">Outline</Button>
+            <Button variant="outline" tone="ok">Outline ok</Button>
+            <Button variant="outline" tone="warn">Outline warn</Button>
+            <Button variant="outline" tone="danger">Outline danger</Button>
+          </Row>
+          <Row>
+            <Button variant="primary" tone="ok">Primary ok</Button>
+            <Button variant="primary" tone="warn">Primary warn</Button>
+            <Button variant="primary" tone="danger">Primary danger</Button>
           </Row>
           <Row>
             <Button variant="primary" size="sm">Small</Button>
@@ -35,10 +55,15 @@ export function ButtonPage() {
           <Button loading>Loading</Button>
           <Button variant="primary" data-state="hover">Primary hover</Button>
           <Button variant="danger" data-state="hover">Danger hover</Button>
+          <Button variant="outline" tone="warn" data-state="hover">Outline hover</Button>
         </Row>
       }
       code={`<Button variant="primary" loading={saving} onClick={save}>Save changes</Button>
-<Button variant="ghost">Cancel</Button>`}
+<Button variant="ghost">Cancel</Button>
+
+<Button variant="outline" tone="danger">Decline</Button>
+<Button variant="outline" tone="warn">Request changes</Button>
+<Button variant="primary" tone="ok">Approve</Button>`}
     />
   );
 }

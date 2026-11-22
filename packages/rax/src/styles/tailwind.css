@@ -14,6 +14,7 @@
   --color-accent-ink: var(--rax-accent-ink);
   --color-accent-soft: var(--rax-accent-soft);
   --color-accent-line: var(--rax-accent-line);
+  --color-accent-text: var(--rax-accent-text);
   --color-accent-2: var(--rax-accent-2);
   --color-accent-2-ink: var(--rax-accent-2-ink);
   --color-accent-2-soft: var(--rax-accent-2-soft);
@@ -27,6 +28,7 @@
   --color-danger: var(--rax-danger);
   --color-danger-soft: var(--rax-danger-soft);
   --color-danger-ink: var(--rax-danger-ink);
+  --color-warn-on: var(--rax-warn-on);
   --color-chart-1: var(--rax-chart-1);
   --color-chart-2: var(--rax-chart-2);
   --color-chart-3: var(--rax-chart-3);

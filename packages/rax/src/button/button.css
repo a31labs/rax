@@ -15,10 +15,19 @@
   .rax-btn[data-state="focus"] { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
   .rax-btn:disabled, .rax-btn[aria-disabled="true"]:not(.rax-btn--loading) { opacity: 0.5; cursor: not-allowed; }
 
-  .rax-btn--primary { background: var(--rax-accent); color: var(--rax-accent-ink); }
-  .rax-btn--primary:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--primary[data-state="hover"] {
-    background: color-mix(in oklab, var(--rax-accent) 88%, var(--rax-ink));
+  /* tone: primary fills with --btn-fill and labels with --btn-on; outline draws --btn-line and labels with --btn-text */
+  .rax-btn {
+    --btn-fill: var(--rax-accent); --btn-on: var(--rax-accent-ink); --btn-line: var(--rax-accent); --btn-text: var(--rax-accent-text); --btn-soft: var(--rax-accent-soft);
   }
+  .rax-btn--tone-ok { --btn-fill: var(--rax-ok-ink); --btn-on: var(--rax-surface); --btn-line: var(--rax-ok); --btn-text: var(--rax-ok-ink); --btn-soft: var(--rax-ok-soft); }
+  .rax-btn--tone-warn { --btn-fill: var(--rax-warn); --btn-on: var(--rax-warn-on); --btn-line: var(--rax-warn); --btn-text: var(--rax-warn-ink); --btn-soft: var(--rax-warn-soft); }
+  .rax-btn--tone-danger { --btn-fill: var(--rax-danger-ink); --btn-on: var(--rax-surface); --btn-line: var(--rax-danger); --btn-text: var(--rax-danger-ink); --btn-soft: var(--rax-danger-soft); }
+  .rax-btn--primary { background: var(--btn-fill); color: var(--btn-on); }
+  .rax-btn--primary:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--primary[data-state="hover"] {
+    background: color-mix(in oklab, var(--btn-fill) 88%, var(--rax-ink));
+  }
+  .rax-btn--outline { background: transparent; border-color: var(--btn-line); color: var(--btn-text); }
+  .rax-btn--outline:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--outline[data-state="hover"] { background: var(--btn-soft); }
   .rax-btn--secondary { background: var(--rax-surface); border-color: var(--rax-edge); color: var(--rax-ink); }
   .rax-btn--secondary:hover:not(:disabled):not([aria-disabled="true"]), .rax-btn--secondary[data-state="hover"] {
     background: var(--rax-surface-3);
