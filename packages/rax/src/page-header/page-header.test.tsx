@@ -19,3 +19,11 @@ test("level renders the title at a lower heading level", () => {
   expect(screen.getByRole("heading", { level: 2, name: "Services" })).toBeInTheDocument();
   expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
 });
+
+test("icon sits inside the title, hidden from assistive tech", () => {
+  render(<PageHeader title="Services" icon={<svg data-testid="i" />} />);
+  const icon = screen.getByTestId("i").parentElement!;
+  expect(icon).toHaveClass("rax-page-head__icon");
+  expect(icon).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getByRole("heading", { level: 1, name: "Services" })).toContainElement(icon);
+});

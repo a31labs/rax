@@ -21,4 +21,4 @@ DataTable takes `toolbar`, a row inside the panel above the table for FilterBar 
 
 Status glyphs in Badge, Alert, Toast, Timeline, Field, FileDrop and TagInput are lucide icons; the `--rax-g-*` mask tokens are removed.
 
-Panel (and DataTable) takes `icon` and `iconTone`: a plain lucide icon in the tone colour before the title.
+Panel (and DataTable) takes `icon` and `iconTone`, and PageHeader takes `icon`: an optional plain lucide icon in the tone colour on the title line.

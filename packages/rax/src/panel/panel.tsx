@@ -16,12 +16,14 @@ export function Panel({ title, description, actions, footer, flush, icon, iconTo
     <section aria-labelledby={title ? titleId : undefined} {...rest} className={cx("rax-panel", className)}>
       {(title || description || actions) && (
         <header className="rax-panel__head">
-          <div className="rax-panel__lead">
-            {icon != null && <span className={cx("rax-panel__icon", `rax-panel__icon--${iconTone}`)} aria-hidden>{icon}</span>}
-            <div className="rax-panel__heading">
-              {title && <h2 id={titleId} className="rax-panel__title">{title}</h2>}
-              {description && <p className="rax-panel__desc">{description}</p>}
-            </div>
+          <div className={cx("rax-panel__heading", icon != null && "rax-panel__heading--icon")}>
+            {(title || icon != null) && (
+              <div className="rax-panel__title-row">
+                {icon != null && <span className={cx("rax-panel__icon", `rax-panel__icon--${iconTone}`)} aria-hidden>{icon}</span>}
+                {title && <h2 id={titleId} className="rax-panel__title">{title}</h2>}
+              </div>
+            )}
+            {description && <p className="rax-panel__desc">{description}</p>}
           </div>
           {actions && <div className="rax-panel__actions">{actions}</div>}
         </header>

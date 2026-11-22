@@ -79,7 +79,7 @@ function Screen() {
   return (
     <AppShell brand="Workspace" nav={nav} actions={<Avatar name="Ada Lovelace" />}>
       <div className="docs-screen">
-        <PageHeader level={2} title="Services" breadcrumbs={[{ label: "Production", href: `${BASE}screens/workspace` }, { label: "Services" }]}
+        <PageHeader level={2} icon={<Server />} title="Services" breadcrumbs={[{ label: "Production", href: `${BASE}screens/workspace` }, { label: "Services" }]}
           actions={<><Button><Download aria-hidden />Export</Button><Button variant="primary"><Plus aria-hidden />New service</Button></>} />
         <StatGrid>
           <Stat label="Uptime" value="99.94%" />
@@ -94,7 +94,6 @@ function Screen() {
               <span className="docs-screen__state"><span aria-hidden>State</span><SegmentedControl label="Table state" value={view} onValueChange={setView} items={views} /></span>
             </FilterBar>
           }
-          icon={<Server />} title="Services" description="All services in production"
           selectable selected={selected} onSelectedChange={setSelected}
           label="Services" rows={view === "empty" ? [] : region === "all" ? ROWS : ROWS.filter((r) => r.region === region)} columns={columns} getRowId={(s) => s.name}
           state={view === "loading" ? "loading" : view === "error" ? "error" : "ready"}

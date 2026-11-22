@@ -266,10 +266,10 @@ Props: `code`, `title` (header bar, e.g. a filename or "JSON"), `language` (sets
 Props: `brand`, `nav` (`{ label, href, current, attrs }`), `actions`, children, `renderLink` (plug in a router link). 56px bar on surface with a bottom `line`; nav items look like Tabs, with a 3px bar on the current page.
 
 #### PageHeader, `@a31labs/rax/page-header`
-Props: `title`, `breadcrumbs`, `actions`. Title 24px weight 700, actions aligned to the title baseline on the right.
+Props: `title`, `icon` (optional; a lucide icon 24px in the accent colour, 12px before the title), `breadcrumbs`, `actions`. Title 24px weight 700, actions aligned to the title baseline on the right.
 
 #### Panel, `@a31labs/rax/panel`
-Props: `title`, `description`, `actions`, `footer`, `flush`, `icon` (a lucide icon before the title) and `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `neutral`). The icon is plain, 20px, in the tone colour mixed with a little ink, 10px before the title. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
+Props: `title`, `description`, `actions`, `footer`, `flush`, `icon` (a lucide icon before the title) and `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `neutral`). The icon is optional, plain, 20px, in the tone colour mixed with a little ink, on the title line 10px before the title; the description lines up under the title text. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
 
 #### Stat and StatGrid, `@a31labs/rax/stat`
 `Stat` takes `label` and `value`; `StatGrid` lays cells in a panel divided by `line`. Label 14px ink-2, value 24px 700 tabular.

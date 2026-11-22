@@ -5,7 +5,7 @@ import { PageHeader } from "@a31labs/rax/page-header";
 import { Panel } from "@a31labs/rax/panel";
 import { SegmentedControl } from "@a31labs/rax/segmented-control";
 import { Stat, StatGrid } from "@a31labs/rax/stat";
-import { Activity, ChartColumn, Globe, Route } from "lucide-react";
+import { Activity, ChartColumn, ChartLine, Globe, Route } from "lucide-react";
 import { useState } from "react";
 import { DateRangePicker } from "@a31labs/rax/date-picker";
 import { compact, fmt, traffic } from "../pages/chart-data";
@@ -58,7 +58,7 @@ export function AnalyticsScreen() {
   if (range === "custom" && !sel) {
     return (
       <div className="docs-screen">
-        <PageHeader level={2} title="Overview" actions={<>{picker}<SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} /></>} />
+        <PageHeader level={2} icon={<ChartLine />} title="Overview" actions={<>{picker}<SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} /></>} />
         <p className="docs-note">Pick a range to see traffic.</p>
       </div>
     );
@@ -71,7 +71,7 @@ export function AnalyticsScreen() {
   const peak = data.reduce((a, d) => (d.requests > a.requests ? d : a));
   return (
     <div className="docs-screen">
-      <PageHeader level={2} title="Overview" actions={<>
+      <PageHeader level={2} icon={<ChartLine />} title="Overview" actions={<>
         {picker}
         <SegmentedControl label="Time range" value={range} onValueChange={(v) => setRange(v as Range)} items={ranges} />
       </>} />

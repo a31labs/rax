@@ -1,8 +1,10 @@
 @layer rax {
   .rax-panel { background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
   .rax-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; background: var(--rax-surface-2); border-bottom: 1px solid var(--rax-line); }
-  .rax-panel__lead { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
-  .rax-panel__heading { min-width: 0; }
+  .rax-panel__heading { flex: 1; min-width: 0; }
+  .rax-panel__title-row { display: flex; align-items: center; gap: 10px; }
+  /* the description lines up with the title text, not the icon: icon 20px + gap 10px */
+  .rax-panel__heading--icon .rax-panel__desc { padding-left: 30px; }
   /* plain icon in the tone colour; some ink is mixed in so pale accents stay visible */
   .rax-panel__icon { --tone: var(--rax-accent); flex: none; display: flex; color: color-mix(in oklab, var(--tone) 85%, var(--rax-ink)); }
   .rax-panel__icon svg { width: 20px; height: 20px; }

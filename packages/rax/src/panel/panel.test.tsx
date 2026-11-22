@@ -41,7 +41,7 @@ test("icon sits before the title, hidden from assistive tech", () => {
   const tile = screen.getByTestId("i").parentElement!;
   expect(tile).toHaveClass("rax-panel__icon", "rax-panel__icon--accent-2");
   expect(tile).toHaveAttribute("aria-hidden", "true");
-  expect(tile.nextElementSibling).toHaveClass("rax-panel__heading");
+  expect(tile.nextElementSibling).toHaveClass("rax-panel__title");
   expect(screen.getByRole("region", { name: "Traffic" })).toBeInTheDocument();
 });
 
