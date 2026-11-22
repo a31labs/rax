@@ -1,8 +1,8 @@
+import { InstallCommand } from "./InstallCommand";
 import { AppShell } from "@a31labs/rax/app-shell";
 import { Avatar } from "@a31labs/rax/avatar";
 import { Badge } from "@a31labs/rax/badge";
 import { Button } from "@a31labs/rax/button";
-import { CopyField } from "@a31labs/rax/copy-field";
 import { DataTable } from "@a31labs/rax/data-table";
 import { Dialog } from "@a31labs/rax/dialog";
 import { Field, useBlurValidation } from "@a31labs/rax/field";
@@ -136,7 +136,7 @@ export function Home() {
           <p>Rax is a small React 19 system with flat surfaces, strong contrast and one accent you choose, in light and dark.</p>
           <div className="docs-hero__actions">
             <a className="rax-btn rax-btn--primary" href="#/components/button">Browse components</a>
-            <CopyField className="docs-hero__install" label="Install command" value="pnpm add @a31labs/rax" />
+            <InstallCommand className="docs-hero__install" pkg="@a31labs/rax" />
           </div>
         </section>
         <Workspace />

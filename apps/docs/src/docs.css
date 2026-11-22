@@ -68,6 +68,8 @@
   .docs-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 40px; }
   .docs-hero__actions > .rax-btn { text-decoration: none; }
   .docs-hero__install { width: min(100%, 340px); }
+  .docs-install { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+  .docs-install > .rax-copy, .docs-install > .rax-code { width: 100%; }
   .docs-home__scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; align-items: stretch; }
   .docs-scene { min-width: 0; }
   .docs-scene.rax-panel { display: flex; flex-direction: column; }

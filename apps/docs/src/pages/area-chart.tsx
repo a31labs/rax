@@ -1,6 +1,7 @@
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartLegend, ChartTooltip, chartVar } from "@a31labs/rax/chart";
 import { Panel } from "@a31labs/rax/panel";
+import { InstallCommand } from "../InstallCommand";
 import { ComponentPage, Section } from "../ComponentPage";
 import { compact, fmt, stackedConfig, thirty, trafficConfig } from "./chart-data";
 
@@ -62,6 +63,10 @@ export function AreaChartPage() {
   </AreaChart>
 </ChartContainer>`}
     >
+      <Section title="Setup">
+        <p className="docs-note">Charts are built on recharts, which is a peer dependency.</p>
+        <InstallCommand block pkg="recharts" />
+      </Section>
       <Section title="Data alternative">
         <p className="docs-note">Requests per day rose from {fmt.format(thirty[0]!.requests)} on {thirty[0]!.day} to a peak of {fmt.format(peak.requests)} on {peak.day}, with a dip every weekend.</p>
       </Section>
