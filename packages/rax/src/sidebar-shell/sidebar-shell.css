@@ -39,7 +39,7 @@
   .rax-side__link[aria-current="page"] { background: var(--rax-surface-2); color: var(--rax-ink); font-weight: 600; }
   /* the current page: a bar on the left edge and the icon in the accent */
   .rax-side__link[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; transform: translateY(-50%); border-radius: 999px; background: var(--rax-accent); }
-  .rax-side__link[aria-current="page"] .rax-side__icon { color: color-mix(in oklab, var(--rax-accent) 85%, var(--rax-ink)); }
+  .rax-side__link[aria-current="page"] .rax-side__icon { color: var(--rax-accent-icon); }
   .rax-side__icon { flex: none; display: flex; }
   .rax-side__icon svg { width: 20px; height: 20px; }
   .rax-side__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

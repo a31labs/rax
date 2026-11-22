@@ -2,7 +2,7 @@
   .rax-page-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .rax-page-head__row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; }
   .rax-page-head__title { margin: 0; font-size: var(--rax-fs-title); font-weight: 700; display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .rax-page-head__icon { flex: none; display: flex; color: color-mix(in oklab, var(--rax-accent) 85%, var(--rax-ink)); }
+  .rax-page-head__icon { flex: none; display: flex; color: var(--rax-accent-icon); }
   .rax-page-head__icon svg { width: 24px; height: 24px; }
   .rax-page-head__actions { display: flex; gap: 12px; }
 }

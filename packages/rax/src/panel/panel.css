@@ -5,8 +5,9 @@
   .rax-panel__title-row { display: flex; align-items: center; gap: 10px; }
   /* the description lines up with the title text, not the icon: icon 20px + gap 10px */
   .rax-panel__heading--icon .rax-panel__desc { padding-left: 30px; }
-  /* plain icon in the tone colour; some ink is mixed in so pale accents stay visible */
+  /* plain icon in the tone colour; some ink is mixed in so pale tones stay visible (the accent has its own role) */
   .rax-panel__icon { --tone: var(--rax-accent); flex: none; display: flex; color: color-mix(in oklab, var(--tone) 85%, var(--rax-ink)); }
+  .rax-panel__icon--accent { color: var(--rax-accent-icon); }
   .rax-panel__icon svg { width: 20px; height: 20px; }
   .rax-panel__icon--accent-2 { --tone: var(--rax-accent-2); }
   .rax-panel__icon--ok { --tone: var(--rax-ok); }

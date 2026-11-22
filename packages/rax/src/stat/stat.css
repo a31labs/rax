@@ -13,6 +13,7 @@
     --tone: var(--rax-accent); --tone-soft: var(--rax-accent-soft);
     display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--rax-r-ctl); background: var(--tone-soft); color: color-mix(in oklab, var(--tone) 85%, var(--rax-ink));
   }
+  .rax-stat__icon--accent { color: var(--rax-accent-icon); }
   .rax-stat__icon svg { width: 18px; height: 18px; }
   .rax-stat__icon--accent-2 { --tone: var(--rax-accent-2); --tone-soft: var(--rax-accent-2-soft); }
   .rax-stat__icon--ok { --tone: var(--rax-ok); --tone-soft: var(--rax-ok-soft); }

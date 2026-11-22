@@ -44,13 +44,15 @@ Rax ships the colour roles; the app sets the accent on `:root` with these inputs
 | `--rax-accent-ink-l` | lightness of text on the accent, light mode (about 0.99 for dark accents, about 0.16 for light ones such as yellow) | `0.99` |
 | `--rax-accent-ink-l-dark` | lightness of text on the accent, dark mode | `0.16` |
 
+Pale accents (a light-mode yellow) need two more colours, because darkening yellow by mixing in ink turns it olive: `--rax-accent-text-color` (accent text and links, 4.5:1 on the surface) and `--rax-accent-icon-color` (accent icons, 3:1), with `-dark` variants for dark mode. Unset, light mode mixes ink into the accent and dark mode uses the plain accent.
+
 Pick values so text on the accent reaches 4.5:1 and the focus ring 3:1 in both modes. Presets verified by the contrast tests (inputs not listed keep their defaults):
 
 | Preset | Inputs |
 |---|---|
 | blue (the defaults) | `--rax-h: 258; --rax-c: 0.22; --rax-al: 0.55; --rax-al-dark: 0.66` |
 | teal | `--rax-h: 175; --rax-c: 0.13; --rax-al: 0.5; --rax-al-dark: 0.72` (`0.5`, not `0.55`: white on a lighter teal falls below 4.5:1) |
-| yellow | `--rax-h: 88; --rax-c: 0.16; --rax-al: 0.8; --rax-al-dark: 0.82; --rax-accent-ink-l: 0.16` |
+| yellow | `--rax-h: 88; --rax-c: 0.16; --rax-al: 0.8; --rax-al-dark: 0.82; --rax-accent-ink-l: 0.16; --rax-accent-text-color: oklch(0.54 0.12 80); --rax-accent-icon-color: oklch(0.64 0.14 85)` (text and icons in a darker, warmer gold) |
 | graphite | `--rax-h: 260; --rax-c: 0; --rax-al: 0.25; --rax-al-dark: 0.9` |
 
 ### Second accent
@@ -126,7 +128,7 @@ All custom properties are prefixed `--rax-`; all classes `rax-`. No colour or fo
 | `--rax-ink-3` | oklch(0.48 0.014 h) | oklch(0.68 0.01 h) |
 | `--rax-focus` | oklch(0.46 max(c, 0.08) h) | oklch(0.82 max(c, 0.06) h) |
 
-Also: `--rax-accent`, `--rax-accent-ink`, `--rax-accent-soft`, `--rax-accent-line`, `--rax-accent-text` (accent text on the surface, 4.5:1), `--rax-warn-on` (text on a solid warn fill), the same four for `--rax-accent-2`, and the status roles `--rax-ok`, `--rax-warn`, `--rax-danger`, `--rax-info`, each with `-soft` (fill) and `-ink` (text on the soft fill and on the surface, 4.5:1). Info is a fixed cyan-blue (hue 230: light oklch(0.60 0.13 230), ink oklch(0.46 0.11 230); dark oklch(0.74 0.13 230) for both), independent of the accent so it never reads as brand; the contrast tests keep it apart from the accent presets and its glyph at 3:1. Status glyphs are lucide icons (CircleCheck, TriangleAlert, OctagonMinus, Info, Circle), drawn solid: the shape is filled and the mark is cut out of it; idle is an empty ring. They appear in badges, alerts, toasts, timelines and field errors. A status glyph is drawn in the status `-ink` colour (light `--rax-warn` is under 3:1 on the surface).
+Also: `--rax-accent`, `--rax-accent-ink`, `--rax-accent-soft`, `--rax-accent-line`, `--rax-accent-text` (accent text and links on the surface, 4.5:1), `--rax-accent-icon` (accent icons in page headers, panels, stats, menus and the current nav item, 3:1), `--rax-warn-on` (text on a solid warn fill), the same four for `--rax-accent-2`, and the status roles `--rax-ok`, `--rax-warn`, `--rax-danger`, `--rax-info`, each with `-soft` (fill) and `-ink` (text on the soft fill and on the surface, 4.5:1). Info is a fixed cyan-blue (hue 230: light oklch(0.60 0.13 230), ink oklch(0.46 0.11 230); dark oklch(0.74 0.13 230) for both), independent of the accent so it never reads as brand; the contrast tests keep it apart from the accent presets and its glyph at 3:1. Status glyphs are lucide icons (CircleCheck, TriangleAlert, OctagonMinus, Info, Circle), drawn solid: the shape is filled and the mark is cut out of it; idle is an empty ring. They appear in badges, alerts, toasts, timelines and field errors. A status glyph is drawn in the status `-ink` colour (light `--rax-warn` is under 3:1 on the surface).
 
 Contrast rules:
 
@@ -277,7 +279,7 @@ Props: `brand`, `context` (beside the brand, e.g. company and site pickers), `ac
 Props: `title`, `icon` (optional; a lucide icon 24px in the accent colour, 12px before the title), `breadcrumbs`, `actions`. Title 24px weight 700, actions aligned to the title baseline on the right.
 
 #### Panel, `@a31labs/rax/panel`
-Props: `title`, `description`, `actions`, `footer`, `flush`, `icon` (a lucide icon before the title) and `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `info` | `neutral`). The icon is optional, plain, 20px, in the tone colour mixed with a little ink, on the title line 10px before the title; the description lines up under the title text. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
+Props: `title`, `description`, `actions`, `footer`, `flush`, `icon` (a lucide icon before the title) and `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `info` | `neutral`). The icon is optional, plain, 20px, in `--rax-accent-icon` or the status tone mixed with a little ink, on the title line 10px before the title; the description lines up under the title text. Surface fill, 1px `line` border, radius 10px, no shadow. Head and footer on surface-2; footer actions right-aligned, a destructive action left. Never a panel inside a panel.
 
 #### Stat and StatGrid, `@a31labs/rax/stat`
 `Stat` takes `label`, `value`, `hint` (a short note beside the value in ink-2) and `icon` with `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `info` | `neutral`): a 36px tile in the tone's soft fill, top right, and the label turns into a 600 title. `StatGrid` lays cells in a panel divided by `line`; with `separate` each stat is its own card with a 16px gap. Label 14px ink-2, value 24px 700 tabular.

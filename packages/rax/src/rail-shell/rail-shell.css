@@ -30,7 +30,7 @@
   .rax-rail__link:hover { background: var(--rax-surface-2); color: var(--rax-ink); }
   .rax-rail__link:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
   .rax-rail__link[aria-current="page"] { background: var(--rax-accent-soft); color: var(--rax-ink); font-weight: 600; }
-  .rax-rail__link[aria-current="page"] .rax-rail__icon { color: color-mix(in oklab, var(--rax-accent) 85%, var(--rax-ink)); }
+  .rax-rail__link[aria-current="page"] .rax-rail__icon { color: var(--rax-accent-icon); }
 
   .rax-subnav {
     grid-area: subnav; position: sticky; top: calc(var(--rax-shell-top, 0px) + 56px); align-self: start;

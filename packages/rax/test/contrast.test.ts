@@ -2,15 +2,15 @@
 import { readFileSync } from "node:fs";
 import { differenceEuclidean, wcagContrast } from "culori";
 import { describe, expect, test } from "vitest";
-import { parseBlocks, readTokens } from "./tokens-parse";
+import { type AccentInputs, parseBlocks, readTokens } from "./tokens-parse";
 
 const contrast = (a: string | undefined, b: string | undefined) => wcagContrast(a!, b!);
 const oklabDelta = (a: string, b: string) => 100 * differenceEuclidean("oklab")(a, b);
 
-const PRESETS = {
+const PRESETS: Record<string, Partial<AccentInputs>> = {
   blue: { h: 258, c: 0.22, al: 0.55, alDark: 0.66, inkL: 0.99, inkLDark: 0.16 },
   teal: { h: 175, c: 0.13, al: 0.5, alDark: 0.72, inkL: 0.99, inkLDark: 0.16 },
-  yellow: { h: 88, c: 0.16, al: 0.8, alDark: 0.82, inkL: 0.16, inkLDark: 0.16 },
+  yellow: { h: 88, c: 0.16, al: 0.8, alDark: 0.82, inkL: 0.16, inkLDark: 0.16, textColor: "oklch(0.54 0.12 80)", iconColor: "oklch(0.64 0.14 85)" },
   violet: { h: 290, c: 0.17, al: 0.52, alDark: 0.7, inkL: 0.99, inkLDark: 0.16 },
   graphite: { h: 260, c: 0, al: 0.25, alDark: 0.9, inkL: 0.99, inkLDark: 0.16 },
 };
@@ -37,6 +37,13 @@ for (const mode of ["light", "dark"] as const)
       });
       test("accent", () => {
         expect(contrast(t["--rax-accent-ink"], t["--rax-accent"])).toBeGreaterThanOrEqual(4.5);
+      });
+      // accent icons (page header, panel, stat, menu, current nav item) are graphics: 3:1 (WCAG 1.4.11)
+      test("accent icons read on the surface and the soft fill", () => {
+        for (const bg of ["surface", "surface-2", "accent-soft"]) expect(contrast(t["--rax-accent-icon"], t[`--rax-${bg}`]), bg).toBeGreaterThanOrEqual(3);
+      });
+      test("accent text reads on surface-2", () => {
+        expect(contrast(t["--rax-accent-text"], t["--rax-surface-2"])).toBeGreaterThanOrEqual(4.5);
       });
       test("accent-soft and idle badge text", () => {
         expect(contrast(t["--rax-ink"], t["--rax-accent-soft"])).toBeGreaterThanOrEqual(4.5);
