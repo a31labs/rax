@@ -1,5 +1,20 @@
 # @a31labs/rax
 
+## 0.4.0
+
+### Minor Changes
+
+- 97775de: New role `--rax-accent-icon` for accent icons (PageHeader, Panel, Stat, Menu, current SidebarShell and RailShell item), and optional inputs `--rax-accent-text-color[-dark]` and `--rax-accent-icon-color[-dark]` for pale accents. In dark mode accent text, links and accent icons now use the plain accent instead of a paler mix with the light ink; every preset keeps 4.5:1. The yellow preset sets a darker gold for text and icons in light mode instead of an olive mix.
+- cccc743: `ButtonLink` in `@a31labs/rax/button`: a real link styled like Button (`variant`, `tone`, `size`), with `renderLink` for router links.
+- 9eb8bec: Drawer takes `size="lg"` (560px) for side forms with two-column fields. Field sets `align-content: start`, so a field stretched by a taller grid neighbour (one with a hint) no longer pushes its control down.
+- 9f39dc1: `MultiSelect` in `@a31labs/rax/select`: a Select whose value is a list, for filters over short fixed lists. The popup stays open while items toggle and the trigger lists the chosen labels.
+- d3a2d20: DataTable: a column's `wrap` lets its text wrap onto more lines (8px vertical padding, the row grows), for long descriptions. Cells still never wrap by default.
+
+### Patch Changes
+
+- bae8996: SidebarShell keeps the sidebar column's surface and edge down the whole page, below the sticky sidebar, so full-page captures and print no longer show the sidebar background ending at the viewport height. It is a background image on the shell, so an app's background colour on the shell keeps working.
+- a58baad: DataTable keeps its empty state, error and Retry button in view when the columns are wider than the panel: on narrow screens they no longer sit off to the side of the horizontally scrolling table.
+
 ## 0.3.0
 
 ### Minor Changes
