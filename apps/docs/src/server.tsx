@@ -5,7 +5,7 @@ import pkg from "../../../packages/rax/package.json";
 import { App } from "./App";
 import { CodeSink } from "./ComponentPage";
 import { headTags, markdownPath, meta, SITE_DESCRIPTION, SITE_TITLE } from "./head";
-import { BASE, type DocPage, href, routes, SECTIONS, type Route } from "./registry";
+import { BASE, type DocPage, href, pages, routes, SECTIONS, type Route } from "./registry";
 
 const exportsOf = new Set(Object.keys(pkg.exports));
 /** The package entry a component page documents, e.g. @a31labs/rax/button. */
@@ -43,6 +43,9 @@ function markdown(page: DocPage | null, code: string | undefined, url: (p: strin
   out.push(`Page: ${url(m.path!)}`);
   return out.join("\n\n") + "\n";
 }
+/** Loads every lazy page; call once before `render` or `site`, which render synchronously. */
+export const preload = () => Promise.all(pages.map((p) => p.Component.preload()));
+
 /** Renders one route to HTML and captures its code snippet. */
 export function render(route: Route) {
   let code: string | undefined;

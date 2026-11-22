@@ -1,4 +1,4 @@
-import { BASE } from "../registry";
+import { BASE } from "../base";
 import { Badge } from "@a31labs/rax/badge";
 import { Button } from "@a31labs/rax/button";
 import { Card, CardGrid } from "@a31labs/rax/card";

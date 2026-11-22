@@ -1,4 +1,4 @@
-import { BASE } from "../registry";
+import { BASE } from "../base";
 import { AppShell } from "@a31labs/rax/app-shell";
 import { Avatar } from "@a31labs/rax/avatar";
 import { Button } from "@a31labs/rax/button";

@@ -1,4 +1,4 @@
-import { BASE } from "../registry";
+import { BASE } from "../base";
 import { Button } from "@a31labs/rax/button";
 import { PageHeader } from "@a31labs/rax/page-header";
 import { ComponentPage } from "../ComponentPage";

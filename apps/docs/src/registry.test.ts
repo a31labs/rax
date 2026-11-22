@@ -34,3 +34,11 @@ test("slugs are unique and every component page has a known group", () => {
   expect(new Set(pages.map((p) => p.slug)).size).toBe(pages.length);
   for (const p of pages) if (p.section === "components") expect(GROUPS).toContain(p.group);
 });
+
+test("pages and screens never import the registry (an import cycle leaves the dev page blank)", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const dirs = ["pages", "screens"].map((d) => join(process.cwd(), "src", d)); // vitest runs from apps/docs
+  const offenders = dirs.flatMap((d) => readdirSync(d).filter((f) => /from "\.\.\/registry"/.test(readFileSync(join(d, f), "utf8"))));
+  expect(offenders).toEqual([]);
+});

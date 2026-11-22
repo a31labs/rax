@@ -12,5 +12,5 @@ export default defineConfig({
       { find: /^@a31labs\/rax\/([a-z-]+)$/, replacement: fileURLToPath(new URL("../../packages/rax/src/$1/index.ts", import.meta.url)) },
     ],
   },
-  test: { environment: "jsdom", include: ["src/**/*.test.{ts,tsx}"], css: false },
+  test: { environment: "jsdom", include: ["src/**/*.test.{ts,tsx}"], setupFiles: ["src/test-setup.ts"], css: false },
 });

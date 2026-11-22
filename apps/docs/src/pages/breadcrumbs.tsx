@@ -1,4 +1,4 @@
-import { BASE } from "../registry";
+import { BASE } from "../base";
 import { Breadcrumbs } from "@a31labs/rax/breadcrumbs";
 import { ComponentPage } from "../ComponentPage";
 

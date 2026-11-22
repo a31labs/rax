@@ -1,4 +1,4 @@
-import { BASE } from "./registry";
+import { BASE } from "./base";
 import { InstallCommand } from "./InstallCommand";
 import { href, pages } from "./registry";
 import { AppShell } from "@a31labs/rax/app-shell";

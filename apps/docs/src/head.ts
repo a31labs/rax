@@ -32,7 +32,12 @@ export function headTags(route: Route, site = "") {
   else tags.push(["link", "rel=\"alternate\" type=\"text/markdown\"", markdownPath(m.path)]);
   if (site && m.path !== null) tags.push(["link", "rel=\"canonical\"", abs(m.path)], ["meta", "property=\"og:url\"", abs(m.path)]);
   if (site) tags.push(["meta", "property=\"og:image\"", abs(href(null) + "og.png")], ["meta", "name=\"twitter:image\"", abs(href(null) + "og.png")]);
-  return [`<title>${esc(m.title)}</title>`, ...tags.map(([el, key, v]) => `<${el} ${key} ${el === "link" ? "href" : "content"}="${esc(v)}" />`)].join("\n    ");
+  const out = [`<title>${esc(m.title)}</title>`, ...tags.map(([el, key, v]) => `<${el} ${key} ${el === "link" ? "href" : "content"}="${esc(v)}" />`)];
+  if (site && !route.page && !route.notFound) {
+    const ld = { "@context": "https://schema.org", "@type": "WebSite", name: "Rax", url: abs(m.path!), description: m.description };
+    out.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`);
+  }
+  return out.join("\n    ");
 }
 
 /** Keeps the prerendered head in step after client-side navigation. */

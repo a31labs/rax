@@ -34,29 +34,17 @@ This writes a static site to `apps/docs/dist`: one prerendered `index.html` per 
 - `DOCS_BASE`: set it (e.g. `DOCS_BASE=/docs/`) when the site is not served from the root. `robots.txt` only takes effect at the domain root, so copy its `Sitemap:` line into the root file in that case.
 - Files in `dist/assets/` have content hashes in their names and can be cached for a year; everything else should revalidate.
 
-Minimal nginx directives for the `server` block:
+### Docker
 
-```nginx
-root /srv/rax-docs;
-error_page 404 /404.html;
+The `Dockerfile` at the root builds the docs and serves them with nginx on port 80, using `apps/docs/nginx.conf`: clean URLs, the 404 page, caching, gzip, markdown and text types, and security headers (CSP, HSTS, `nosniff`, frame and referrer policy). TLS and the redirect from HTTP to HTTPS belong to the proxy in front.
 
-location / {
-    try_files $uri $uri/index.html $uri/ =404;
-}
-location /assets/ {
-    add_header Cache-Control "public, max-age=31536000, immutable";
-}
-location ~ \.md$ {
-    types { }
-    default_type text/markdown;
-    charset utf-8;
-    charset_types text/markdown;
-}
-location ~ \.txt$ {
-    types { }
-    default_type text/plain;
-    charset utf-8;
-}
+```sh
+docker build -t rax-docs --build-arg DOCS_SITE_URL=https://docs.example.com .
+docker run -p 8080:80 rax-docs
 ```
+
+`DOCS_SITE_URL` defaults to `https://rax.a31.at`. The image serves the site from the domain root. On a platform that builds from git (such as Coolify), choose the Dockerfile build, port 80, and the domain with HTTPS; set the build arguments only when they differ from the defaults.
+
+The CSP allows the inline script in `apps/docs/index.html` by its hash. When that script changes, update the hash in `nginx.conf`; a docs test fails until both match.
 
 MIT licensed.

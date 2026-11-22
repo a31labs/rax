@@ -1,14 +1,15 @@
 import { AppShell } from "@a31labs/rax/app-shell";
+import { Button } from "@a31labs/rax/button";
 import { IconButton } from "@a31labs/rax/icon-button";
 import { Menu } from "@a31labs/rax/menu";
 import { SegmentedControl } from "@a31labs/rax/segmented-control";
 import { MenuIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Component, type ReactNode, startTransition, Suspense, useEffect, useState } from "react";
 import { HeaderControls } from "./controls/HeaderControls";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./controls/settings";
 import { Home } from "./Home";
 import { applyHead } from "./head";
-import { BASE, type DocPage, GROUPS, href, pages, resolve, type Route, SECTIONS } from "./registry";
+import { BASE, type DocPage, GROUPS, href, pages, resolve, type Route, routeOf, SECTIONS } from "./registry";
 
 function current(): Route {
   const r = resolve(location.pathname, location.hash);
@@ -35,7 +36,8 @@ function onClick(e: MouseEvent) {
 function useRoute(initial?: Route) {
   const [route, setRoute] = useState<Route>(() => initial ?? current());
   useEffect(() => {
-    const on = () => setRoute(current());
+    // a transition keeps the current page on screen while the next page's chunk loads
+    const on = () => startTransition(() => setRoute(current()));
     const onHash = () => { if (location.hash.startsWith("#/")) on(); };
     addEventListener("popstate", on);
     addEventListener("hashchange", onHash);
@@ -73,11 +75,38 @@ export function App({ route: initial }: { route?: Route }) {
         }
       >
         <div id="content" tabIndex={-1} className="docs-main">
-          {route.notFound ? <NotFound /> : page ? <PageView page={page} /> : <Home />}
+          <PageBoundary key={routeOf(page)}>
+            <Suspense fallback={null}>
+              {route.notFound ? <NotFound /> : page ? <PageView page={page} /> : <Home />}
+            </Suspense>
+          </PageBoundary>
         </div>
+        <footer className="docs-foot">
+          <span>Rax is MIT licensed.</span>
+          <a href="https://a31.at/imprint/">Imprint</a>
+          <a href="https://a31.at/privacy/">Privacy</a>
+        </footer>
       </AppShell>
     </>
   );
+}
+
+/** Keeps the header and navigation usable when a page throws or its chunk fails to load (for example after a redeploy). */
+export class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="docs-wide" role="alert">
+        <header className="docs-head">
+          <h1>This page could not be shown</h1>
+          <p>Something went wrong while loading it. Reloading usually helps, especially after the docs were updated.</p>
+        </header>
+        <Button variant="primary" onClick={() => location.reload()}>Reload</Button>
+      </div>
+    );
+  }
 }
 
 export function NotFound() {

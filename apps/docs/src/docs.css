@@ -3,6 +3,11 @@
   .docs-app > .rax-shell__bar { position: sticky; top: 0; z-index: 40; padding: 0 24px; }
   .docs-app > .rax-shell__main { padding: 0; }
   .docs-main:focus { outline: none; }
+  .docs-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 24px; border-top: 1px solid var(--rax-line); font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
+  .docs-foot span { margin-right: auto; }
+  .docs-foot a { color: var(--rax-ink); text-decoration: none; border-radius: var(--rax-r-check); }
+  .docs-foot a:hover { text-decoration: underline; }
+  .docs-foot a:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 2px; }
   .docs-skip { position: absolute; left: 8px; top: -100px; z-index: 50; padding: 8px 12px; border-radius: var(--rax-r-badge); background: var(--rax-surface); color: var(--rax-ink); }
   .docs-skip:focus { top: 8px; }
   .docs-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--rax-ink); text-decoration: none; font-weight: 700; font-size: var(--rax-fs-h); }
