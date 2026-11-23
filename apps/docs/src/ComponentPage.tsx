@@ -1,3 +1,5 @@
+import { CodeBlock } from "@a31labs/rax/code-block";
+import { TabPanel, Tabs } from "@a31labs/rax/tabs";
 import { createContext, type ReactNode, useContext, useState } from "react";
 
 /** Receives each page's code snippet while prerendering, for the markdown twins. */
@@ -10,15 +12,26 @@ export function ComponentPage({ inUse, variants, states, code, children }: Props
   useContext(CodeSink)?.(code);
   return (
     <>
-      <Section title="In use" stage>{inUse}</Section>
+      <InUse code={code}>{inUse}</InUse>
       {variants && <Section title="Variants">{variants}</Section>}
       {states && <Section title="States">{states}</Section>}
       {children}
-      <details className="docs-code">
-        <summary>Code</summary>
-        <pre><code>{code}</code></pre>
-      </details>
     </>
+  );
+}
+
+/** The first example, with its code one tab away. */
+function InUse({ code, children }: { code: string; children: ReactNode }) {
+  const [tab, setTab] = useState("preview");
+  return (
+    <section className="docs-section docs-inuse">
+      <h2>In use</h2>
+      <Tabs value={tab} onValueChange={setTab} items={[{ value: "preview", label: "Preview" }, { value: "code", label: "Code" }]}>
+        <TabPanel value="preview" className="docs-demo docs-demo--stage">{children}</TabPanel>
+        {/* kept mounted (hidden), so the snippet is in the prerendered HTML */}
+        <TabPanel value="code" keepMounted><CodeBlock code={code} language="tsx" /></TabPanel>
+      </Tabs>
+    </section>
   );
 }
 

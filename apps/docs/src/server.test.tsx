@@ -42,7 +42,7 @@ test("llms.txt links every page's markdown, and each markdown file exists", () =
 });
 
 test("every component page names an import path the package exports", () => {
-  for (const p of pages) if (p.section === "components") expect(importPath(p), p.slug).toMatch(/^@a31labs\/rax\/[a-z-]+$/);
+  for (const p of pages) if (p.section === "components" && p.group !== "Overview") expect(importPath(p), p.slug).toMatch(/^@a31labs\/rax\/[a-z-]+$/);
 });
 
 test("the start page carries WebSite structured data only when the site URL is known", () => {

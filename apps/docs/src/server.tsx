@@ -5,7 +5,7 @@ import pkg from "../../../packages/rax/package.json";
 import { App } from "./App";
 import { CodeSink } from "./ComponentPage";
 import { headTags, markdownPath, meta, SITE_DESCRIPTION, SITE_TITLE } from "./head";
-import { BASE, type DocPage, href, pages, routes, SECTIONS, type Route } from "./registry";
+import { BASE, type DocPage, GROUPS, HomeCatalog, href, pages, routes, SECTIONS, type Route } from "./registry";
 
 const exportsOf = new Set(Object.keys(pkg.exports));
 /** The package entry a component page documents, e.g. @a31labs/rax/button. */
@@ -39,12 +39,17 @@ function markdown(page: DocPage | null, code: string | undefined, url: (p: strin
   if (code) out.push(`## Usage\n\n\`\`\`tsx\n${code}\n\`\`\``);
   if (imp) { const rules = designSection((h) => h.includes(`\`${imp}\``)); if (rules) out.push(`## Rules\n\n${rules}`); }
   if (page.slug === "rules") out.push(design.replace(/^# .*\n/, "").trim());
+  if (page.slug === "mcp") out.push(designSection((h) => h === "## AI assistants and MCP"));
+  if (page.slug === "all") {
+    const link = (p: DocPage) => `- [${p.title}](${url(markdownPath(href(p)))}): ${p.description}`;
+    out.push(...GROUPS.filter((g) => g !== "Overview").map((g) => `## ${g}\n\n${pages.filter((p) => p.section === "components" && p.group === g).map(link).join("\n")}`));
+  }
   if (page.slug === "tokens") out.push(`## Foundations\n\n${designSection((h) => h === "## Foundations")}`);
   out.push(`Page: ${url(m.path!)}`);
   return out.join("\n\n") + "\n";
 }
 /** Loads every lazy page; call once before `render` or `site`, which render synchronously. */
-export const preload = () => Promise.all(pages.map((p) => p.Component.preload()));
+export const preload = () => Promise.all([...pages.map((p) => p.Component.preload()), HomeCatalog.preload()]);
 
 /** Renders one route to HTML and captures its code snippet. */
 export function render(route: Route) {

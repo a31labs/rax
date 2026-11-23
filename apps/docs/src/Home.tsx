@@ -1,6 +1,6 @@
 import { BASE } from "./base";
 import { InstallCommand } from "./InstallCommand";
-import { href, pages } from "./registry";
+import { HomeCatalog, href, pages } from "./registry";
 import { AppShell } from "@a31labs/rax/app-shell";
 import { Avatar } from "@a31labs/rax/avatar";
 import { Badge } from "@a31labs/rax/badge";
@@ -82,7 +82,8 @@ function Delete() {
   useEffect(() => {
     if (!el) return;
     const y = scrollY;
-    const undo = (e: FocusEvent) => { (e.target as HTMLElement).blur(); scrollTo(0, y); };
+    // focus moves to the top of the content, not just off the dialog, so the first Tab starts at the top of the page
+    const undo = () => { document.getElementById("content")?.focus({ preventScroll: true }); scrollTo(0, y); };
     el.addEventListener("focusin", undo);
     const t = setTimeout(() => el.removeEventListener("focusin", undo), 500);
     return () => { clearTimeout(t); el.removeEventListener("focusin", undo); };
@@ -137,16 +138,23 @@ export function Home() {
           <h1>Calm components for data&#8209;heavy apps.</h1>
           <p>Rax is a small React 19 system with flat surfaces, strong contrast and one accent you choose, in light and dark.</p>
           <div className="docs-hero__actions">
-            <a className="rax-btn rax-btn--primary" href={href(pages[0]!)}>Browse components</a>
+            <a className="rax-btn rax-btn--primary" href="#catalog">Browse components</a>
             <InstallCommand className="docs-hero__install" pkg="@a31labs/rax" />
           </div>
         </section>
-        <Workspace />
-        <div className="docs-home__scenes">
-          <Settings />
-          <Delete />
-          <Inbox />
-        </div>
+        <HomeCatalog />
+        <section className="docs-home__demo" aria-labelledby="demo">
+          <div className="docs-cat__bar">
+            <h2 id="demo">Built only from Rax</h2>
+            <a href={href(pages.find((p) => p.section === "screens")!)}>All screens</a>
+          </div>
+          <Workspace />
+          <div className="docs-home__scenes">
+            <Settings />
+            <Delete />
+            <Inbox />
+          </div>
+        </section>
       </div>
     </ToastProvider>
   );

@@ -47,15 +47,13 @@
   .docs-head p { margin: 0; max-width: 60ch; font-size: var(--rax-fs-h); color: var(--rax-ink-2); }
 
   /* component page template */
-  .docs-section + .docs-section, .docs-section + .docs-code, .docs-tokens + .docs-section { margin-top: 48px; }
+  .docs-section + .docs-section, .docs-tokens + .docs-section { margin-top: 48px; }
   .docs-section h2 { margin: 0 0 12px; font-size: var(--rax-fs-h); line-height: 1.25; }
   .docs-note { margin: -4px 0 12px; color: var(--rax-ink-2); }
   .docs-note code, .docs-flat code { font-family: var(--rax-mono); font-size: var(--rax-fs-sm); }
   .docs-demo { min-width: 0; padding: 32px; background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); }
   .docs-demo--stage { padding: 40px 32px; }
-  .docs-code summary { width: fit-content; cursor: pointer; color: var(--rax-ink-2); font-weight: 500; padding: 4px 0; }
-  .docs-code summary:hover { color: var(--rax-ink); }
-  .docs-code pre, .docs-rules pre { margin: 12px 0 0; overflow: auto; padding: 16px 20px; background: var(--rax-surface-2); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); font-family: var(--rax-mono); font-size: var(--rax-fs-sm); line-height: 1.6; }
+  .docs-rules pre { margin: 12px 0 0; overflow: auto; padding: 16px 20px; background: var(--rax-surface-2); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); font-family: var(--rax-mono); font-size: var(--rax-fs-sm); line-height: 1.6; }
   .docs-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .docs-stack { display: grid; gap: 16px; justify-items: start; min-width: 0; }
   .docs-stack--narrow { max-width: 360px; justify-items: stretch; }
@@ -74,7 +72,7 @@
 
   /* start page */
   .docs-home { max-width: 1240px; margin: 0 auto; padding: 0 24px 120px; }
-  .docs-hero { padding: 112px 0 72px; }
+  .docs-hero { padding: 80px 0 56px; }
   .docs-hero h1 { margin: 0; max-width: 17ch; font-size: calc(var(--rax-fs-title) * 2.5); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
   .docs-hero p { margin: 24px 0 0; max-width: 52ch; font-size: var(--rax-fs-h); line-height: 1.55; color: var(--rax-ink-2); }
   .docs-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 40px; }
@@ -82,6 +80,50 @@
   .docs-hero__install { width: min(100%, 340px); }
   .docs-install { display: grid; gap: 8px; justify-items: start; min-width: 0; }
   .docs-install > .rax-copy, .docs-install > .rax-code { width: 100%; }
+  .docs-cat { display: grid; gap: 24px; }
+  .docs-cat__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+  .docs-cat__bar h2 { margin: 0; font-size: var(--rax-fs-title); letter-spacing: -0.01em; }
+  .docs-cat__search { width: min(100%, 320px); }
+  /* sticky so the groups stay one click away while scrolling the grid */
+  .docs-cat__jump { position: sticky; top: 56px; z-index: 2; display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; margin: -8px 0; background: var(--rax-bg); border-bottom: 1px solid var(--rax-line); }
+  .docs-cat__jump a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--rax-r-ctl); white-space: nowrap; font-size: var(--rax-fs-sm); color: var(--rax-ink-2); text-decoration: none; }
+  .docs-cat__jump a:hover { background: var(--rax-surface-2); color: var(--rax-ink); }
+  .docs-cat__jump span { font-family: var(--rax-mono); color: var(--rax-ink-3); }
+  .docs-cat__count { margin: 0; color: var(--rax-ink-2); }
+  .docs-cat__count:empty { margin-top: -24px; } /* stays in the tree as a live region without taking a gap */
+  .docs-cat__group { display: grid; gap: 12px; }
+  /* anchors clear the sticky header (56px) and, on the start page, the sticky group bar below it */
+  #catalog { scroll-margin-top: 72px; }
+  .docs-cat__group > h2 { scroll-margin-top: 120px; }
+  .docs-cat__group > h2 { margin: 16px 0 0; font-size: var(--rax-fs-sm); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--rax-ink-2); }
+  .docs-cat__grid { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+  /* the preview never grows the box, so every card in a row has the same height */
+  .docs-cat__grid .rax-card__media { position: relative; aspect-ratio: 16 / 9; }
+  .docs-cat__grid .docs-pv { position: absolute; inset: 0; }
+  .docs-cat__grid .rax-card__body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 10px 14px 12px; gap: 8px; }
+  .docs-cat__grid .rax-card__meta { font-size: inherit; }
+  /* heading and tab list share a row; the Tabs root steps aside so its list and panels join the section grid */
+  .docs-inuse { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .docs-inuse > .rax-tabs { display: contents; }
+  .docs-inuse .rax-tabs__list { grid-row: 1; grid-column: 2; margin-bottom: 8px; background: none; }
+  .docs-inuse .rax-tabs__panel { grid-column: 1 / -1; }
+  .docs-inuse .rax-tabs__panel:not(.docs-demo) { padding-top: 0; }
+  .docs-head__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .docs-head__actions > a { text-decoration: none; }
+  .docs-side a { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .docs-side .rax-badge { height: 20px; padding: 0 6px; font-weight: 500; }
+  .docs-home__demo { display: grid; gap: 24px; margin-top: 88px; }
+  .docs-home__demo .docs-home__scenes { margin-top: 0; }
+  /* phones: two previews per row, so a group fits on a screen or two */
+  @media (max-width: 640px) {
+    .docs-cat__grid { gap: 8px; }
+    .docs-cat__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .docs-cat__grid .rax-card__body { padding: 8px 10px 10px; }
+    .docs-cat__grid .rax-card__media { aspect-ratio: 4 / 3; }
+    .docs-cat__grid .docs-pv { padding: 8px; }
+    .docs-cat__grid .docs-pv > * { zoom: 0.62; max-width: calc(100% / 0.62); }
+    .docs-cat__search { width: 100%; }
+  }
   .docs-home__scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; align-items: stretch; }
   .docs-scene { min-width: 0; }
   .docs-scene.rax-panel { display: flex; flex-direction: column; }

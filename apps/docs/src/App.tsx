@@ -3,17 +3,18 @@ import { ScreenFrame } from "./ScreenFrame";
 import { VERSION } from "./version";
 
 const NPM = "https://www.npmjs.com/package/@a31labs/rax";
+import { Badge } from "@a31labs/rax/badge";
 import { Button } from "@a31labs/rax/button";
 import { IconButton } from "@a31labs/rax/icon-button";
 import { Menu } from "@a31labs/rax/menu";
 import { SegmentedControl } from "@a31labs/rax/segmented-control";
 import { MenuIcon } from "lucide-react";
-import { Component, type ReactNode, startTransition, Suspense, useEffect, useState } from "react";
+import { Component, type ReactNode, startTransition, Suspense, useEffect, useRef, useState } from "react";
 import { HeaderControls } from "./controls/HeaderControls";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./controls/settings";
 import { Home } from "./Home";
-import { applyHead } from "./head";
-import { BASE, type DocPage, GROUPS, href, pages, resolve, type Route, routeOf, SECTIONS } from "./registry";
+import { applyHead, markdownPath } from "./head";
+import { BASE, type DocPage, GROUPS, href, NEW, pages, resolve, type Route, routeOf, SECTIONS } from "./registry";
 
 function current(): Route {
   const r = resolve(location.pathname, location.hash);
@@ -152,11 +153,45 @@ function Sidebar({ page }: { page: DocPage }) {
         <div key={g ?? "all"} className="docs-side__group">
           {g && <h2>{g}</h2>}
           <ul>
-            {items.map((p) => <li key={p.slug}><a href={href(p)} aria-current={p === page ? "page" : undefined}>{p.title}</a></li>)}
+            {items.map((p) => <li key={p.slug}><a href={href(p)} aria-current={p === page ? "page" : undefined}>{p.title}{NEW.has(p.slug) && <Badge tone="accent">New</Badge>}</a></li>)}
           </ul>
         </div>
       ))}
     </nav>
+  );
+}
+
+/** Copies the page's markdown twin (title, import, usage, rules) for pasting into an AI chat; the twins exist in the built site. */
+function CopyMarkdown({ page }: { page: DocPage }) {
+  const [label, setLabel] = useState("Copy for AI");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const url = markdownPath(href(page));
+  const copy = async () => {
+    const markdown = fetch(url).then(async (res) => {
+      const text = await res.text();
+      if (!res.ok || text.trimStart().startsWith("<")) throw new Error("no markdown"); // the dev server answers with the app's HTML
+      return text;
+    });
+    try {
+      // Safari only allows clipboard writes inside the click, so the pending fetch goes in as a ClipboardItem promise
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": markdown.then((t) => new Blob([t], { type: "text/plain" })) })]);
+      } else {
+        await navigator.clipboard.writeText(await markdown);
+      }
+      setLabel("Copied");
+    } catch {
+      setLabel("Not available here");
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setLabel("Copy for AI"), 2000);
+  };
+  return (
+    <div className="docs-head__actions">
+      <Button size="sm" onClick={copy}><span aria-live="polite">{label}</span></Button>
+      <a className="rax-btn rax-btn--ghost rax-btn--sm" href={url}>Markdown</a>
+    </div>
   );
 }
 
@@ -167,6 +202,7 @@ export function PageView({ page }: { page: DocPage }) {
     <header className="docs-head">
       <h1>{page.title}</h1>
       {page.description && <p>{page.description}</p>}
+      <CopyMarkdown page={page} />
     </header>
   );
   if (page.section === "screens") {

@@ -1,5 +1,15 @@
 import { lazyPage, type LazyPage } from "./lazy";
 import { BASE } from "./base";
+const NumberInputPage = lazyPage(() => import("./pages/number-input"), "NumberInputPage");
+const PasswordInputPage = lazyPage(() => import("./pages/password-input"), "PasswordInputPage");
+const SliderPage = lazyPage(() => import("./pages/slider"), "SliderPage");
+const OtpInputPage = lazyPage(() => import("./pages/otp-input"), "OtpInputPage");
+const AuraPage = lazyPage(() => import("./pages/aura"), "AuraPage");
+const IndicatorPage = lazyPage(() => import("./pages/indicator"), "IndicatorPage");
+const HighlightPage = lazyPage(() => import("./pages/highlight"), "HighlightPage");
+const CatalogPage = lazyPage(() => import("./Catalog"), "CatalogPage");
+/** The start page's catalog; same chunk as the overview page. */
+export const HomeCatalog = lazyPage(() => import("./Catalog"), "HomeCatalog");
 const DatePickerPage = lazyPage(() => import("./pages/date-picker"), "DatePickerPage");
 const DateRangePickerPage = lazyPage(() => import("./pages/date-range-picker"), "DateRangePickerPage");
 const TimeInputPage = lazyPage(() => import("./pages/time-input"), "TimeInputPage");
@@ -61,6 +71,7 @@ const SwitchPage = lazyPage(() => import("./pages/switch"), "SwitchPage");
 const TabsPage = lazyPage(() => import("./pages/tabs"), "TabsPage");
 const TextareaPage = lazyPage(() => import("./pages/textarea"), "TextareaPage");
 const ToastPage = lazyPage(() => import("./pages/toast"), "ToastPage");
+const McpPage = lazyPage(() => import("./pages/Mcp"), "McpPage");
 const Tokens = lazyPage(() => import("./pages/Tokens"), "Tokens");
 const TooltipPage = lazyPage(() => import("./pages/tooltip"), "TooltipPage");
 const AreaChartPage = lazyPage(() => import("./pages/area-chart"), "AreaChartPage");
@@ -82,7 +93,7 @@ export const SECTIONS = [
 ] as const;
 export type Section = (typeof SECTIONS)[number]["id"];
 /** Sidebar groups, in order. */
-export const GROUPS = ["Actions", "Forms", "Display", "Navigation", "Layout", "Overlays", "Data", "Charts"] as const;
+export const GROUPS = ["Overview", "Actions", "Forms", "Display", "Navigation", "Layout", "Overlays", "Data", "Charts"] as const;
 export type Group = (typeof GROUPS)[number];
 
 type Base = { slug: string; title: string; description: string; Component: LazyPage };
@@ -92,6 +103,7 @@ export type DocPage = Base & ({ section: "components"; group: Group } | { sectio
 const c = (slug: string, title: string, group: Group, description: string, Component: LazyPage): DocPage => ({ section: "components", slug, title, group, description, Component });
 
 export const pages: DocPage[] = [
+  c("all", "All components", "Overview", "Every component with a live preview, by group.", CatalogPage),
   c("button", "Button", "Actions", "Starts an action. One primary per view region.", ButtonPage),
   c("icon-button", "Icon button", "Actions", "A button with only an icon, for universally known actions. The label is required.", IconButtonPage),
   c("field", "Field", "Forms", "Label on top, control, hint below. Validates on blur, then live.", FieldPage),
@@ -153,6 +165,13 @@ export const pages: DocPage[] = [
   c("drawer", "Drawer", "Overlays", "A sheet from the left or right edge. Focus is trapped.", DrawerPage),
   c("selection-bar", "Selection bar", "Data", "Bulk actions for the current selection.", SelectionBarPage),
   c("sortable-list", "Sortable list", "Data", "Reorder rows by drag or keyboard.", SortableListPage),
+  c("number-input", "Number input", "Forms", "Numeric entry with min, max, step, locale formatting and optional step buttons.", NumberInputPage),
+  c("password-input", "Password input", "Forms", "Password field with a show/hide toggle.", PasswordInputPage),
+  c("slider", "Slider", "Forms", "Pick a value or a range by dragging or with the arrow keys.", SliderPage),
+  c("otp-input", "OTP input", "Forms", "One-time code entry with one cell per character, auto-advance and paste.", OtpInputPage),
+  c("indicator", "Indicator", "Display", "A dot or count bubble on a corner of an avatar, icon button or any other element.", IndicatorPage),
+  c("highlight", "Highlight", "Display", "Marks every match of a search query inside text.", HighlightPage),
+  c("aura", "Aura", "Display", "A calm light travelling along the border of any component, to draw the eye to one recommended item.", AuraPage),
   c("area-chart", "Area chart", "Charts", "One or more measures over time, on one axis.", AreaChartPage),
   c("bar-chart", "Bar chart", "Charts", "Compares values across categories: grouped, stacked or horizontal.", BarChartPage),
   c("line-chart", "Line chart", "Charts", "Several series over time where fills would overlap.", LineChartPage),
@@ -165,8 +184,12 @@ export const pages: DocPage[] = [
   { section: "screens", slug: "monitoring", title: "Monitoring", description: "A monitoring dashboard with a top bar over a sidebar.", Component: MonitoringScreen },
   { section: "screens", slug: "analytics", title: "Analytics", description: "Traffic, services and regions over a chosen time range.", Component: AnalyticsScreen },
   { section: "foundations", slug: "tokens", title: "Tokens", description: "Colour roles with their live values and contrast.", Component: Tokens },
+  { section: "foundations", slug: "mcp", title: "AI and MCP", description: "Let coding agents look up components through the bundled MCP server.", Component: McpPage },
   { section: "foundations", slug: "rules", title: "Rules", description: "The design rules, as shipped in DESIGN.md.", Component: Rules },
 ];
+
+/** Pages marked New in the sidebar and the catalog. Empty it at the next release. */
+export const NEW = new Set(["number-input", "password-input", "slider", "otp-input", "indicator", "highlight", "aura"]);
 
 // Slugs from the old flat routes (#/<slug>) whose page was split or moved.
 const OLD: Record<string, string> = {
