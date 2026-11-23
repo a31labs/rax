@@ -1,6 +1,6 @@
 @layer rax {
   .rax-menu { padding: 4px; min-width: 180px; display: grid; }
-  .rax-menu__item { display: flex; align-items: center; min-height: var(--rax-h-ctl-sm); padding: 0 10px; border-radius: var(--rax-r-ctl); cursor: pointer; user-select: none; transition: background-color 100ms ease; }
+  .rax-menu__item { display: flex; align-items: center; min-height: var(--rax-h-ctl-sm); padding: 0 10px; border-radius: var(--rax-r-ctl); cursor: pointer; user-select: none; color: inherit; text-decoration: none; transition: background-color 100ms ease; }
   .rax-menu__item[data-highlighted] { background: var(--rax-surface-3); }
   .rax-menu__item:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
   .rax-menu__item--danger { color: var(--rax-danger-ink); }

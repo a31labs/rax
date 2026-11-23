@@ -30,3 +30,13 @@ test("rich items show an icon, a description and mark the current one", () => {
   expect(screen.getByTestId("i").parentElement).toHaveAttribute("aria-hidden", "true");
   expect(screen.getByRole("menuitem", { name: /Billing/ })).not.toHaveAttribute("aria-current");
 });
+
+test("Menu items with href are real links, renderLink plugs in a router link", async () => {
+  render(<Menu defaultOpen trigger={<button>Org</button>} renderLink={(p) => <a data-router="" {...p} />} items={[{ label: "Acme", href: "/acme", current: true }, { label: "Sign out", onSelect: () => {} }]} />);
+  const link = await screen.findByRole("menuitem", { name: "Acme" });
+  expect(link.tagName).toBe("A");
+  expect(link).toHaveAttribute("href", "/acme");
+  expect(link).toHaveAttribute("data-router");
+  expect(link).toHaveAttribute("aria-current", "true");
+  expect(screen.getByRole("menuitem", { name: "Sign out" }).tagName).not.toBe("A");
+});

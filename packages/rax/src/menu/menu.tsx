@@ -1,30 +1,48 @@
 import { Menu as M } from "@base-ui/react/menu";
 import { Check } from "lucide-react";
-import type { ReactElement, ReactNode, Ref } from "react";
+import type { ComponentProps, ReactElement, ReactNode, Ref } from "react";
 import { cx } from "../lib/cx";
 
+export type MenuLinkProps = ComponentProps<"a"> & { href: string };
+export type MenuItem = {
+  label: string;
+  /** An action, or with `href` a real link (new tab, middle click) instead. */
+  onSelect?: () => void; href?: string;
+  /** `icon` and `description` make a richer row (e.g. an app or area switcher); `current` marks where the user is. */
+  danger?: boolean; icon?: ReactNode; description?: string; current?: boolean;
+};
 export type MenuProps = {
   trigger: ReactElement;
-  /** `icon` and `description` make a richer row (e.g. an app or area switcher); `current` marks where the user is. */
-  items: { label: string; onSelect: () => void; danger?: boolean; icon?: ReactNode; description?: string; current?: boolean }[];
+  items: MenuItem[];
+  /** Plugs in the router's link for items with `href` (e.g. react-router's Link); the default is a plain `<a>`. */
+  renderLink?: (p: MenuLinkProps) => ReactElement;
   defaultOpen?: boolean; container?: HTMLElement | null; className?: string; ref?: Ref<HTMLDivElement>;
 };
 
-export function Menu({ trigger, items, container, defaultOpen, className, ref }: MenuProps) {
+const defaultLink = (p: MenuLinkProps) => <a {...p} />;
+
+export function Menu({ trigger, items, renderLink = defaultLink, container, defaultOpen, className, ref }: MenuProps) {
   return (
     <M.Root defaultOpen={defaultOpen}>
       <M.Trigger render={trigger} />
       <M.Portal container={container}>
         <M.Positioner sideOffset={6} align="start" className="rax-float-pos">
           <M.Popup ref={ref} className={cx("rax-float rax-menu", className)}>
-            {items.map((it, i) => (
-              <M.Item key={`${i}-${it.label}`} onClick={it.onSelect} aria-current={it.current || undefined}
-                className={cx("rax-menu__item", it.danger && "rax-menu__item--danger", (it.icon != null || it.description) && "rax-menu__item--rich")}>
-                {it.icon != null && <span className="rax-menu__icon" aria-hidden>{it.icon}</span>}
-                {it.description ? <span className="rax-menu__text"><span className="rax-menu__label">{it.label}</span><span className="rax-menu__desc">{it.description}</span></span> : it.label}
-                {it.current && <Check aria-hidden className="rax-menu__check" />}
-              </M.Item>
-            ))}
+            {items.map((it, i) => {
+              const props = {
+                "aria-current": it.current || undefined,
+                className: cx("rax-menu__item", it.danger && "rax-menu__item--danger", (it.icon != null || it.description) && "rax-menu__item--rich"),
+                children: <>
+                  {it.icon != null && <span className="rax-menu__icon" aria-hidden>{it.icon}</span>}
+                  {it.description ? <span className="rax-menu__text"><span className="rax-menu__label">{it.label}</span><span className="rax-menu__desc">{it.description}</span></span> : it.label}
+                  {it.current && <Check aria-hidden className="rax-menu__check" />}
+                </>,
+              };
+              const href = it.href;
+              return href !== undefined
+                ? <M.LinkItem key={`${i}-${it.label}`} closeOnClick label={it.label} render={(p) => renderLink({ ...p, href })} {...props} />
+                : <M.Item key={`${i}-${it.label}`} onClick={it.onSelect} {...props} />;
+            })}
           </M.Popup>
         </M.Positioner>
       </M.Portal>
