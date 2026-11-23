@@ -1,5 +1,12 @@
 # @a31labs/rax
 
+## 0.5.0
+
+### Minor Changes
+
+- 0d9c440: `LinkProvider` in `@a31labs/rax/link` sets the link that ButtonLink, Menu, Card, the shells, Breadcrumbs and BarList render for their `href`s, so an app plugs in its router once. A `renderLink` prop still wins; without a provider links stay plain `<a>`. Breadcrumbs and BarList links now go through it too.
+- 27bcf72: Menu items take `href`: they render as real links (new tab, middle click) through Base UI's link item; `renderLink` plugs in a router link.
+
 ## 0.4.0
 
 ### Minor Changes
