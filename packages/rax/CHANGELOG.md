@@ -1,5 +1,17 @@
 # @a31labs/rax
 
+## 0.8.0
+
+### Minor Changes
+
+- fae30ce: Stat: `href` (with `renderLink` or the LinkProvider) makes the whole stat a link to the rows it counts, a stretched link on the value named "<label>: <value>".
+  Stat: `tone` (`danger` | `warn` | `ok`) colours the value in the status ink; `size="lg"` sets a 30px value for leading figures.
+- fae30ce: Tracker: new component (`@a31labs/rax/tracker`), a row of equal status segments for uptime and heartbeat bars, CI runs or SLA days, with a required text summary, per-segment labels, `slots` padding and optional `onSelect` buttons.
+
+### Patch Changes
+
+- fae30ce: README, description, homepage and keywords on the npm page.
+
 ## 0.7.0
 
 ### Minor Changes
