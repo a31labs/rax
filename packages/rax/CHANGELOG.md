@@ -1,5 +1,45 @@
 # @a31labs/rax
 
+## 0.7.0
+
+### Minor Changes
+
+- 74b6f2c: BarList: `total` sets the share base when the list is only the top N.
+  BarList: a `renderLink` prop for rows with `href`, which wins over LinkProvider.
+  BarList: `empty` (`{ title, description }`) shows an empty state when there are no items.
+  BarList: items take `description` (a second line in ink-2) and `action` (a control at the end of the row, outside the link).
+  ChartTooltipContent supports Recharts' `labelFormatter` for the heading.
+  Badge sizes a leading icon in neutral and accent badges to 14px.
+  ChipGroup: new `FilterChips` for removable active-filter chips with "Remove <label>" buttons.
+  Toast: opt-in `duration` (ms) auto-dismisses non-danger toasts, paused while hovered or focused.
+- 74b6f2c: DataTable: Shift-click on a row checkbox selects or clears the range from the last clicked row (client and manual mode).
+  DataTable: the whole checkbox cell toggles the checkbox and never follows `rowHref`.
+  DataTable: column `actions` (hidden header, end-aligned, never main/sortable/hideable, clicks never navigate) and `headerHidden` (visually hidden header that keeps its name).
+  DataTable: column `main: false` drops the first column's weight-600 emphasis.
+  DataTable: `getRowAttrs(row)` adds `data-*`/`aria-*` attributes per row; `data-disabled` dims the row.
+  DataTable and EmptyState: `empty.description` / `description` accept rich content (ReactNode).
+  DataTable: `state="refreshing"` keeps the current rows, dimmed and `aria-busy`, while new data loads.
+  DataTable: column `hideBelow` (`sm` | `md` | `lg`) hides the column under 640, 768 or 1024px.
+  DataTable: `manual.onLoadMore` with `hasMore` and `loadingMore` shows a "Load more" button instead of the pager.
+- 74b6f2c: Field: rows stay at the top next to a taller grid neighbour (`align-content: start`).
+  Field: new `FieldGroup` (fieldset + legend styled as the label, hint, error, `aria-describedby`/`aria-invalid`) and `FieldError` (the error line on its own), exported from `field` and the root.
+  Select: a long value truncates with an ellipsis instead of wrapping.
+  Select: per-item `disabled`; an item with value `""` (e.g. "Any") is selectable and shown as the value instead of the placeholder.
+  Checkbox, Radio, RadioGroup, Switch, TileGroup and FileDrop follow a disabled ancestor `<fieldset>` (except inside its first legend).
+  SegmentedControl: per-item `disabled` and `title`.
+  CopyField: `showLabel`, `display` (shown value, `value` is copied), `copyable={false}`; `id`, `aria-describedby` and `aria-invalid` go to the input so it works inside Field (`label` is now optional).
+  TileGroup: `size="sm"` for rows of small samples (96px minimum, compact padding, check reserves no space).
+  FileDrop: `loading` (spinner after 100ms, `aria-busy`, new files ignored).
+  Inline `<code>` outside CodeBlock gets a style in base.css (mono, surface-2, badge radius, at least 14px).
+- 74b6f2c: Breadcrumbs: a `renderLink` prop for one router link, which wins over LinkProvider.
+  PageHeader: `description` line under the title; `renderLink` passed to its breadcrumbs.
+  FilterBar: `loading`, `searchLabel` (accessible name of the search input) and `inputRef`.
+  Dialog: `size` (`default` 440px, `lg` 640px, `xl` 960px).
+  Menu: `align` (`start`, `center`, `end`) for the popup.
+  Card: `mediaAspect` (`video`, `square`) and `mediaFit` (`cover`, `contain`).
+  Steps: horizontal Steps fit their container (equal shares, labels wrap) and stack when the container is too narrow, not only on narrow viewports.
+  Steps: `description` renders in a div, so it can hold block content.
+
 ## 0.6.0
 
 ### Minor Changes
