@@ -50,6 +50,8 @@
   /* tail column: shrinks to the Columns button on automatic layout, takes the leftover width once columns are resized */
   .rax-table .rax-col-tail { width: 1%; padding: 0 8px; text-align: right; }
   .rax-table--fixed .rax-col-tail { width: auto; overflow: visible; }
+  /* the Columns menu stays in view when wide columns scroll the table sideways */
+  .rax-table th.rax-col-tail { position: sticky; right: 0; z-index: 1; }
   .rax-table th.rax-th--resizable { position: relative; }
   .rax-th-resize { position: absolute; top: 0; right: 0; width: 12px; height: 100%; cursor: col-resize; touch-action: none; }
   .rax-th-resize::after {

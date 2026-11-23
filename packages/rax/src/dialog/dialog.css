@@ -10,7 +10,8 @@
   .rax-dialog[data-starting-style], .rax-dialog[data-ending-style] { opacity: 0; transform: translate(-50%, -50%) scale(0.98); }
   .rax-dialog__title { margin: 0; font-size: var(--rax-fs-h); font-weight: 600; }
   .rax-dialog__desc { margin: 0; color: var(--rax-ink-2); font-size: var(--rax-fs); }
-  .rax-dialog__body { min-height: 0; overflow: auto; }
+  /* room for the focus ring (2px offset + 2px outline) of full-width fields, which the scroll box would clip; the margin keeps the layout */
+  .rax-dialog__body { min-height: 0; overflow: auto; padding: 4px; margin: -4px; }
   .rax-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
   @media (prefers-reduced-motion: reduce) {
     .rax-scrim, .rax-dialog { transition: none; }
