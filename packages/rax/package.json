@@ -302,7 +302,7 @@
   "scripts": {
     "test": "vitest run && pnpm run test:tz",
     "typecheck": "tsc -p tsconfig.json",
-    "build": "NODE_OPTIONS=--max-old-space-size=8192 tsup && node scripts/copy-css.mjs",
+    "build": "tsup && tsc -p tsconfig.build.json && node scripts/fix-dts.mjs && node scripts/copy-css.mjs",
     "test:tz": "TZ=America/Los_Angeles vitest run src/date-picker && TZ=Pacific/Auckland vitest run src/date-picker"
   },
   "peerDependencies": {
