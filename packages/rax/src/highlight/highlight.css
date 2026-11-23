@@ -1,0 +1,5 @@
+@layer rax {
+  /* translucent, so it stays visible on selected rows (accent-soft); weight too, never colour alone */
+  .rax-highlight__mark { background: color-mix(in oklab, var(--rax-accent) 28%, transparent); color: var(--rax-ink); font-weight: 600; border-radius: 2px; }
+  @media (forced-colors: active) { .rax-highlight__mark { background: Mark; color: MarkText; } }
+}

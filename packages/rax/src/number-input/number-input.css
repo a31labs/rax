@@ -1,0 +1,8 @@
+@layer rax {
+  .rax-number { position: relative; display: flex; align-items: center; min-width: 0; }
+  .rax-number__input { font-variant-numeric: tabular-nums; }
+  .rax-number--controls .rax-number__input { padding-right: calc(var(--rax-h-ctl-sm) * 2 + 8px); }
+  .rax-number__steps { position: absolute; right: 4px; display: flex; }
+  .rax-number[data-readonly] .rax-number__steps { display: none; }
+  .rax-number[data-readonly] .rax-number__input { padding-right: 10px; }
+}

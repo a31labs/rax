@@ -22,6 +22,16 @@ import { Button } from "@a31labs/rax/button";
 - Workspace: `pnpm install`, `pnpm check` (lint, typecheck, test, build).
 - Releases use changesets: add one with `pnpm changeset`. Merging the "Version Packages" pull request publishes from CI through npm trusted publishing (OIDC, no token); `scripts/publish.mjs` skips versions already on npm.
 
+## AI assistants (MCP)
+
+`@a31labs/rax` ships an MCP server, `rax-mcp`, that answers from the installed version's `DESIGN.md`: list, search and look up components, and read the design rules.
+
+```sh
+claude mcp add rax -- npx -y -p @a31labs/rax rax-mcp   # uses the project's copy when installed
+```
+
+Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`) and `.mcp.json` examples are in [DESIGN.md](packages/rax/DESIGN.md#ai-assistants-and-mcp) and on [rax.a31.at](https://rax.a31.at). Agents without MCP can read [`/llms.txt`](https://rax.a31.at/llms.txt).
+
 ## Deploying the docs
 
 ```sh

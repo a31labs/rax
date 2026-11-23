@@ -1,0 +1,4 @@
+@layer rax {
+  .rax-otp { display: inline-flex; gap: 8px; }
+  .rax-otp__cell.rax-input { width: var(--rax-h-ctl); padding: 0; text-align: center; font-size: var(--rax-fs); caret-color: var(--rax-accent); }
+}

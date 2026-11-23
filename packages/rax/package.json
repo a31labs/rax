@@ -16,8 +16,12 @@
   ],
   "files": [
     "dist",
+    "bin",
     "DESIGN.md"
   ],
+  "bin": {
+    "rax-mcp": "./bin/rax-mcp.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -254,6 +258,34 @@
     "./sortable-list": {
       "types": "./dist/sortable-list/index.d.ts",
       "import": "./dist/sortable-list/index.js"
+    },
+    "./number-input": {
+      "types": "./dist/number-input/index.d.ts",
+      "import": "./dist/number-input/index.js"
+    },
+    "./password-input": {
+      "types": "./dist/password-input/index.d.ts",
+      "import": "./dist/password-input/index.js"
+    },
+    "./slider": {
+      "types": "./dist/slider/index.d.ts",
+      "import": "./dist/slider/index.js"
+    },
+    "./otp-input": {
+      "types": "./dist/otp-input/index.d.ts",
+      "import": "./dist/otp-input/index.js"
+    },
+    "./aura": {
+      "types": "./dist/aura/index.d.ts",
+      "import": "./dist/aura/index.js"
+    },
+    "./indicator": {
+      "types": "./dist/indicator/index.d.ts",
+      "import": "./dist/indicator/index.js"
+    },
+    "./highlight": {
+      "types": "./dist/highlight/index.d.ts",
+      "import": "./dist/highlight/index.js"
     },
     "./chart": {
       "types": "./dist/chart/index.d.ts",

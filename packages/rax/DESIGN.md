@@ -269,6 +269,27 @@ Props: `date` (Date, ISO string or ms), `locale`, `now` (fixes the reference tim
 #### CodeBlock, `@a31labs/rax/code-block`
 Props: `code`, `title` (header bar, e.g. a filename or "JSON"), `language` (sets `data-language` only, no highlighting), `wrap` (pre-wrap). A `<pre><code>` in the mono font on surface-2 with a `line` border and radius 10px. It scrolls horizontally and is focusable so keyboard users can scroll it. Copy sits in the head, or top-right without a title, and shows "Copied" for 2s; when the clipboard is blocked it selects the code. The Copy click does not propagate, so it works inside clickable rows.
 
+#### NumberInput, `@a31labs/rax/number-input`
+Props: `value` (`number | null`), `defaultValue`, `onValueChange`, `min`, `max`, `step`, `format` (Intl.NumberFormatOptions), `locale`, `controls` (default true), plus native input props. Built on Base UI NumberField: same shape as Input, tabular figures, arrow keys step, and with `controls` there are ghost minus/plus buttons inside the right edge (hidden when read-only). `className` and `id` go to the wrapper (Base UI hands the id to the input); `ref`, `aria-*` and other native props go to the input, so it works inside Field.
+
+#### PasswordInput, `@a31labs/rax/password-input`
+Native input props. Input with a ghost IconButton at the right edge that toggles between hidden and shown ("Show password" / "Hide password"); the toggle is disabled with the input. `autoComplete` defaults to `current-password`, so sign-up forms pass `new-password`. `className` goes to the wrapper; `ref`, `id`, `aria-*` and other native props go to the input, so it works inside Field.
+
+#### Slider, `@a31labs/rax/slider`
+Props: `label` (required, the thumbs' accessible name; a range adds "Minimum" and "Maximum"), `value`/`defaultValue` (a number for one thumb, `[number, number]` for a range), `onValueChange`, `onValueCommitted`, `min`, `max`, `step`, `largeStep`, `format`, `locale`, `showValue`, `disabled`, `name`. Built on Base UI Slider: accent indicator, surface thumb with an accent ring, the formatted value in tabular figures at the right with `showValue`. For picking a value from a continuous range; when people need an exact figure, use NumberInput.
+
+#### OtpInput, `@a31labs/rax/otp-input`
+Props: `length` (default 6), `value`, `onValueChange`, `onComplete`, `mask`, `disabled`, `validationType` (default numeric), `name`, `aria-invalid`. Built on Base UI OTPField: one mono cell per character in the Input style; typing advances, Backspace steps back, pasting fills all cells, and the first cell carries `autocomplete="one-time-code"`. `id` goes to the first cell, so Field's label and error work; `aria-invalid` marks every cell.
+
+#### Indicator, `@a31labs/rax/indicator`
+Props: `label` (a count or short text in a bubble; leave it out for a dot), `tone` (`accent` default | `ok` | `warn` | `danger` | `info`), `position` (`top-end` default | `top-start` | `bottom-end` | `bottom-start`), `pulse`, `max` (default 99, shown as "99+"), `disabled` (hides the mark), `srLabel`. The mark sits on a corner of its child with a 2px surface ring and is aria-hidden. Its meaning goes in `srLabel` when the child is not interactive (an Avatar), and in the child's own label when it is ("Notifications, 3 unread" on the IconButton), because focus only announces the button's name. `label={0}` shows a 0; pass no label to hide the count. `pulse` pings four times for something that just changed, and never under reduced motion.
+
+#### Highlight, `@a31labs/rax/highlight`
+Props: `query` (a string or string[]), `children` (a string). Every case-insensitive match is wrapped in `<mark>`, semibold on a translucent accent fill, so it stays visible on selected rows. Regex characters match literally, longer terms win where terms overlap, an empty query renders plain text. Put it next to a SearchInput, for example in DataTable cells.
+
+#### Aura, `@a31labs/rax/aura`
+Props: `tone` (`accent` default | `ok` | `warn` | `danger` | `info`), `active` (default true), `inline` (inline-flex, for a Button). A thin light travels along the child's border for three slow laps (4s each), then rests as a short arc; remount it to run again. It is drawn by a decorative pseudo-element without layout shift, over the Aura's own box, so the child should fill it. The radius comes from `--rax-aura-r` (default `--rax-r-panel`, `--rax-r-ctl` with `inline`). At most one per view, to point at a single recommended item. Under reduced motion it is a static ring; in forced colours it is hidden.
+
 ### Patterns
 
 #### AppShell, `@a31labs/rax/app-shell`
@@ -406,6 +427,32 @@ The trigger is a button with Input's height, edge, radius and focus ring, a cale
 4. Apps with shadcn-style variables (`--background`, `--primary`, `--border`, ...): delete the app's own variable blocks (the `:root { --background: ... }` and `.dark { ... }` rules), then add `@import "@a31labs/rax/compat/shadcn.css";` with the other imports at the top of the stylesheet (an `@import` cannot come after rules). It points those variable names at Rax roles, so existing components pick up the new look without edits.
 5. Apps with hand-written components: skip the compat file and replace local components with Rax ones page by page, starting with Button, Field and Input, then tables and overlays. Remove the old CSS as each one goes.
 6. Review each migrated page in light and dark.
+
+## AI assistants and MCP
+
+The package ships an MCP server, `rax-mcp`, so coding agents can look components up instead of guessing. It reads the `DESIGN.md` of the installed version, runs locally over stdio and needs no network. Tools: `list_components`, `get_component` (import line, rules and docs link for one component), `search_components`, `get_design_rules` (the whole file or one section, e.g. "Setup").
+
+Always name the package with `-p`: npx then uses the project's copy when `@a31labs/rax` is installed (so the rules match your version) and fetches the release otherwise. Never run a bare `npx rax-mcp`, because the unscoped name on npm does not belong to Rax.
+
+Claude Code:
+
+```sh
+claude mcp add rax -- npx -y -p @a31labs/rax rax-mcp
+```
+
+Project config for Claude Code (`.mcp.json`) and Cursor (`.cursor/mcp.json`):
+
+```json
+{ "mcpServers": { "rax": { "command": "npx", "args": ["-y", "-p", "@a31labs/rax", "rax-mcp"] } } }
+```
+
+VS Code (`.vscode/mcp.json`):
+
+```json
+{ "servers": { "rax": { "type": "stdio", "command": "npx", "args": ["-y", "-p", "@a31labs/rax", "rax-mcp"] } } }
+```
+
+Agents without MCP can read https://rax.a31.at/llms.txt (an index of every page as markdown) or https://rax.a31.at/llms-full.txt (all of it in one file).
 
 ## Versioning
 

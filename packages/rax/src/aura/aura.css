@@ -1,0 +1,24 @@
+@layer rax {
+  /* Registered so the angle interpolates; name-defining at-rules are valid inside a layer (CSS Cascade 5). */
+  @property --rax-aura-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .rax-aura { position: relative; display: block; --rax-aura-c: var(--rax-accent); }
+  .rax-aura--inline { display: inline-flex; --rax-aura-r: var(--rax-r-ctl); }
+  .rax-aura--ok { --rax-aura-c: var(--rax-ok); }
+  .rax-aura--warn { --rax-aura-c: var(--rax-warn); }
+  .rax-aura--danger { --rax-aura-c: var(--rax-danger); }
+  .rax-aura--info { --rax-aura-c: var(--rax-info); }
+  /* A 1px ring over the child's border: padding is the ring, the mask cuts out the content box (masks read alpha only). */
+  .rax-aura--active::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; padding: 1px; pointer-events: none;
+    border-radius: var(--rax-aura-r, var(--rax-r-panel));
+    background: conic-gradient(from var(--rax-aura-angle), transparent 0% 65%, var(--rax-aura-c) 88%, transparent 100%);
+    mask: linear-gradient(var(--rax-ink) 0 0) content-box, linear-gradient(var(--rax-ink) 0 0);
+    mask-composite: exclude;
+    animation: rax-aura-spin 4s linear 3; /* three laps, then the light rests (WCAG 2.2.2); remount to run again */
+  }
+  @keyframes rax-aura-spin { to { --rax-aura-angle: 360deg; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rax-aura--active::after { animation: none; background: color-mix(in oklab, var(--rax-aura-c) 60%, transparent); }
+  }
+  @media (forced-colors: active) { .rax-aura--active::after { display: none; } }
+}

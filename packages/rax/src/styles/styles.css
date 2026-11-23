@@ -60,3 +60,10 @@
 @import "../card/card.css";
 @import "../selection-bar/selection-bar.css";
 @import "../sortable-list/sortable-list.css";
+@import "../number-input/number-input.css";
+@import "../password-input/password-input.css";
+@import "../slider/slider.css";
+@import "../otp-input/otp-input.css";
+@import "../aura/aura.css";
+@import "../indicator/indicator.css";
+@import "../highlight/highlight.css";
