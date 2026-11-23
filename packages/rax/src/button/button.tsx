@@ -1,5 +1,6 @@
 import { type ComponentProps, type MouseEvent, type ReactNode, useId } from "react";
 import { cx } from "../lib/cx";
+import { useLinkRender } from "../link";
 import { Spinner } from "../spinner";
 
 export type ButtonProps = {
@@ -40,10 +41,11 @@ export type ButtonLinkProps = Pick<ButtonProps, "variant" | "tone" | "size"> & {
   renderLink?: (p: ButtonLinkRenderProps) => ReactNode;
 } & Omit<ComponentProps<"a">, "href">;
 
-const defaultLink = ({ children, ...p }: ButtonLinkRenderProps) => <a {...p}>{children}</a>;
 
 /** Navigation that looks like a Button: a real link (new tab, middle click), styled like Button. */
-export function ButtonLink({ variant = "secondary", tone = "accent", size = "default", href, renderLink = defaultLink, className, children, ...rest }: ButtonLinkProps) {
+export function ButtonLink({ variant = "secondary", tone = "accent", size = "default", href, renderLink: renderLinkProp, className, children, ...rest }: ButtonLinkProps) {
+  const contextLink = useLinkRender();
+  const renderLink = renderLinkProp ?? contextLink;
   return renderLink({
     ...rest,
     href,

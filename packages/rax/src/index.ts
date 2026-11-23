@@ -1,5 +1,6 @@
 export { cx } from "./lib/cx";
-export { Button, type ButtonProps } from "./button";
+export { Button, ButtonLink, type ButtonProps, type ButtonLinkProps } from "./button";
+export { LinkProvider, useLinkRender, type LinkRender, type LinkRenderProps } from "./link";
 export { IconButton, type IconButtonProps } from "./icon-button";
 export { Spinner, type SpinnerProps } from "./spinner";
 export { Field, useBlurValidation, type FieldProps } from "./field";

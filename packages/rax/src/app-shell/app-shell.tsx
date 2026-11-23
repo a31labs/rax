@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
+import { useLinkRender } from "../link";
 
 type ItemAttrs = Record<`data-${string}`, string>;
 export type NavLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
@@ -11,9 +12,10 @@ export type AppShellProps = {
   renderLink?: (p: NavLinkProps) => ReactNode;
 } & Omit<ComponentProps<"div">, "children" | "brand">;
 
-const defaultLink = ({ children, ...p }: NavLinkProps) => <a {...p}>{children}</a>;
 
-export function AppShell({ brand, nav, actions, children, renderLink = defaultLink, className, ...rest }: AppShellProps) {
+export function AppShell({ brand, nav, actions, children, renderLink: renderLinkProp, className, ...rest }: AppShellProps) {
+  const contextLink = useLinkRender();
+  const renderLink = renderLinkProp ?? contextLink;
   return (
     <div {...rest} className={cx("rax-shell", className)}>
       <header className="rax-shell__bar">

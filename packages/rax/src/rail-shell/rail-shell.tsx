@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
+import { useLinkRender } from "../link";
 
 type ItemAttrs = Record<`data-${string}`, string>;
 export type RailLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
@@ -22,9 +23,10 @@ export type RailShellProps = {
   renderLink?: (p: RailLinkProps) => ReactNode;
 } & Omit<ComponentProps<"div">, "children">;
 
-const defaultLink = ({ children, ...p }: RailLinkProps) => <a {...p}>{children}</a>;
 
-export function RailShell({ brand, context, actions, rail, railEnd, subnav, children, renderLink = defaultLink, className, ...rest }: RailShellProps) {
+export function RailShell({ brand, context, actions, rail, railEnd, subnav, children, renderLink: renderLinkProp, className, ...rest }: RailShellProps) {
+  const contextLink = useLinkRender();
+  const renderLink = renderLinkProp ?? contextLink;
   const railLink = (i: RailItem) => (
     <li key={`${i.href}|${i.label}`}>
       {renderLink({

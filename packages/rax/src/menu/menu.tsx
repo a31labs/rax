@@ -2,6 +2,7 @@ import { Menu as M } from "@base-ui/react/menu";
 import { Check } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode, Ref } from "react";
 import { cx } from "../lib/cx";
+import { useLinkRender } from "../link";
 
 export type MenuLinkProps = ComponentProps<"a"> & { href: string };
 export type MenuItem = {
@@ -19,9 +20,10 @@ export type MenuProps = {
   defaultOpen?: boolean; container?: HTMLElement | null; className?: string; ref?: Ref<HTMLDivElement>;
 };
 
-const defaultLink = (p: MenuLinkProps) => <a {...p} />;
 
-export function Menu({ trigger, items, renderLink = defaultLink, container, defaultOpen, className, ref }: MenuProps) {
+export function Menu({ trigger, items, renderLink: renderLinkProp, container, defaultOpen, className, ref }: MenuProps) {
+  const contextLink = useLinkRender();
+  const renderLink = renderLinkProp ?? contextLink;
   return (
     <M.Root defaultOpen={defaultOpen}>
       <M.Trigger render={trigger} />

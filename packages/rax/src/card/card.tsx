@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
+import { useLinkRender } from "../link";
 
 export type CardLinkProps = { href: string; className: string; children: ReactNode };
 export type CardProps = {
@@ -7,9 +8,10 @@ export type CardProps = {
   href?: string; renderLink?: (p: CardLinkProps) => ReactNode;
 } & Omit<ComponentProps<"article">, "title" | "children">;
 
-const defaultLink = ({ children, ...p }: CardLinkProps) => <a {...p}>{children}</a>;
 
-export function Card({ title, description, media, meta, actions, href, renderLink = defaultLink, className, ...rest }: CardProps) {
+export function Card({ title, description, media, meta, actions, href, renderLink: renderLinkProp, className, ...rest }: CardProps) {
+  const contextLink = useLinkRender();
+  const renderLink = renderLinkProp ?? contextLink;
   return (
     <article {...rest} className={cx("rax-card", href && "rax-card--linked", className)}>
       {media && <div className="rax-card__media">{media}</div>}

@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { Button } from "../button";
 import { cx } from "../lib/cx";
+import { useLinkRender } from "../link";
 
 export type BarListItem = { label: ReactNode; value: number; href?: string; attrs?: Record<`data-${string}`, string> };
 export type BarListProps = {
@@ -12,6 +13,7 @@ export type BarListProps = {
 } & Omit<ComponentProps<"div">, "children">;
 
 export function BarList({ items, format = (n) => n.toLocaleString(), showShare, limit, label, className, ...rest }: BarListProps) {
+  const renderLink = useLinkRender();
   const [all, setAll] = useState(false);
   const listId = useId();
   const max = Math.max(0, ...items.map((i) => i.value));
@@ -34,7 +36,7 @@ export function BarList({ items, format = (n) => n.toLocaleString(), showShare, 
           );
           return (
             <li key={i} {...item.attrs} className="rax-barlist__row">
-              {item.href ? <a className="rax-barlist__link" href={item.href}>{body}</a> : <div className="rax-barlist__link">{body}</div>}
+              {item.href ? renderLink({ className: "rax-barlist__link", href: item.href, children: body }) : <div className="rax-barlist__link">{body}</div>}
             </li>
           );
         })}

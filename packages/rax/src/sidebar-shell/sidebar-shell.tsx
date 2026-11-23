@@ -3,6 +3,7 @@ import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "
 import { Drawer } from "../drawer";
 import { IconButton } from "../icon-button";
 import { cx } from "../lib/cx";
+import { useLinkRender } from "../link";
 
 type ItemAttrs = Record<`data-${string}`, string>;
 export type SidebarLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
@@ -42,7 +43,6 @@ export type SidebarShellProps = {
   collapsedFooter?: ReactNode;
 } & Omit<ComponentProps<"div">, "children">;
 
-const defaultLink = ({ children, ...p }: SidebarLinkProps) => <a {...p}>{children}</a>;
 
 function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav"> & { renderLink: NonNullable<SidebarShellProps["renderLink"]>; narrow?: boolean }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -89,9 +89,11 @@ function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav">
 }
 
 export function SidebarShell({
-  brand, topbar, navStart, subtitle, switcher, nav, footer, actions, children, renderLink = defaultLink,
+  brand, topbar, navStart, subtitle, switcher, nav, footer, actions, children, renderLink: renderLinkProp,
   collapsible, collapsed: controlled, defaultCollapsed = false, onCollapsedChange, brandMark, collapsedFooter, className, ...rest
 }: SidebarShellProps) {
+  const contextLink = useLinkRender();
+  const renderLink = renderLinkProp ?? contextLink;
   const [drawer, setDrawer] = useState(false);
   const [own, setOwn] = useState(defaultCollapsed);
   const narrow = !!collapsible && (controlled ?? own);
