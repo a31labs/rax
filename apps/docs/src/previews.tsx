@@ -43,6 +43,7 @@ import { Skeleton } from "@a31labs/rax/skeleton";
 import { Slider } from "@a31labs/rax/slider";
 import { SortableList } from "@a31labs/rax/sortable-list";
 import { Sparkline } from "@a31labs/rax/sparkline";
+import { Tracker } from "@a31labs/rax/tracker";
 import { Spinner } from "@a31labs/rax/spinner";
 import { Stat, StatGrid } from "@a31labs/rax/stat";
 import { Steps } from "@a31labs/rax/steps";
@@ -174,6 +175,11 @@ const PREVIEWS: Record<string, () => ReactNode> = {
   ),
   progress: () => <div className="docs-pv-w docs-pv-stack"><Progress label="Upload" value={68} /><Progress label="Storage" value={32} tone="accent-2" /></div>,
   sparkline: () => <Sparkline label="Visits" data={trend} width={200} height={64} area />,
+  tracker: () => (
+    <div className="docs-pv-w">
+      <Tracker label="Last 24 checks, 1 down" items={Array.from({ length: 24 }, (_, i) => ({ key: String(i), tone: i === 17 ? "danger" : "ok", label: `Check ${i + 1}` }))} />
+    </div>
+  ),
   "bar-list": () => <div className="docs-pv-w"><BarList label="Pages" items={[{ label: "/home", value: 1240 }, { label: "/pricing", value: 860 }, { label: "/docs", value: 430 }]} /></div>,
   "code-block": () => <div className="docs-pv-w"><CodeBlock code={'npm run build'} /></div>,
   "relative-time": () => (

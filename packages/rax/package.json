@@ -1,6 +1,10 @@
 {
   "name": "@a31labs/rax",
   "version": "0.7.0",
+  "description": "A flat, high-contrast React design system for dense, data-heavy apps, built on Base UI.",
+  "keywords": ["react", "design-system", "components", "ui", "base-ui", "data-table", "dark-mode", "mcp"],
+  "homepage": "https://rax.a31.at",
+  "bugs": "https://github.com/a31labs/rax/issues",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -227,6 +231,10 @@
       "types": "./dist/sparkline/index.d.ts",
       "import": "./dist/sparkline/index.js"
     },
+    "./tracker": {
+      "types": "./dist/tracker/index.d.ts",
+      "import": "./dist/tracker/index.js"
+    },
     "./relative-time": {
       "types": "./dist/relative-time/index.d.ts",
       "import": "./dist/relative-time/index.js"
@@ -308,9 +316,9 @@
   "peerDependencies": {
     "lucide-react": "^1",
     "react": "^19",
+    "react-day-picker": "^10.0.2",
     "react-dom": "^19",
-    "recharts": "^3.11",
-    "react-day-picker": "^10.0.2"
+    "recharts": "^3.11"
   },
   "peerDependenciesMeta": {
     "recharts": {
@@ -321,10 +329,10 @@
     }
   },
   "dependencies": {
-    "@base-ui/react": "^1.9",
-    "@fontsource-variable/inter": "^5",
-    "@fontsource/red-hat-mono": "^5",
-    "@tanstack/react-table": "^9.3"
+    "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/red-hat-mono": "^5.3.0",
+    "@tanstack/react-table": "^9.3.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",

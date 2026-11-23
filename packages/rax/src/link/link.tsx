@@ -8,7 +8,7 @@ const plainLink: LinkRender = (p) => <a {...p} />;
 const LinkCtx = createContext<LinkRender>(plainLink);
 
 /**
- * Sets the link every rax component renders for its `href`s (ButtonLink, Menu, Card, the shells,
+ * Sets the link every rax component renders for its `href`s (ButtonLink, Menu, Card, Stat, the shells,
  * Breadcrumbs, BarList), e.g. the router's Link. Without a provider they render a plain `<a>`.
  */
 export function LinkProvider({ render, children }: { render: LinkRender; children: ReactNode }) {

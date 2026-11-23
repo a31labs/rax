@@ -1,0 +1,12 @@
+@layer rax {
+  .rax-tracker { display: flex; align-items: stretch; gap: 2px; width: 100%; min-width: 0; height: var(--rax-tracker-h, 24px); }
+  .rax-tracker__seg { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: var(--rax-surface-3); }
+  .rax-tracker__seg--ok { background: var(--rax-ok); }
+  .rax-tracker__seg--warn { background: var(--rax-warn); }
+  .rax-tracker__seg--danger { background: var(--rax-danger); }
+  .rax-tracker__seg--info { background: var(--rax-info); }
+  .rax-tracker__seg--empty { opacity: 0.5; }
+  button.rax-tracker__seg { cursor: pointer; }
+  button.rax-tracker__seg:hover { filter: brightness(1.1); }
+  button.rax-tracker__seg:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: 1px; }
+}

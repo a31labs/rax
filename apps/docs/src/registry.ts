@@ -26,6 +26,7 @@ const StepsPage = lazyPage(() => import("./pages/steps"), "StepsPage");
 const TimelinePage = lazyPage(() => import("./pages/timeline"), "TimelinePage");
 const ProgressPage = lazyPage(() => import("./pages/progress"), "ProgressPage");
 const SparklinePage = lazyPage(() => import("./pages/sparkline"), "SparklinePage");
+const TrackerPage = lazyPage(() => import("./pages/tracker"), "TrackerPage");
 const BarListPage = lazyPage(() => import("./pages/bar-list"), "BarListPage");
 const CodeBlockPage = lazyPage(() => import("./pages/code-block"), "CodeBlockPage");
 const RelativeTimePage = lazyPage(() => import("./pages/relative-time"), "RelativeTimePage");
@@ -157,6 +158,7 @@ export const pages: DocPage[] = [
   c("timeline", "Timeline", "Display", "Activity over time, newest first.", TimelinePage),
   c("progress", "Progress", "Display", "How far a task has come, or that it is running.", ProgressPage),
   c("sparkline", "Sparkline", "Display", "A tiny trend line beside a figure.", SparklinePage),
+  c("tracker", "Tracker", "Display", "A row of status segments: uptime, heartbeats, runs.", TrackerPage),
   c("bar-list", "Bar list", "Display", "Ranked values with proportional bars.", BarListPage),
   c("code-block", "Code block", "Display", "A snippet with a copy button.", CodeBlockPage),
   c("relative-time", "Relative time", "Display", "A time such as 5 minutes ago, with the exact date on hover.", RelativeTimePage),

@@ -52,6 +52,7 @@
 @import "../progress/progress.css";
 @import "../bar-list/bar-list.css";
 @import "../sparkline/sparkline.css";
+@import "../tracker/tracker.css";
 @import "../chart/chart.css";
 @import "../date-picker/date-picker.css";
 @import "../code-block/code-block.css";

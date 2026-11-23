@@ -38,6 +38,7 @@ export { Drawer, type DrawerProps } from "./drawer";
 export { ThemeToggle, useMode, modeScript, type Mode, type ThemeToggleProps } from "./theme-toggle";
 export { Progress, type ProgressProps } from "./progress";
 export { Sparkline, type SparklineProps } from "./sparkline";
+export { Tracker, type TrackerItem, type TrackerProps, type TrackerTone } from "./tracker";
 export { RelativeTime, type RelativeTimeProps } from "./relative-time";
 export { CodeBlock, type CodeBlockProps } from "./code-block";
 export { NumberInput, type NumberInputProps } from "./number-input";
