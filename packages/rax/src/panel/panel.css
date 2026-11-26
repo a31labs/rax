@@ -21,4 +21,19 @@
   .rax-panel__body { padding: 20px; }
   .rax-panel__body--flush { padding: 0; }
   .rax-panel__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 20px; background: var(--rax-surface-2); border-top: 1px solid var(--rax-line); }
+  .rax-panel__foot[hidden] { display: none; }
+  /* `disabled` wraps content in a fieldset that adds no box */
+  .rax-panel__fieldset { display: contents; }
+  /* collapsible: the title button's ::after stretches over the head, so the whole head toggles; actions sit above it */
+  .rax-panel--collapsible .rax-panel__head { position: relative; transition: background-color 100ms ease; }
+  .rax-panel--collapsible .rax-panel__head:has(.rax-panel__toggle:hover) { background: var(--rax-surface-3); }
+  .rax-panel--closed .rax-panel__head { border-bottom: 0; }
+  .rax-panel__toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .rax-panel__toggle::after { content: ""; position: absolute; inset: 0; border-radius: calc(var(--rax-r-panel) - 1px); }
+  .rax-panel__toggle:focus-visible { outline: none; }
+  .rax-panel__toggle:focus-visible::after { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-panel--collapsible .rax-panel__actions { position: relative; z-index: 1; }
+  .rax-panel__chevron { flex: none; width: 20px; height: 20px; color: var(--rax-ink-2); transition: transform 100ms ease; }
+  .rax-panel--collapsible:not(.rax-panel--closed) .rax-panel__chevron { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .rax-panel--collapsible .rax-panel__head, .rax-panel__chevron { transition: none; } }
 }

@@ -167,6 +167,10 @@
       "types": "./dist/copy-field/index.d.ts",
       "import": "./dist/copy-field/index.js"
     },
+    "./copy-button": {
+      "types": "./dist/copy-button/index.d.ts",
+      "import": "./dist/copy-button/index.js"
+    },
     "./pagination": {
       "types": "./dist/pagination/index.d.ts",
       "import": "./dist/pagination/index.js"

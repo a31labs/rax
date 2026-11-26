@@ -32,6 +32,11 @@ const columns: Column<Service>[] = [
 const base = { label: "Services", rows: services, columns, getRowId: (s: Service) => s.id };
 const emptyCopy = { title: "No services yet", description: "Services you create appear here with their health and traffic.", action: <Button variant="primary" size="sm">New service</Button> };
 
+function LoadMore() {
+  const [count, setCount] = useState(3);
+  return <DataTable {...base} label="Recent services" rows={services.slice(0, count)} manual={{ onLoadMore: () => setCount((c) => c + 3), hasMore: count < services.length }} />;
+}
+
 type View = "full" | "loading" | "empty" | "error";
 const views = (["full", "loading", "empty", "error"] as const).map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }));
 
@@ -167,6 +172,9 @@ const columns: Column<Service>[] = [
       </Section>
       <Section title="Server data" note={<>With <code>manual</code> a fake loader answers after 400 ms; the filter debounces by 200 ms.</>}>
         <ServerData />
+      </Section>
+      <Section title="Load more" note={<>Append-style <code>manual</code> without <code>sort</code> or <code>total</code>: headers are plain and the footer counts the loaded rows.</>}>
+        <LoadMore />
       </Section>
     </ComponentPage>
   );

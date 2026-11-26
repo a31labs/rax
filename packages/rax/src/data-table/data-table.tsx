@@ -44,8 +44,9 @@ export type Column<Row> = {
 };
 
 type Paging =
-  | { page: number; pageCount: number; onPageChange: (p: number) => void }
-  | { /** Append-style paging: a "Load more" button replaces the pager. */ onLoadMore: () => void; hasMore: boolean; loadingMore?: boolean };
+  | { page: number; pageCount: number; onPageChange: (p: number) => void; total: number }
+  | { /** Append-style paging: a "Load more" button replaces the pager. Without `total` the footer counts the loaded rows. */
+      onLoadMore: () => void; hasMore: boolean; loadingMore?: boolean; total?: number };
 
 export type DataTableProps<Row> = {
   rows: Row[]; columns: Column<Row>[]; getRowId: (row: Row) => string;
@@ -59,9 +60,9 @@ export type DataTableProps<Row> = {
   pageSize?: number;            // default 25
   columnRules?: boolean;        // default false
   density?: "default" | "compact";
-  /** Server-driven data: `rows` render as given; sorting, filtering and paging are only reported. `page` is 0-based. */
+  /** Server-driven data: `rows` render as given; sorting, filtering and paging are only reported. `page` is 0-based. Without `onSortChange` no column is sortable. */
   manual?: {
-    sort: { id: string; desc: boolean } | null; onSortChange: (s: { id: string; desc: boolean } | null) => void; total: number;
+    sort?: { id: string; desc: boolean } | null; onSortChange?: (s: { id: string; desc: boolean } | null) => void;
   } & Paging;
   label: string;                // accessible table name
   /** Drag (or arrow keys on) the header edge to set column widths; double-click an edge to go back to automatic widths. */
@@ -139,16 +140,17 @@ export function DataTable<Row extends RowData>({
   const tail = fixed || menuColumns.length > 0;
   const tailMin = menuColumns.length > 0 ? 48 : 0;
   const customised = layout.hidden !== null || layout.order !== null || Object.keys(layout.widths).length > 0;
+  const sortable = !manual || !!manual.onSortChange; // manual sorting needs someone to report to
   const defs = useMemo<ColumnDef<typeof features, Row>[]>(() => columns.map((c) => ({
     id: c.id,
     header: c.header,
     // null → undefined so the sorter's empty handling sees every missing value
     accessorFn: (r: Row) => c.sortValue?.(r) ?? undefined,
-    enableSorting: !!c.sortValue && !c.actions,
+    enableSorting: !!c.sortValue && !c.actions && sortable,
     sortUndefined: "last",
     sortDescFirst: c.firstSort === "desc",
     sortFn: (a: TRow<typeof features, Row>, b: TRow<typeof features, Row>, id: string) => compare(a.getValue<Value>(id), b.getValue<Value>(id)),
-  })), [columns]);
+  })), [columns, sortable]);
 
   const match = useMemo(() => filterFn ?? ((row: Row, q: string) => {
     const needle = q.toLowerCase();
@@ -164,7 +166,7 @@ export function DataTable<Row extends RowData>({
     ...(manual && { onSortingChange: (u: unknown) => {
       const cur = manual.sort ? [manual.sort] : [];
       const next = (typeof u === "function" ? u(cur) : u) as typeof cur;
-      manual.onSortChange(next[0] ?? null);
+      manual.onSortChange?.(next[0] ?? null);
     } }),
     onGlobalFilterChange: () => {}, // owned by the app
     // run the filter once per row: only the first column takes part
@@ -371,7 +373,7 @@ export function DataTable<Row extends RowData>({
       {ready && rows.length > 0 && (
         <div className="rax-table-foot">
           <span className="rax-table-foot__counts">
-            <span>{visible.length} of {manual ? manual.total : rows.length} {label.toLowerCase()}</span>
+            <span>{manual && manual.total == null ? visible.length : `${visible.length} of ${manual ? manual.total : rows.length}`} {label.toLowerCase()}</span>
             {selectedCount > 0 && <span>{hidden > 0 ? `${selectedCount} selected, ${hidden} hidden by filter` : `${selectedCount} selected`}</span>}
           </span>
           {manual && "onLoadMore" in manual
