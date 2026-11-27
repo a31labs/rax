@@ -1,5 +1,11 @@
 # @a31labs/rax
 
+## 0.8.3
+
+### Patch Changes
+
+- 35287c3: Chart docs: value axes use `YAxis width="auto"`, so tick labels are never clipped on the left edge.
+
 ## 0.8.2
 
 ### Patch Changes
