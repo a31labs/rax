@@ -89,7 +89,7 @@ function Overview() {
           <AreaChart data={data}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={32} />
-            <YAxis tickLine={false} axisLine={false} width={40} tickFormatter={(v: number) => compact.format(v)} />
+            <YAxis tickLine={false} axisLine={false} width="auto" tickFormatter={(v: number) => compact.format(v)} />
             <ChartTooltip />
             <Area isAnimationActive={false} dataKey="requests" type="monotone" stroke={chartVar("requests")} fill={chartVar("requests")} fillOpacity={0.12} strokeWidth={2} />
           </AreaChart>
@@ -102,7 +102,7 @@ function Overview() {
             <BarChart data={serviceData} layout="vertical">
               <CartesianGrid horizontal={false} />
               <XAxis type="number" tickLine={false} axisLine={false} tickFormatter={(v: number) => compact.format(v)} />
-              <YAxis type="category" dataKey="service" tickLine={false} axisLine={false} width={76} />
+              <YAxis type="category" dataKey="service" tickLine={false} axisLine={false} width="auto" />
               <ChartTooltip />
               <Bar isAnimationActive={false} dataKey="requests" fill={chartVar("requests")} radius={[0, 4, 4, 0]} />
             </BarChart>

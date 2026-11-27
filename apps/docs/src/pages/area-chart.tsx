@@ -9,7 +9,7 @@ const axes = (
   <>
     <CartesianGrid vertical={false} />
     <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={32} />
-    <YAxis tickLine={false} axisLine={false} width={40} tickFormatter={(v: number) => compact.format(v)} />
+    <YAxis tickLine={false} axisLine={false} width="auto" tickFormatter={(v: number) => compact.format(v)} />
   </>
 );
 const peak = thirty.reduce((a, d) => (d.requests > a.requests ? d : a));

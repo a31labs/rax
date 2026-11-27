@@ -7,7 +7,7 @@ import { deployConfig, errorShare, weekdays } from "./chart-data";
 const surface = { stroke: "var(--rax-surface)", strokeWidth: 2 };
 const grid = <CartesianGrid vertical={false} />;
 const x = <XAxis dataKey="day" tickLine={false} axisLine={false} />;
-const y = <YAxis tickLine={false} axisLine={false} width={32} />;
+const y = <YAxis tickLine={false} axisLine={false} width="auto" />;
 const total = weekdays.reduce((a, d) => a + d.deploys, 0);
 
 export function BarChartPage() {
@@ -56,7 +56,7 @@ export function BarChartPage() {
               <BarChart data={errorShare} layout="vertical">
                 <CartesianGrid horizontal={false} />
                 <XAxis type="number" tickLine={false} axisLine={false} />
-                <YAxis type="category" dataKey="service" tickLine={false} axisLine={false} width={76} />
+                <YAxis type="category" dataKey="service" tickLine={false} axisLine={false} width="auto" />
                 <ChartTooltip />
                 <Bar isAnimationActive={false} dataKey="errors" fill={chartVar("errors")} radius={[0, 4, 4, 0]} />
               </BarChart>
