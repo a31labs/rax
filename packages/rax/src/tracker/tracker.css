@@ -1,5 +1,6 @@
 @layer rax {
-  .rax-tracker { display: flex; align-items: stretch; gap: 2px; width: 100%; min-width: 0; height: var(--rax-tracker-h, 24px); }
+  .rax-tracker { display: flex; align-items: stretch; /* the gap shrinks with many segments (a third of a slot at most), so 600 segments never overflow */
+    gap: min(2px, 100% / (3 * var(--rax-tracker-n, 1))); width: 100%; min-width: 0; height: var(--rax-tracker-h, 24px); }
   .rax-tracker__seg { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 2px; background: var(--rax-surface-3); }
   .rax-tracker__seg--ok { background: var(--rax-ok); }
   .rax-tracker__seg--warn { background: var(--rax-warn); }

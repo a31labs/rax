@@ -30,7 +30,7 @@ export function Tracker({ items, label, slots, height = 24, onSelect, className,
       aria-label={label}
       {...rest}
       className={cx("rax-tracker", className)}
-      style={{ ...style, "--rax-tracker-h": `${height}px` } as ComponentProps<"div">["style"]}
+      style={{ ...style, "--rax-tracker-h": `${height}px`, "--rax-tracker-n": pad + shown.length } as ComponentProps<"div">["style"]}
     >
       {Array.from({ length: pad }, (_, i) => (
         <span key={`pad-${i}`} className="rax-tracker__seg rax-tracker__seg--empty" />
