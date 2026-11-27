@@ -1,6 +1,6 @@
 {
   "name": "@a31labs/rax",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "A flat, high-contrast React design system for dense, data-heavy apps, built on Base UI.",
   "keywords": ["react", "design-system", "components", "ui", "base-ui", "data-table", "dark-mode", "mcp"],
   "homepage": "https://rax.a31.at",

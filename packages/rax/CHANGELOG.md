@@ -1,5 +1,12 @@
 # @a31labs/rax
 
+## 0.8.1
+
+### Patch Changes
+
+- a3e6c5f: Mobile fixes: SortableList rows can be dragged by touch and pen; a tap no longer pauses a timed Toast for good; SegmentedControl scrolls instead of overflowing narrow screens; RailShell tab bar labels no longer break mid-word on phones; KeyValueList spaces its stacked pairs on phones again; FileDrop no longer lets the browser open a file dropped while it is disabled or busy. Select, MultiSelect and Menu take `modal` (default true).
+- a3e6c5f: Stat: a linked stat no longer underlines its value on hover; a cell in a joined StatGrid tints surface-2 instead (separate cards keep their darker border).
+
 ## 0.8.0
 
 ### Minor Changes
