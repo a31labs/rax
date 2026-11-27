@@ -40,7 +40,7 @@ export function DialogPage() {
       <Section title="Select inside a dialog" note="The Select popup sits on the floating layer, above the dialog.">
         <Host inline height={320}>{(c) => (
           <Dialog open onOpenChange={noop} modal={false} container={c} title="Change plan" footer={<Button variant="primary">Save</Button>}>
-            <Field label="Size"><Select defaultOpen container={c} value="medium" onValueChange={noop} items={[{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }]} /></Field>
+            <Field label="Size"><Select defaultOpen modal={false} container={c} value="medium" onValueChange={noop} items={[{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }]} /></Field>
           </Dialog>
         )}</Host>
       </Section>

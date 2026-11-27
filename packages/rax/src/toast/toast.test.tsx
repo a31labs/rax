@@ -31,10 +31,10 @@ test("duration dismisses after the time, pausing while hovered or focused", () =
   fireEvent.click(screen.getByText("go"));
   act(() => { vi.advanceTimersByTime(3000); });
   const toast = screen.getByRole("status").firstElementChild!;
-  fireEvent.mouseEnter(toast);
+  fireEvent.pointerEnter(toast, { pointerType: "mouse" });
   act(() => { vi.advanceTimersByTime(10_000); });
   expect(screen.getByRole("status")).toHaveTextContent("Saved");
-  fireEvent.mouseLeave(toast);
+  fireEvent.pointerLeave(toast, { pointerType: "mouse" });
   fireEvent.focus(screen.getByRole("button", { name: "Dismiss" }));
   act(() => { vi.advanceTimersByTime(10_000); });
   expect(screen.getByRole("status")).toHaveTextContent("Saved");
@@ -42,6 +42,15 @@ test("duration dismisses after the time, pausing while hovered or focused", () =
   act(() => { vi.advanceTimersByTime(900); });
   expect(screen.getByRole("status")).toHaveTextContent("Saved");
   act(() => { vi.advanceTimersByTime(100); });
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+});
+
+test("a tap does not pause the timer (touch has no leave until the next tap elsewhere)", () => {
+  vi.useFakeTimers();
+  render(<ToastProvider><Demo duration={4000} tone="ok" /></ToastProvider>);
+  fireEvent.click(screen.getByText("go"));
+  fireEvent.pointerEnter(screen.getByRole("status").firstElementChild!, { pointerType: "touch" });
+  act(() => { vi.advanceTimersByTime(4000); });
   expect(screen.getByRole("status")).toBeEmptyDOMElement();
 });
 

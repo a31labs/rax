@@ -49,7 +49,8 @@ function Timed({ duration, onDismiss, children }: { duration: number; onDismiss:
     return () => { clearTimeout(t); left.current -= Date.now() - start; };
   }, [hover, focus]);
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+    // mouse only: a tap fires an emulated mouseenter but no mouseleave until the next tap elsewhere, which would pause the timer for good
+    <div onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(true); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(false); }}
       onFocus={() => setFocus(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false); }}>
       {children}
     </div>

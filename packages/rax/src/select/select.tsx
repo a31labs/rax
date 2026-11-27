@@ -11,17 +11,19 @@ export type SelectProps<T extends string> = {
   placeholder?: string;
   readOnly?: boolean;
   defaultOpen?: boolean;
+  /** Default true: while open, the page outside is inert and does not scroll. Pass false for a popup shown open in place, e.g. in a review gallery. */
+  modal?: boolean;
   name?: string;
   required?: boolean;
   form?: string;
   container?: HTMLElement | null;
 } & Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children" | "name" | "form">;
 
-export function Select<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, name, required, form, container, className, ...rest }: SelectProps<T>) {
+export function Select<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, modal, name, required, form, container, className, ...rest }: SelectProps<T>) {
   // Base UI treats "" as no value and shows the placeholder; an explicit "" item (e.g. "Any") is shown as chosen instead
   const empty = value === "" ? items.find((i) => i.value === "") : undefined;
   return (
-    <S.Root value={value} onValueChange={(v) => v !== null && onValueChange(v as T)} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} name={name} required={required} form={form}>
+    <S.Root value={value} onValueChange={(v) => v !== null && onValueChange(v as T)} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} modal={modal} name={name} required={required} form={form}>
       <S.Trigger {...rest} className={cx("rax-select", empty && "rax-select--empty-item", className)}>
         <S.Value placeholder={placeholder} className="rax-select__value">{empty?.label}</S.Value>
         <S.Icon className="rax-select__icon"><ChevronDown aria-hidden /></S.Icon>
@@ -50,10 +52,10 @@ export type MultiSelectProps<T extends string> = Omit<SelectProps<T>, "value" | 
   onValueChange: (v: T[]) => void;
 };
 
-export function MultiSelect<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, name, required, form, container, className, ...rest }: MultiSelectProps<T>) {
+export function MultiSelect<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, modal, name, required, form, container, className, ...rest }: MultiSelectProps<T>) {
   const label = (v: T[]) => items.filter((it) => v.includes(it.value)).map((it) => it.label).join(", ");
   return (
-    <S.Root multiple value={value} onValueChange={(v) => onValueChange(v as T[])} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} name={name} required={required} form={form}>
+    <S.Root multiple value={value} onValueChange={(v) => onValueChange(v as T[])} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} modal={modal} name={name} required={required} form={form}>
       <S.Trigger {...rest} className={cx("rax-select", className)}>
         <S.Value placeholder={placeholder} className="rax-select__value">{(v: T[]) => (v.length ? label(v) : placeholder)}</S.Value>
         <S.Icon className="rax-select__icon"><ChevronDown aria-hidden /></S.Icon>

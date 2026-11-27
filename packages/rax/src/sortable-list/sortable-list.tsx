@@ -65,7 +65,24 @@ export function SortableList<T>({ items, getId, renderItem, onReorder, label, it
                 ref={(el) => { if (el) grips.current.set(id, el); else grips.current.delete(id); }}
                 variant="ghost" size="sm" icon={<GripVertical aria-hidden />} label={`Reorder ${name}`}
                 aria-describedby={hintId} className="rax-sortable__grip"
-                onPointerDown={() => setArmed(id)} onPointerUp={() => { if (drag === null) setArmed(null); }}
+                // mouse drags use native DnD; touch and pen never fire it, so they drag via pointer capture on the grip (touch-action: none)
+                onPointerDown={(e) => {
+                  setArmed(id);
+                  if (e.pointerType === "mouse") return;
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
+                  setDrag(i);
+                }}
+                onPointerMove={(e) => {
+                  if (e.pointerType === "mouse" || drag === null) return;
+                  const row = document.elementFromPoint(e.clientX, e.clientY)?.closest(".rax-sortable__item");
+                  const list = e.currentTarget.closest(".rax-sortable");
+                  if (row && row.parentElement === list) setOver([...list!.children].indexOf(row));
+                }}
+                onPointerUp={(e) => {
+                  if (e.pointerType !== "mouse" && drag !== null) { if (over !== null) move(drag, over); end(); }
+                  else if (drag === null) setArmed(null);
+                }}
+                onPointerCancel={(e) => { if (e.pointerType !== "mouse") end(); }}
                 onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
                   const to = KEYS[e.key]?.(i, items.length - 1);
                   if (to === undefined) return;

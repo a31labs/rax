@@ -32,7 +32,7 @@ export function SelectPage() {
             <Field label="Disabled"><Select value="medium" onValueChange={noop} items={items} disabled /></Field>
             <Field label="Error" error="Choose a size"><Select value="" onValueChange={noop} items={items} placeholder="Choose a size" /></Field>
           </Stack>
-          <Host inline height={220}>{(c) => <Field label="Open"><Select defaultOpen container={c} value="medium" onValueChange={noop} items={items} /></Field>}</Host>
+          <Host inline height={220}>{(c) => <Field label="Open"><Select defaultOpen modal={false} container={c} value="medium" onValueChange={noop} items={items} /></Field>}</Host>
         </div>
       }
       code={`<Field label="Instance size">

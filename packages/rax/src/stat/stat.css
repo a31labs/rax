@@ -27,9 +27,9 @@
   .rax-stat--ok .rax-stat__value { color: var(--rax-ok-ink); }
   /* Linked: the value's link stretches over the whole stat (like Card). */
   .rax-stat--linked { position: relative; }
-  .rax-stat--linked:is(:hover, [data-state="hover"]) .rax-stat__link { text-decoration: underline; }
+  .rax-stats:not(.rax-stats--separate) .rax-stat--linked:is(:hover, [data-state="hover"]) { background: var(--rax-surface-2); }
   .rax-stat:has(.rax-stat__link:focus-visible), .rax-stat[data-state="focus"] { outline: 2px solid var(--rax-focus); outline-offset: -2px; z-index: 1; }
-  .rax-stat__link { color: inherit; text-decoration: none; text-underline-offset: 4px; }
+  .rax-stat__link { color: inherit; text-decoration: none; }
   .rax-stat__link:focus-visible { outline: none; }
   .rax-stat__link::after { content: ""; position: absolute; inset: 0; }
   .rax-stats--separate .rax-stat--linked:is(:hover, [data-state="hover"]) { border-color: var(--rax-ink-3); }

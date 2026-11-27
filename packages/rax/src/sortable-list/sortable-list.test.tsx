@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { expect, test } from "vitest";
 import { moveItem, SortableList } from "./sortable-list";
@@ -42,4 +42,18 @@ test("rows are draggable only while the grip is held", async () => {
   expect(li).toHaveAttribute("draggable", "false");
   await userEvent.pointer({ keys: "[MouseLeft>]", target: screen.getByRole("button", { name: "Reorder Alpha" }) });
   expect(li).toHaveAttribute("draggable", "true");
+});
+
+test("touch: dragging the grip onto another row moves it there", () => {
+  render(<Demo />);
+  const rows = screen.getAllByRole("listitem");
+  const grip = screen.getByRole("button", { name: "Reorder Alpha" });
+  const at = (el: Element) => { document.elementFromPoint = () => el; };
+  const touch = (type: string) => grip.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true }), { pointerType: "touch", pointerId: 1 }));
+  act(() => touch("pointerdown"));
+  at(rows[2]!);
+  act(() => touch("pointermove"));
+  expect(rows[2]).toHaveClass("rax-sortable__item--drop-after");
+  act(() => touch("pointerup"));
+  expect(order()).toEqual(["Beta", "Gamma", "Alpha", "Delta", "Echo"]);
 });

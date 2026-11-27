@@ -1,5 +1,7 @@
 @layer rax {
-  .rax-seg { display: inline-flex; width: max-content; border: 1px solid var(--rax-line-strong); border-radius: var(--rax-r-ctl); overflow: clip; }
+  /* scrolls instead of overflowing its container when the items outgrow a narrow screen */
+  .rax-seg { display: inline-flex; width: max-content; max-width: 100%; border: 1px solid var(--rax-line-strong); border-radius: var(--rax-r-ctl); overflow-x: auto; scrollbar-width: none; }
+  .rax-seg__item { flex: none; }
   .rax-seg__item {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--rax-h-ctl) - 2px); padding: 0 12px;
     font: inherit; font-size: var(--rax-fs); font-weight: 500; border: 0; background: var(--rax-surface); color: var(--rax-ink-2); cursor: pointer;

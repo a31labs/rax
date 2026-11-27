@@ -49,9 +49,10 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
 
   return (
     <div {...rest} ref={root} aria-busy={loading || undefined} className={cx("rax-file-drop", over && "rax-file-drop--over", disabled && "rax-file-drop--disabled", className)}
-      onDragOver={(e) => { if (disabled || loading) return; e.preventDefault(); setOver(true); }}
+      // always cancel the default, or a file dropped on a disabled or busy zone makes the browser open it and leave the page
+      onDragOver={(e) => { e.preventDefault(); if (disabled || loading) { e.dataTransfer.dropEffect = "none"; return; } setOver(true); }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
-      onDrop={(e) => { if (disabled) return; e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
+      onDrop={(e) => { e.preventDefault(); setOver(false); if (!disabled) take(e.dataTransfer.files); }}>
       <button type="button" className="rax-file-drop__target" disabled={disabled} onClick={() => { if (!loading) input.current?.click(); }} aria-labelledby={labelId}
         aria-describedby={[hint && hintId, error && errId].filter(Boolean).join(" ") || undefined}>
         {loading ? <span className="rax-file-drop__icon"><Spinner /></span> : <Upload aria-hidden className="rax-file-drop__icon" />}

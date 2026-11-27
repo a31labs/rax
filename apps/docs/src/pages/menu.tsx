@@ -9,7 +9,7 @@ export function MenuPage() {
   return (
     <ComponentPage
       inUse={<Menu trigger={<Button>Actions</Button>} items={items} />}
-      states={<Host height={180}>{(c) => <Menu defaultOpen container={c} trigger={<Button>Actions</Button>} items={items} />}</Host>}
+      states={<Host height={180}>{(c) => <Menu defaultOpen modal={false} container={c} trigger={<Button>Actions</Button>} items={items} />}</Host>}
       code={`<Menu trigger={<Button>Actions</Button>} items={[{ label: "Rename", onSelect: rename }, { label: "Delete", onSelect: remove, danger: true }]} />`}
     />
   );

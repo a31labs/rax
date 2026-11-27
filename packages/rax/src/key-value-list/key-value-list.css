@@ -3,6 +3,6 @@
   .rax-kv__row { display: contents; }
   .rax-kv dt { color: var(--rax-ink-2); }
   .rax-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--rax-ink); }
-  @media (max-width: 480px) { .rax-kv { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .rax-kv dt { margin-top: 12px; } .rax-kv dt:first-child { margin-top: 0; } }
+  @media (max-width: 480px) { .rax-kv { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .rax-kv dt { margin-top: 12px; } .rax-kv__row:first-child dt { margin-top: 0; } }
   .rax-kv__mono { font-family: var(--rax-mono); }
 }
