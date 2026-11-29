@@ -9,7 +9,7 @@ import { Menu } from "@a31labs/rax/menu";
 import { PageHeader } from "@a31labs/rax/page-header";
 import { RailShell } from "@a31labs/rax/rail-shell";
 import { SegmentedControl } from "@a31labs/rax/segmented-control";
-import { Building2, CalendarCheck, ChartColumn, ChevronDown, CircleHelp, House, LayoutGrid, Plus, Settings, Users, UtensilsCrossed } from "lucide-react";
+import { Building2, CalendarCheck, CalendarClock, ChartColumn, ChevronDown, CircleHelp, House, LayoutGrid, ListOrdered, Plus, Settings, Users, UserX, UtensilsCrossed } from "lucide-react";
 import { type ReactElement, useState } from "react";
 
 const here = `${BASE}screens/bookings`;
@@ -68,7 +68,11 @@ export function BookingsScreen() {
         { label: "Reports", href: here, icon: <ChartColumn /> },
       ]}
       railEnd={[{ label: "Settings", href: here, icon: <Settings /> }]}
-      subnav={{ title: "Bookings", items: [{ label: "Today", href: here, current: true }, { label: "Upcoming", href: here }, { label: "Waitlist", href: here }, { label: "No-shows", href: here }] }}
+      subnav={{
+        title: "Bookings",
+        items: [{ label: "Today", href: here, icon: <CalendarCheck />, current: true }, { label: "Upcoming", href: here, icon: <CalendarClock /> }, { label: "Waitlist", href: here, icon: <ListOrdered />, badge: 4 }],
+        groups: [{ label: "Reports", items: [{ label: "No-shows", href: here, icon: <UserX /> }] }],
+      }}
     >
       <div className="docs-screen">
         <PageHeader level={2} icon={<CalendarCheck />} title="Today" actions={<Button variant="primary"><Plus aria-hidden />New booking</Button>} />

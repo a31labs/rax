@@ -5,7 +5,8 @@ import { useLinkRender } from "../link";
 type ItemAttrs = Record<`data-${string}`, string>;
 export type RailLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
 export type RailItem = { label: string; href: string; icon: ReactNode; current?: boolean; attrs?: ItemAttrs };
-export type RailSubnavItem = { label: string; href: string; current?: boolean; attrs?: ItemAttrs };
+export type RailSubnavItem = { label: string; href: string; icon?: ReactNode; badge?: ReactNode; current?: boolean; attrs?: ItemAttrs };
+export type RailSubnavGroup = { label?: string; items: RailSubnavItem[] };
 export type RailShellProps = {
   /** Logo, top left. */
   brand: ReactNode;
@@ -17,8 +18,8 @@ export type RailShellProps = {
   rail: RailItem[];
   /** Pinned to the bottom of the rail, e.g. Settings. */
   railEnd?: RailItem[];
-  /** A second column with the current section's pages. */
-  subnav?: { title?: string; items: RailSubnavItem[] };
+  /** A second column with the current section's pages: `items`, then labelled `groups`. */
+  subnav?: { title?: string; items?: RailSubnavItem[]; groups?: RailSubnavGroup[] };
   children: ReactNode;
   renderLink?: (p: RailLinkProps) => ReactNode;
 } & Omit<ComponentProps<"div">, "children">;
@@ -49,13 +50,28 @@ export function RailShell({ brand, context, actions, rail, railEnd, subnav, chil
       {subnav && (
         <nav aria-label={subnav.title ?? "Section"} className="rax-subnav">
           {subnav.title && <div className="rax-subnav__title" aria-hidden>{subnav.title}</div>}
-          <ul className="rax-subnav__list">
-            {subnav.items.map((i) => (
-              <li key={`${i.href}|${i.label}`}>
-                {renderLink({ href: i.href, className: "rax-subnav__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs, children: i.label })}
-              </li>
-            ))}
-          </ul>
+          {[{ items: subnav.items ?? [] }, ...(subnav.groups ?? [])].filter((g) => g.items.length).map((g, n) => (
+            <div key={`${n}|${g.label ?? ""}`} className="rax-subnav__group">
+              {g.label && <div className="rax-subnav__group-label">{g.label}</div>}
+              <ul className="rax-subnav__list">
+                {g.items.map((i) => (
+                  <li key={`${i.href}|${i.label}`}>
+                    {renderLink({
+                      href: i.href, className: "rax-subnav__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs,
+                      children: (
+                        <>
+                          {i.icon && <span className="rax-subnav__icon" aria-hidden>{i.icon}</span>}
+                          <span className="rax-subnav__label">{i.label}</span>
+                          {/* the space keeps the badge a separate word of the accessible name; flex drops it visually */}
+                          {i.badge != null && <>{" "}<span className="rax-subnav__badge">{i.badge}</span></>}
+                        </>
+                      ),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       )}
       <main className="rax-rail-shell__main">{children}</main>

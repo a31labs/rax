@@ -21,6 +21,20 @@ test("subnav is a second navigation named by its title", () => {
   expect(container.firstElementChild).toHaveClass("rax-rail-shell--subnav");
 });
 
+test("subnav items with icons and badges, then labelled groups", () => {
+  render(
+    <RailShell brand="A" rail={rail} subnav={{ title: "Stock", items: [{ label: "Items", href: "/s", icon: <svg data-testid="sub-icon" />, badge: 3, current: true }], groups: [{ label: "Places", items: [{ label: "Hamburg", href: "/h" }] }, { label: "Empty", items: [] }] }}>
+      B
+    </RailShell>,
+  );
+  const sub = screen.getByRole("navigation", { name: "Stock" });
+  expect(within(sub).getByRole("link", { name: "Items 3" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByTestId("sub-icon").parentElement).toHaveAttribute("aria-hidden", "true");
+  expect(within(sub).getByText("Places")).toBeInTheDocument();
+  expect(within(sub).getByRole("link", { name: "Hamburg" })).toBeInTheDocument();
+  expect(within(sub).queryByText("Empty")).toBeNull();
+});
+
 test("native props and ref", () => {
   const ref = { current: null as HTMLDivElement | null };
   render(<RailShell ref={ref} data-x="1" className="extra" brand="A" rail={rail}>B</RailShell>);

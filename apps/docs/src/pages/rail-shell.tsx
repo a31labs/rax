@@ -14,7 +14,14 @@ export function RailShellPage() {
     { label: "Bookings", href: "/bookings", icon: <CalendarCheck />, current: true },
   ]}
   railEnd={[{ label: "Settings", href: "/settings", icon: <Settings /> }]}
-  subnav={{ title: "Bookings", items: [{ label: "Today", href: "/bookings", current: true }, { label: "Waitlist", href: "/bookings/waitlist" }] }}
+  subnav={{
+    title: "Bookings",
+    items: [
+      { label: "Today", href: "/bookings", icon: <CalendarCheck />, current: true },
+      { label: "Waitlist", href: "/bookings/waitlist", icon: <ListOrdered />, badge: 4 },
+    ],
+    groups: [{ label: "Reports", items: [{ label: "No-shows", href: "/bookings/no-shows", icon: <UserX /> }] }],
+  }}
   renderLink={(p) => <NextLink {...p} />}
 >
   {children}
