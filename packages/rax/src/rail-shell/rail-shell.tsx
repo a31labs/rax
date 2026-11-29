@@ -22,7 +22,7 @@ export type RailShellProps = {
   railEnd?: RailItem[];
   /** A second column with the current section's pages: `items`, then labelled `groups`; `footer` pinned to its bottom. */
   subnav?: { title?: string; items?: RailSubnavItem[]; groups?: RailSubnavGroup[]; footer?: ReactNode; collapsedFooter?: ReactNode };
-  /** A "Collapse" button narrows the subnav to its icons (from 1024px); labels stay in the accessible name and show on hover. */
+  /** A collapse button before the subnav footer narrows the subnav and the rail to their icons (from 1024px); labels stay in the accessible name and show on hover. */
   subnavCollapsible?: boolean;
   /** Controlled collapsed state; leave unset to let the shell keep it. */
   subnavCollapsed?: boolean;
@@ -40,25 +40,27 @@ export function RailShell({
   const contextLink = useLinkRender();
   const renderLink = renderLinkProp ?? contextLink;
   const [own, setOwn] = useState(defaultSubnavCollapsed);
-  const narrow = !!subnav && !!subnavCollapsible && (controlled ?? own);
+  // collapsed, the rail stays narrow on pages without a subnav too, so it never jumps between pages
+  const railNarrow = !!subnavCollapsible && (controlled ?? own);
+  const narrow = !!subnav && railNarrow;
   const setNarrow = (v: boolean) => { if (controlled === undefined) setOwn(v); onSubnavCollapsedChange?.(v); };
   const foot = narrow ? subnav?.collapsedFooter : subnav?.footer;
   const railLink = (i: RailItem) => (
     <li key={`${i.href}|${i.label}`} className={cx(i.divider && "rax-rail__item--divider")}>
       {renderLink({
-        href: i.href, className: "rax-rail__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs,
+        href: i.href, className: "rax-rail__link", ...(i.current && { "aria-current": "page" as const }), ...(railNarrow && { title: i.label }), ...i.attrs,
         children: <><span className="rax-rail__icon" aria-hidden>{i.icon}</span><span className="rax-rail__label">{i.label}</span></>,
       })}
     </li>
   );
   return (
-    <div {...rest} className={cx("rax-rail-shell", subnav && "rax-rail-shell--subnav", narrow && "rax-rail-shell--subnav-narrow", className)}>
+    <div {...rest} className={cx("rax-rail-shell", subnav && "rax-rail-shell--subnav", railNarrow && "rax-rail-shell--narrow", narrow && "rax-rail-shell--subnav-narrow", className)}>
       <header className="rax-rail-bar">
         <div className="rax-rail-bar__brand">{brand}</div>
         {context != null && <div className="rax-rail-bar__context">{context}</div>}
         {actions != null && <div className="rax-rail-bar__actions">{actions}</div>}
       </header>
-      <nav aria-label="Main" className="rax-rail">
+      <nav aria-label="Main" className={cx("rax-rail", railNarrow && "rax-rail--narrow")}>
         <ul className="rax-rail__list">{rail.map(railLink)}</ul>
         {railEnd && railEnd.length > 0 && <ul className="rax-rail__list rax-rail__list--end">{railEnd.map(railLink)}</ul>}
       </nav>
@@ -91,9 +93,8 @@ export function RailShell({
           {(subnavCollapsible || foot != null) && (
             <div className="rax-subnav__end">
               {subnavCollapsible && (
-                <button type="button" className="rax-subnav__link rax-subnav__collapse" aria-expanded={!narrow} title={narrow ? "Expand navigation" : undefined} onClick={() => setNarrow(!narrow)}>
-                  <span className="rax-subnav__icon" aria-hidden>{narrow ? <PanelLeftOpen /> : <PanelLeftClose />}</span>
-                  <span className="rax-subnav__label">{narrow ? "Expand navigation" : "Collapse navigation"}</span>
+                <button type="button" className="rax-subnav__collapse" aria-expanded={!narrow} aria-label={narrow ? "Expand navigation" : "Collapse navigation"} title={narrow ? "Expand navigation" : "Collapse navigation"} onClick={() => setNarrow(!narrow)}>
+                  {narrow ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
                 </button>
               )}
               {foot != null && <div className="rax-subnav__foot">{foot}</div>}

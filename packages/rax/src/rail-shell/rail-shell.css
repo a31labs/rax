@@ -39,9 +39,17 @@
     display: flex; flex-direction: column;
     background: var(--rax-surface); border-right: 1px solid var(--rax-line);
   }
-  .rax-subnav__end { margin: auto -12px -20px; padding-top: 16px; }
-  .rax-subnav__collapse { width: calc(100% - 24px); margin: 0 12px 8px; border: 0; background: none; font: inherit; font-size: var(--rax-fs); font-weight: 500; cursor: pointer; text-align: left; }
-  .rax-subnav__foot { padding: 12px; border-top: 1px solid var(--rax-line); }
+  /* the footer row: the collapse button, then the footer; pinned to the bottom, 16px under a long list */
+  .rax-subnav__group:has(+ .rax-subnav__end) { margin-bottom: 16px; }
+  .rax-subnav__end { margin: auto -12px -20px; display: flex; align-items: center; gap: 4px; padding: 12px; border-top: 1px solid var(--rax-line); }
+  .rax-subnav__collapse {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+    border: 0; border-radius: var(--rax-r-ctl); background: none; color: var(--rax-ink-3); cursor: pointer;
+  }
+  .rax-subnav__collapse svg { width: 16px; height: 16px; }
+  .rax-subnav__collapse:hover { background: var(--rax-surface-2); color: var(--rax-ink); }
+  .rax-subnav__collapse:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
+  .rax-subnav__foot { flex: 1; min-width: 0; }
   .rax-subnav__initial { display: grid; place-items: center; width: 20px; height: 20px; font-size: var(--rax-fs-sm); font-weight: 600; }
   .rax-subnav__title { padding: 0 12px 8px; font-size: var(--rax-fs-sm); font-weight: 600; color: var(--rax-ink-2); }
   .rax-subnav__group + .rax-subnav__group { margin-top: 16px; }
@@ -67,7 +75,10 @@
 
   /* collapsed subnav: icons only; labels stay in the accessible name, the title shows them on hover */
   @media (min-width: 1024px) {
-    .rax-rail-shell--subnav-narrow { grid-template-columns: 96px 64px minmax(0, 1fr); }
+    .rax-rail-shell--narrow { grid-template-columns: 64px minmax(0, 1fr); }
+    .rax-rail-shell--subnav-narrow.rax-rail-shell--narrow { grid-template-columns: 64px 64px minmax(0, 1fr); }
+    .rax-rail--narrow .rax-rail__link { padding: 10px 0; }
+    .rax-rail--narrow .rax-rail__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .rax-subnav--narrow { padding: 20px 8px; }
     .rax-subnav--narrow .rax-subnav__title { display: none; }
     .rax-subnav--narrow .rax-subnav__link { justify-content: center; gap: 0; padding: 0; }
@@ -75,9 +86,8 @@
       position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
     .rax-subnav--narrow .rax-subnav__group-label { height: 1px; margin: 8px 4px; padding: 0; overflow: hidden; color: transparent; background: var(--rax-line); }
-    .rax-subnav--narrow .rax-subnav__end { margin: auto -8px -20px; }
-    .rax-subnav--narrow .rax-subnav__collapse { width: calc(100% - 16px); margin: 0 8px 8px; }
-    .rax-subnav--narrow .rax-subnav__foot { display: flex; justify-content: center; padding: 12px 8px; }
+    .rax-subnav--narrow .rax-subnav__end { margin: auto -8px -20px; flex-direction: column; padding: 12px 8px; }
+    .rax-subnav--narrow .rax-subnav__foot { flex: none; display: flex; justify-content: center; }
   }
 
   /* tablets: the page list becomes a scrolling row above the content */

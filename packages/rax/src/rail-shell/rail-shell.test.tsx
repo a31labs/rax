@@ -64,6 +64,14 @@ test("a collapsible subnav narrows to its icons and swaps the footer", async () 
   expect(within(sub).getByText("Small")).toBeInTheDocument();
   expect(within(sub).queryByText("Full footer")).toBeNull();
   expect(screen.getByRole("button", { name: "Expand navigation" })).toHaveAttribute("aria-expanded", "false");
+  // The rail narrows too: its labels move into the title.
+  expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Home" })).toHaveAttribute("title", "Home");
+});
+
+test("collapsed, the rail stays narrow on a page without a subnav", () => {
+  const { container } = render(<RailShell brand="A" rail={rail} subnavCollapsible subnavCollapsed>B</RailShell>);
+  expect(container.firstElementChild).toHaveClass("rax-rail-shell--narrow");
+  expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("title", "Home");
 });
 
 test("native props and ref", () => {
