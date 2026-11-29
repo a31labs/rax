@@ -1,9 +1,10 @@
-import type { ComponentProps, ReactNode } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { useLinkRender } from "../link";
 
 type ItemAttrs = Record<`data-${string}`, string>;
-export type RailLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
+export type RailLinkProps = { href: string; className: string; "aria-current"?: "page"; title?: string; children: ReactNode } & Partial<ItemAttrs>;
 /** `divider`: a line above the item, separating it from the ones before. */
 export type RailItem = { label: string; href: string; icon: ReactNode; current?: boolean; divider?: boolean; attrs?: ItemAttrs };
 export type RailSubnavItem = { label: string; href: string; icon?: ReactNode; badge?: ReactNode; current?: boolean; attrs?: ItemAttrs };
@@ -20,15 +21,28 @@ export type RailShellProps = {
   /** Pinned to the bottom of the rail, e.g. Settings. */
   railEnd?: RailItem[];
   /** A second column with the current section's pages: `items`, then labelled `groups`; `footer` pinned to its bottom. */
-  subnav?: { title?: string; items?: RailSubnavItem[]; groups?: RailSubnavGroup[]; footer?: ReactNode };
+  subnav?: { title?: string; items?: RailSubnavItem[]; groups?: RailSubnavGroup[]; footer?: ReactNode; collapsedFooter?: ReactNode };
+  /** A "Collapse" button narrows the subnav to its icons (from 1024px); labels stay in the accessible name and show on hover. */
+  subnavCollapsible?: boolean;
+  /** Controlled collapsed state; leave unset to let the shell keep it. */
+  subnavCollapsed?: boolean;
+  defaultSubnavCollapsed?: boolean;
+  onSubnavCollapsedChange?: (collapsed: boolean) => void;
   children: ReactNode;
   renderLink?: (p: RailLinkProps) => ReactNode;
 } & Omit<ComponentProps<"div">, "children">;
 
 
-export function RailShell({ brand, context, actions, rail, railEnd, subnav, children, renderLink: renderLinkProp, className, ...rest }: RailShellProps) {
+export function RailShell({
+  brand, context, actions, rail, railEnd, subnav, children, renderLink: renderLinkProp,
+  subnavCollapsible, subnavCollapsed: controlled, defaultSubnavCollapsed = false, onSubnavCollapsedChange, className, ...rest
+}: RailShellProps) {
   const contextLink = useLinkRender();
   const renderLink = renderLinkProp ?? contextLink;
+  const [own, setOwn] = useState(defaultSubnavCollapsed);
+  const narrow = !!subnav && !!subnavCollapsible && (controlled ?? own);
+  const setNarrow = (v: boolean) => { if (controlled === undefined) setOwn(v); onSubnavCollapsedChange?.(v); };
+  const foot = narrow ? subnav?.collapsedFooter : subnav?.footer;
   const railLink = (i: RailItem) => (
     <li key={`${i.href}|${i.label}`} className={cx(i.divider && "rax-rail__item--divider")}>
       {renderLink({
@@ -38,7 +52,7 @@ export function RailShell({ brand, context, actions, rail, railEnd, subnav, chil
     </li>
   );
   return (
-    <div {...rest} className={cx("rax-rail-shell", subnav && "rax-rail-shell--subnav", className)}>
+    <div {...rest} className={cx("rax-rail-shell", subnav && "rax-rail-shell--subnav", narrow && "rax-rail-shell--subnav-narrow", className)}>
       <header className="rax-rail-bar">
         <div className="rax-rail-bar__brand">{brand}</div>
         {context != null && <div className="rax-rail-bar__context">{context}</div>}
@@ -49,7 +63,7 @@ export function RailShell({ brand, context, actions, rail, railEnd, subnav, chil
         {railEnd && railEnd.length > 0 && <ul className="rax-rail__list rax-rail__list--end">{railEnd.map(railLink)}</ul>}
       </nav>
       {subnav && (
-        <nav aria-label={subnav.title ?? "Section"} className="rax-subnav">
+        <nav aria-label={subnav.title ?? "Section"} className={cx("rax-subnav", narrow && "rax-subnav--narrow")}>
           {subnav.title && <div className="rax-subnav__title" aria-hidden>{subnav.title}</div>}
           {[{ items: subnav.items ?? [] }, ...(subnav.groups ?? [])].filter((g) => g.items.length).map((g, n) => (
             <div key={`${n}|${g.label ?? ""}`} className="rax-subnav__group">
@@ -58,10 +72,11 @@ export function RailShell({ brand, context, actions, rail, railEnd, subnav, chil
                 {g.items.map((i) => (
                   <li key={`${i.href}|${i.label}`}>
                     {renderLink({
-                      href: i.href, className: "rax-subnav__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs,
+                      href: i.href, className: "rax-subnav__link", ...(i.current && { "aria-current": "page" as const }), ...(narrow && { title: i.label }), ...i.attrs,
                       children: (
                         <>
-                          {i.icon && <span className="rax-subnav__icon" aria-hidden>{i.icon}</span>}
+                          {/* collapsed, an item without an icon shows its initial */}
+                          {(i.icon || narrow) && <span className="rax-subnav__icon" aria-hidden>{i.icon ?? <span className="rax-subnav__initial">{i.label.charAt(0)}</span>}</span>}
                           <span className="rax-subnav__label">{i.label}</span>
                           {/* the space keeps the badge a separate word of the accessible name; flex drops it visually */}
                           {i.badge != null && <>{" "}<span className="rax-subnav__badge">{i.badge}</span></>}
@@ -73,7 +88,17 @@ export function RailShell({ brand, context, actions, rail, railEnd, subnav, chil
               </ul>
             </div>
           ))}
-          {subnav.footer != null && <div className="rax-subnav__foot">{subnav.footer}</div>}
+          {(subnavCollapsible || foot != null) && (
+            <div className="rax-subnav__end">
+              {subnavCollapsible && (
+                <button type="button" className="rax-subnav__link rax-subnav__collapse" aria-expanded={!narrow} title={narrow ? "Expand navigation" : undefined} onClick={() => setNarrow(!narrow)}>
+                  <span className="rax-subnav__icon" aria-hidden>{narrow ? <PanelLeftOpen /> : <PanelLeftClose />}</span>
+                  <span className="rax-subnav__label">{narrow ? "Expand navigation" : "Collapse navigation"}</span>
+                </button>
+              )}
+              {foot != null && <div className="rax-subnav__foot">{foot}</div>}
+            </div>
+          )}
         </nav>
       )}
       <main className="rax-rail-shell__main">{children}</main>

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
-import { expect, test } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { expect, test, vi } from "vitest";
 import { RailShell } from "./rail-shell";
 
 const rail = [{ label: "Home", href: "/", icon: <svg data-testid="icon" /> }, { label: "Stock", href: "/s", icon: <svg />, current: true }];
@@ -45,6 +46,24 @@ test("a divider separates a rail item from the ones before", () => {
 test("subnav footer at the end of the subnav", () => {
   render(<RailShell brand="A" rail={rail} subnav={{ title: "Stock", items: [{ label: "Items", href: "/s" }], footer: <span>v1.2.3</span> }}>B</RailShell>);
   expect(within(screen.getByRole("navigation", { name: "Stock" })).getByText("v1.2.3")).toBeInTheDocument();
+});
+
+test("a collapsible subnav narrows to its icons and swaps the footer", async () => {
+  const onChange = vi.fn();
+  const { container } = render(
+    <RailShell brand="A" rail={rail} subnavCollapsible onSubnavCollapsedChange={onChange} subnav={{ title: "Stock", items: [{ label: "Items", href: "/s", icon: <svg /> }, { label: "Transfers", href: "/t" }], footer: <span>Full footer</span>, collapsedFooter: <span>Small</span> }}>
+      B
+    </RailShell>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Collapse navigation" }));
+  expect(onChange).toHaveBeenCalledWith(true);
+  expect(container.firstElementChild).toHaveClass("rax-rail-shell--subnav-narrow");
+  const sub = screen.getByRole("navigation", { name: "Stock" });
+  expect(within(sub).getByRole("link", { name: "Items" })).toHaveAttribute("title", "Items");
+  expect(within(sub).getByRole("link", { name: "Transfers" })).toHaveTextContent("T");
+  expect(within(sub).getByText("Small")).toBeInTheDocument();
+  expect(within(sub).queryByText("Full footer")).toBeNull();
+  expect(screen.getByRole("button", { name: "Expand navigation" })).toHaveAttribute("aria-expanded", "false");
 });
 
 test("native props and ref", () => {

@@ -68,6 +68,7 @@ export function BookingsScreen() {
         { label: "Reports", href: here, icon: <ChartColumn /> },
       ]}
       railEnd={[{ label: "Settings", href: here, icon: <Settings /> }]}
+      subnavCollapsible
       subnav={{
         title: "Bookings",
         items: [{ label: "Today", href: here, icon: <CalendarCheck />, current: true }, { label: "Upcoming", href: here, icon: <CalendarClock /> }, { label: "Waitlist", href: here, icon: <ListOrdered />, badge: 4 }],
