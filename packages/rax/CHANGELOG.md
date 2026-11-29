@@ -1,5 +1,12 @@
 # @a31labs/rax
 
+## 0.10.0
+
+### Minor Changes
+
+- c00a5b0: RailShell: a rail item with `divider` gets a line above it (a vertical line in the phone tab bar), to set a group of sections apart.
+- 139deb2: RailShell: `subnav.footer` is pinned to the bottom of the subnav column (hidden below 1024px, where the subnav is a row).
+
 ## 0.9.0
 
 ### Minor Changes
