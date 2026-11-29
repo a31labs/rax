@@ -62,7 +62,7 @@ export function BookingsScreen() {
       actions={<><IconButton variant="ghost" label="Help" icon={<CircleHelp aria-hidden />} /><Avatar name="Lea Brandt" /></>}
       rail={[
         { label: "Home", href: here, icon: <House /> },
-        { label: "Bookings", href: here, icon: <CalendarCheck />, current: true },
+        { label: "Bookings", href: here, icon: <CalendarCheck />, current: true, divider: true },
         { label: "Guests", href: here, icon: <Users /> },
         { label: "Floor", href: here, icon: <LayoutGrid /> },
         { label: "Reports", href: here, icon: <ChartColumn /> },

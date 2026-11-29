@@ -35,6 +35,13 @@ test("subnav items with icons and badges, then labelled groups", () => {
   expect(within(sub).queryByText("Empty")).toBeNull();
 });
 
+test("a divider separates a rail item from the ones before", () => {
+  render(<RailShell brand="A" rail={[rail[0]!, { ...rail[1]!, divider: true }]}>B</RailShell>);
+  const n = screen.getByRole("navigation", { name: "Main" });
+  expect(within(n).getByRole("link", { name: "Stock" }).parentElement).toHaveClass("rax-rail__item--divider");
+  expect(within(n).getByRole("link", { name: "Home" }).parentElement).not.toHaveClass("rax-rail__item--divider");
+});
+
 test("native props and ref", () => {
   const ref = { current: null as HTMLDivElement | null };
   render(<RailShell ref={ref} data-x="1" className="extra" brand="A" rail={rail}>B</RailShell>);

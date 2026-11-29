@@ -4,7 +4,8 @@ import { useLinkRender } from "../link";
 
 type ItemAttrs = Record<`data-${string}`, string>;
 export type RailLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
-export type RailItem = { label: string; href: string; icon: ReactNode; current?: boolean; attrs?: ItemAttrs };
+/** `divider`: a line above the item, separating it from the ones before. */
+export type RailItem = { label: string; href: string; icon: ReactNode; current?: boolean; divider?: boolean; attrs?: ItemAttrs };
 export type RailSubnavItem = { label: string; href: string; icon?: ReactNode; badge?: ReactNode; current?: boolean; attrs?: ItemAttrs };
 export type RailSubnavGroup = { label?: string; items: RailSubnavItem[] };
 export type RailShellProps = {
@@ -29,7 +30,7 @@ export function RailShell({ brand, context, actions, rail, railEnd, subnav, chil
   const contextLink = useLinkRender();
   const renderLink = renderLinkProp ?? contextLink;
   const railLink = (i: RailItem) => (
-    <li key={`${i.href}|${i.label}`}>
+    <li key={`${i.href}|${i.label}`} className={cx(i.divider && "rax-rail__item--divider")}>
       {renderLink({
         href: i.href, className: "rax-rail__link", ...(i.current && { "aria-current": "page" as const }), ...i.attrs,
         children: <><span className="rax-rail__icon" aria-hidden>{i.icon}</span><span className="rax-rail__label">{i.label}</span></>,
