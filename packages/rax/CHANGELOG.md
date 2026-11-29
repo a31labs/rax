@@ -1,5 +1,11 @@
 # @a31labs/rax
 
+## 0.12.0
+
+### Minor Changes
+
+- 6fe0af6: RailShell: collapsing the subnav also narrows the rail to its icons (labels in the title), and the collapse button is an icon before the subnav footer, in the footer row, instead of a row of its own.
+
 ## 0.11.0
 
 ### Minor Changes
