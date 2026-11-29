@@ -1,5 +1,11 @@
 # @a31labs/rax
 
+## 0.11.0
+
+### Minor Changes
+
+- ed24023: RailShell: `subnavCollapsible` (with `subnavCollapsed`, `defaultSubnavCollapsed`, `onSubnavCollapsedChange`) adds a "Collapse navigation" row that narrows the subnav to its icons from 1024px; `subnav.collapsedFooter` replaces the footer while collapsed.
+
 ## 0.10.0
 
 ### Minor Changes
