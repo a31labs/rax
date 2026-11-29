@@ -19,8 +19,8 @@ export type RailShellProps = {
   rail: RailItem[];
   /** Pinned to the bottom of the rail, e.g. Settings. */
   railEnd?: RailItem[];
-  /** A second column with the current section's pages: `items`, then labelled `groups`. */
-  subnav?: { title?: string; items?: RailSubnavItem[]; groups?: RailSubnavGroup[] };
+  /** A second column with the current section's pages: `items`, then labelled `groups`; `footer` pinned to its bottom. */
+  subnav?: { title?: string; items?: RailSubnavItem[]; groups?: RailSubnavGroup[]; footer?: ReactNode };
   children: ReactNode;
   renderLink?: (p: RailLinkProps) => ReactNode;
 } & Omit<ComponentProps<"div">, "children">;
@@ -73,6 +73,7 @@ export function RailShell({ brand, context, actions, rail, railEnd, subnav, chil
               </ul>
             </div>
           ))}
+          {subnav.footer != null && <div className="rax-subnav__foot">{subnav.footer}</div>}
         </nav>
       )}
       <main className="rax-rail-shell__main">{children}</main>

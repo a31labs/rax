@@ -36,8 +36,10 @@
   .rax-subnav {
     grid-area: subnav; position: sticky; top: calc(var(--rax-shell-top, 0px) + 56px); align-self: start;
     height: calc(100svh - var(--rax-shell-top, 0px) - 56px); padding: 20px 12px; overflow-y: auto;
+    display: flex; flex-direction: column;
     background: var(--rax-surface); border-right: 1px solid var(--rax-line);
   }
+  .rax-subnav__foot { margin: auto -12px -20px; padding: 12px; border-top: 1px solid var(--rax-line); }
   .rax-subnav__title { padding: 0 12px 8px; font-size: var(--rax-fs-sm); font-weight: 600; color: var(--rax-ink-2); }
   .rax-subnav__group + .rax-subnav__group { margin-top: 16px; }
   .rax-subnav__group-label { padding: 0 12px 6px; font-size: var(--rax-fs-sm); font-weight: 600; color: var(--rax-ink-2); }
@@ -64,7 +66,8 @@
   @media (max-width: 1023px) {
     .rax-rail-shell--subnav { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "bar bar" "rail subnav" "rail main"; }
     .rax-subnav { position: static; height: auto; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--rax-line); overflow-x: auto; scrollbar-width: none; }
-    .rax-subnav { display: flex; gap: 4px; }
+    .rax-subnav { flex-direction: row; gap: 4px; }
+    .rax-subnav__foot { display: none; }
     .rax-subnav__title, .rax-subnav__group-label { display: none; }
     .rax-subnav__group + .rax-subnav__group { margin-top: 0; }
     .rax-subnav__list { display: flex; gap: 4px; }

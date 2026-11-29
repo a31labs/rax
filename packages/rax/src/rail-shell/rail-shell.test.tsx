@@ -42,6 +42,11 @@ test("a divider separates a rail item from the ones before", () => {
   expect(within(n).getByRole("link", { name: "Home" }).parentElement).not.toHaveClass("rax-rail__item--divider");
 });
 
+test("subnav footer at the end of the subnav", () => {
+  render(<RailShell brand="A" rail={rail} subnav={{ title: "Stock", items: [{ label: "Items", href: "/s" }], footer: <span>v1.2.3</span> }}>B</RailShell>);
+  expect(within(screen.getByRole("navigation", { name: "Stock" })).getByText("v1.2.3")).toBeInTheDocument();
+});
+
 test("native props and ref", () => {
   const ref = { current: null as HTMLDivElement | null };
   render(<RailShell ref={ref} data-x="1" className="extra" brand="A" rail={rail}>B</RailShell>);
