@@ -19,6 +19,21 @@ test("Select calls onValueChange with the item value", async () => {
   expect(onValueChange).toHaveBeenCalledWith("large");
 });
 
+test("Select action runs onSelect below a separator and keeps the value", async () => {
+  const onValueChange = vi.fn();
+  const onSelect = vi.fn();
+  render(<Select defaultOpen value="small" onValueChange={onValueChange} items={[{ value: "small", label: "Small" }]} action={{ label: "Add size", icon: <svg data-testid="plus" />, onSelect }} />);
+  const add = await screen.findByRole("option", { name: "Add size" });
+  expect(add.previousElementSibling).toHaveClass("rax-select__separator");
+  expect(screen.getByTestId("plus").closest(".rax-select__action-icon")).toHaveAttribute("aria-hidden");
+  const small = screen.getByRole("option", { name: "Small" });
+  fireEvent.keyDown(small, { key: "ArrowDown" });
+  fireEvent.keyDown(add, { key: "Enter" });
+  expect(onSelect).toHaveBeenCalledOnce();
+  expect(onValueChange).not.toHaveBeenCalled();
+  expect(screen.getByRole("combobox")).toHaveTextContent("Small");
+});
+
 test("readOnly Select does not open", () => {
   render(<Select value="small" onValueChange={() => {}} readOnly items={[{ value: "small", label: "Small" }]} />);
   fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });

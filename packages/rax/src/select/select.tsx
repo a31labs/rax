@@ -1,6 +1,6 @@
 import { Select as S } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
 
 /** Native button props (ref, onBlur, aria-*, data-*) go to the trigger; `name`, `required` and `form` post the value through a hidden input. */
@@ -17,13 +17,17 @@ export type SelectProps<T extends string> = {
   required?: boolean;
   form?: string;
   container?: HTMLElement | null;
+  /** A last row below a separator that runs `onSelect` instead of choosing a value, e.g. "Add new group". The value stays as it is. */
+  action?: { label: string; icon?: ReactNode; onSelect: () => void };
 } & Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children" | "name" | "form">;
 
-export function Select<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, modal, name, required, form, container, className, ...rest }: SelectProps<T>) {
+const ACTION = "\0action";
+
+export function Select<T extends string>({ value, onValueChange, items, placeholder, disabled, readOnly, defaultOpen, modal, name, required, form, container, action, className, ...rest }: SelectProps<T>) {
   // Base UI treats "" as no value and shows the placeholder; an explicit "" item (e.g. "Any") is shown as chosen instead
   const empty = value === "" ? items.find((i) => i.value === "") : undefined;
   return (
-    <S.Root value={value} onValueChange={(v) => v !== null && onValueChange(v as T)} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} modal={modal} name={name} required={required} form={form}>
+    <S.Root value={value} onValueChange={(v) => (v === ACTION ? action?.onSelect() : v !== null && onValueChange(v as T))} items={items} disabled={disabled} readOnly={readOnly} open={readOnly ? false : undefined} defaultOpen={defaultOpen} modal={modal} name={name} required={required} form={form}>
       <S.Trigger {...rest} className={cx("rax-select", empty && "rax-select--empty-item", className)}>
         <S.Value placeholder={placeholder} className="rax-select__value">{empty?.label}</S.Value>
         <S.Icon className="rax-select__icon"><ChevronDown aria-hidden /></S.Icon>
@@ -38,6 +42,15 @@ export function Select<T extends string>({ value, onValueChange, items, placehol
                   <S.ItemIndicator className="rax-select__check"><Check aria-hidden /></S.ItemIndicator>
                 </S.Item>
               ))}
+              {action && (
+                <>
+                  <S.Separator className="rax-select__separator" />
+                  <S.Item value={ACTION} className="rax-select__item rax-select__action">
+                    {action.icon && <span className="rax-select__action-icon" aria-hidden>{action.icon}</span>}
+                    <S.ItemText>{action.label}</S.ItemText>
+                  </S.Item>
+                </>
+              )}
             </S.List>
           </S.Popup>
         </S.Positioner>

@@ -28,5 +28,9 @@
   .rax-select__item[data-disabled] { opacity: 0.55; cursor: not-allowed; }
   .rax-select__item:focus-visible { outline: 2px solid var(--rax-focus); outline-offset: -2px; }
   .rax-select__check svg { color: var(--rax-ink); }
+  .rax-select__separator { height: 1px; margin: 4px -4px; background: var(--rax-line); }
+  .rax-select__action { justify-content: flex-start; gap: 8px; }
+  .rax-select__action-icon { display: flex; flex: none; color: var(--rax-ink-2); }
+  .rax-select__action-icon svg { width: 16px; height: 16px; }
   @media (prefers-reduced-motion: reduce) { .rax-select__popup { transition: none; } }
 }
