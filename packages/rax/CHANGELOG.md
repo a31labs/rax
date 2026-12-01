@@ -1,5 +1,11 @@
 # @a31labs/rax
 
+## 0.13.0
+
+### Minor Changes
+
+- 8a411e9: Select: `action` (`{ label, icon?, onSelect }`) adds a last row below a separator that runs `onSelect` instead of choosing a value, e.g. "Add new group".
+
 ## 0.12.0
 
 ### Minor Changes
