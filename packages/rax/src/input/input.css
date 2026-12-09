@@ -4,7 +4,7 @@
     background: var(--rax-surface); border: 1px solid var(--rax-edge); border-radius: var(--rax-r-ctl);
     transition: border-color 100ms ease, background-color 100ms ease;
   }
-  .rax-input--mono { font-family: var(--rax-mono); font-size: var(--rax-fs-sm); }
+  .rax-input--mono { font-family: var(--rax-mono); font-weight: var(--rax-mono-weight); font-size: var(--rax-fs-sm); }
   .rax-input::placeholder { color: var(--rax-ink-3); }
   .rax-input:is(:hover, [data-state="hover"]):not(:disabled) { border-color: var(--rax-ink-3); }
   .rax-input:is(:focus-visible, [data-state="focus"]) { outline: 2px solid var(--rax-focus); outline-offset: 2px; }

@@ -79,6 +79,7 @@ All custom properties are prefixed `--rax-`; all classes `rax-`. No colour or fo
 |---|---|---|
 | `--rax-font` | Inter Variable, system sans fallback | All UI text |
 | `--rax-mono` | Red Hat Mono (400, 500), system mono fallback | Code, IDs, keys, shortcuts only |
+| `--rax-mono-weight` | 500 | Weight of all mono text; Red Hat Mono at 400 reads small and light next to Inter |
 | `--rax-fs` | 0.9375rem (15px) | Body, controls, labels, table cells |
 | `--rax-fs-sm` | 0.875rem (14px) | Secondary text, table headers, hints, badges |
 | `--rax-fs-h` | 1.125rem (18px) | Panel titles |

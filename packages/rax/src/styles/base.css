@@ -13,7 +13,7 @@
   ::selection { background: color-mix(in oklch, var(--rax-accent) 32%, transparent); }
   .rax-num { font-variant-numeric: tabular-nums; }
   :where(code):not(pre code) {
-    padding: 0.125em 4px; font-family: var(--rax-mono); font-size: max(var(--rax-fs-sm), 0.875em);
+    padding: 0.125em 4px; font-family: var(--rax-mono); font-weight: var(--rax-mono-weight); font-size: max(var(--rax-fs-sm), 0.875em);
     background: var(--rax-surface-2); border-radius: var(--rax-r-badge); overflow-wrap: anywhere;
   }
   @media (prefers-reduced-motion: reduce) {

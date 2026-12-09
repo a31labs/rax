@@ -4,5 +4,5 @@
   .rax-kv dt { color: var(--rax-ink-2); }
   .rax-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--rax-ink); }
   @media (max-width: 480px) { .rax-kv { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .rax-kv dt { margin-top: 12px; } .rax-kv__row:first-child dt { margin-top: 0; } }
-  .rax-kv__mono { font-family: var(--rax-mono); }
+  .rax-kv__mono { font-family: var(--rax-mono); font-weight: var(--rax-mono-weight); }
 }

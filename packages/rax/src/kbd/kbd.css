@@ -1,6 +1,6 @@
 @layer rax {
   .rax-kbd {
-    font-family: var(--rax-mono); font-size: var(--rax-fs-sm); padding: 1px 5px; border-radius: 4px;
+    font-family: var(--rax-mono); font-weight: var(--rax-mono-weight); font-size: var(--rax-fs-sm); padding: 1px 5px; border-radius: 4px;
     border: 1px solid var(--rax-line-strong); color: var(--rax-ink-2); background: var(--rax-surface);
   }
 }
