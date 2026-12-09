@@ -45,3 +45,8 @@
   --font-sans: var(--rax-font);
   --font-mono: var(--rax-mono);
 }
+
+/* font-mono text gets the mono weight; in base, so font-normal, font-semibold and the like still win */
+@layer base {
+  .font-mono { font-weight: var(--rax-mono-weight); }
+}

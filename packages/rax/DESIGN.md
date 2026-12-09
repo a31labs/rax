@@ -148,7 +148,7 @@ Contrast rules:
 
 ### Tailwind bridge
 
-With `@a31labs/rax/tailwind.css` imported, layout code can use `bg-surface`, `text-ink-2`, `border-line`, `rounded-panel` and the other mapped names. The bridge maps tokens only; components keep their own classes.
+With `@a31labs/rax/tailwind.css` imported, layout code can use `bg-surface`, `text-ink-2`, `border-line`, `rounded-panel` and the other mapped names. The bridge maps tokens only; components keep their own classes. `font-mono` also sets `--rax-mono-weight` (in the base layer, so a weight utility on the same element wins).
 
 ## Components
 
