@@ -7,6 +7,9 @@ import { ChartContainer, type ChartConfig, ChartLegend, ChartLegendContent, Char
 // jsdom has no layout: give every element a size and a ResizeObserver so ResponsiveContainer renders its children
 beforeAll(() => {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 600, height: 240 } as DOMRect);
+  // Recharts 3.11.3+ reads layout sizes (client*/offset*) rather than getBoundingClientRect
+  for (const [prop, value] of [["clientWidth", 600], ["clientHeight", 240], ["offsetWidth", 600], ["offsetHeight", 240]] as const)
+    vi.spyOn(HTMLElement.prototype, prop, "get").mockReturnValue(value);
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
 });
 
