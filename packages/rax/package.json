@@ -21,7 +21,9 @@
   "files": [
     "dist",
     "bin",
-    "DESIGN.md"
+    "DESIGN.md",
+    "eslint.js",
+    "eslint.d.ts"
   ],
   "bin": {
     "rax-mcp": "./bin/rax-mcp.mjs"
@@ -302,6 +304,10 @@
     "./date-picker": {
       "types": "./dist/date-picker/index.d.ts",
       "import": "./dist/date-picker/index.js"
+    },
+    "./eslint": {
+      "types": "./eslint.d.ts",
+      "import": "./eslint.js"
     },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",

@@ -84,3 +84,22 @@ test("prefers-contrast: more wins over every mode scope", () => {
   expect(body).toMatch(/--rax-ink-2:\s*var\(--rax-ink\);/);
   expect(body).toMatch(/--rax-edge:\s*var\(--rax-ink\);/);
 });
+
+// A misspelled var(--rax-*) without a fallback resolves to nothing and fails silently, so every one must be defined somewhere
+// (CSS, or an inline style in a component). var(--rax-x, fallback) is allowed: optional inputs such as --rax-h2 work that way.
+const sources = (d: string): string[] =>
+  readdirSync(join(root, d), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? sources(join(d, e.name)) : /\.(css|tsx?)$/.test(e.name) && !e.name.includes(".test.") ? [join(d, e.name)] : []);
+function undefinedVars(files: string[]) {
+  const defined = new Set(files.flatMap((s) => [...s.matchAll(/["']?(--rax-[\w-]+)["']?\s*:/g)].map((m) => m[1]!)));
+  return files.flatMap((s) => [...s.matchAll(/var\(\s*(--rax-[\w-]+)\s*\)/g)].map((m) => m[1]!)).filter((v) => !defined.has(v));
+}
+test("undefinedVars catches a missing token and accepts fallbacks and inline definitions", () => {
+  expect(undefinedVars([":root { --rax-ink: #000; }", ".a { color: var(--rax-inc); }"])).toEqual(["--rax-inc"]);
+  expect(undefinedVars([".a { color: var(--rax-h2, var(--rax-h)); }", 'style={{ "--rax-h": 1 }}'])).toEqual([]);
+});
+test("every var(--rax-*) without a fallback is defined", () => {
+  const files = sources("").map((f) => strip(readFileSync(join(root, f), "utf8")));
+  expect(files.length).toBeGreaterThan(100);
+  expect(undefinedVars(files)).toEqual([]);
+});

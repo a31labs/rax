@@ -437,6 +437,18 @@ The trigger is a button with Input's height, edge, radius and focus ring, a cale
 5. Apps with hand-written components: skip the compat file and replace local components with Rax ones page by page, starting with Button, Field and Input, then tables and overlays. Remove the old CSS as each one goes.
 6. Review each migrated page in light and dark.
 
+## ESLint preset
+
+`@a31labs/rax/eslint` is a flat-config preset that checks these rules in app code. Spread it into your config:
+
+```js
+import rax from "@a31labs/rax/eslint";
+
+export default [...rax /* , your own configs */];
+```
+
+Errors: hex colours and colour functions (`rgb()`, `hsl()`, `oklch()`, ...) in strings, Tailwind palette classes (`bg-white`, `text-zinc-900`), and importing a Base UI primitive Rax already wraps (`@base-ui/react/dialog`, `select`, `tabs`, ...). Warnings: a raw `<button>` (use Button or IconButton) and the `dark:` variant (roles switch with the mode; keep `dark:` for non-colour swaps such as a logo). A value that is data rather than styling, such as a ColorInput value, takes an `eslint-disable-next-line no-restricted-syntax` comment.
+
 ## AI assistants and MCP
 
 The package ships an MCP server, `rax-mcp`, so coding agents can look components up instead of guessing. It reads the `DESIGN.md` of the installed version, runs locally over stdio and needs no network. Tools: `list_components`, `get_component` (import line, rules and docs link for one component), `search_components`, `get_design_rules` (the whole file or one section, e.g. "Setup").
