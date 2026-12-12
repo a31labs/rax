@@ -45,6 +45,7 @@ const BreadcrumbsPage = lazyPage(() => import("./pages/breadcrumbs"), "Breadcrum
 const ButtonPage = lazyPage(() => import("./pages/button"), "ButtonPage");
 const CheckboxPage = lazyPage(() => import("./pages/checkbox"), "CheckboxPage");
 const ConfirmDialogPage = lazyPage(() => import("./pages/confirm-dialog"), "ConfirmDialogPage");
+const CopyButtonPage = lazyPage(() => import("./pages/copy-button"), "CopyButtonPage");
 const CopyFieldPage = lazyPage(() => import("./pages/copy-field"), "CopyFieldPage");
 const DataTablePage = lazyPage(() => import("./pages/data-table"), "DataTablePage");
 const DialogPage = lazyPage(() => import("./pages/dialog"), "DialogPage");
@@ -107,6 +108,7 @@ export const pages: DocPage[] = [
   c("all", "All components", "Overview", "Every component with a live preview, by group.", CatalogPage),
   c("button", "Button", "Actions", "Starts an action. One primary per view region.", ButtonPage),
   c("icon-button", "Icon button", "Actions", "A button with only an icon, for universally known actions. The label is required.", IconButtonPage),
+  c("copy-button", "Copy button", "Actions", "An inline button that copies a value and confirms with a check.", CopyButtonPage),
   c("field", "Field", "Forms", "Label on top, control, hint below. Validates on blur, then live.", FieldPage),
   c("input", "Input", "Forms", "Single-line text entry.", InputPage),
   c("textarea", "Textarea", "Forms", "Multi-line text entry.", TextareaPage),

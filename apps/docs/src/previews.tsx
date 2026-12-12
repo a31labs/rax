@@ -14,6 +14,7 @@ import { ChipGroup } from "@a31labs/rax/chip-group";
 import { CodeBlock } from "@a31labs/rax/code-block";
 import { ColorInput } from "@a31labs/rax/color-input";
 import { Combobox } from "@a31labs/rax/combobox";
+import { CopyButton } from "@a31labs/rax/copy-button";
 import { CopyField } from "@a31labs/rax/copy-field";
 import { EmptyState } from "@a31labs/rax/empty-state";
 import { Field } from "@a31labs/rax/field";
@@ -106,6 +107,7 @@ const PREVIEWS: Record<string, () => ReactNode> = {
   // Actions
   button: () => <Stack row><Button variant="primary">Save</Button><Button>Cancel</Button></Stack>,
   "icon-button": () => <Stack row><IconButton label="Edit" icon={<Pencil aria-hidden />} /><IconButton label="Copy" icon={<Copy aria-hidden />} /><IconButton variant="danger" label="Delete" icon={<Trash2 aria-hidden />} /></Stack>,
+  "copy-button": () => <Stack row><CopyButton value="https://1hop.link/launch" /><CopyButton value="https://1hop.link/launch" label="Copy link" /></Stack>,
   "theme-toggle": () => (
     <Stack row>
       <SegmentedControl label="Theme" value="light" onValueChange={noop} items={[

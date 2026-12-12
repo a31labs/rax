@@ -3,7 +3,12 @@
     display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--rax-r-ctl); font-size: var(--rax-fs); color: var(--rax-ink);
     --tone-ink: var(--rax-info-ink); background: var(--rax-info-soft); border: 1px solid color-mix(in oklab, var(--rax-info) 30%, transparent);
   }
+  .rax-alert__content { flex: 1; min-width: 0; }
   .rax-alert__title { display: block; font-weight: 600; }
+  /* the action wraps under the text once the text would get narrower than 16rem */
+  .rax-alert__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .rax-alert__text { flex: 1 1 16rem; min-width: 0; }
+  .rax-alert__action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .rax-alert__glyph { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--tone-ink); }
   .rax-alert--ok { --tone-ink: var(--rax-ok-ink); background: var(--rax-ok-soft); border-color: color-mix(in oklab, var(--rax-ok) 30%, transparent); }
   .rax-alert--warn { --tone-ink: var(--rax-warn-ink); background: var(--rax-warn-soft); border-color: color-mix(in oklab, var(--rax-warn) 30%, transparent); }

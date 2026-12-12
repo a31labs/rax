@@ -393,3 +393,18 @@ test("manual onLoadMore shows a Load more button instead of the pager", async ()
   rerender(<DataTable {...props} manual={{ ...manual, hasMore: false }} />);
   expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
 });
+
+test("manual load-more without sort or total: headers are not sortable and the footer counts loaded rows", () => {
+  render(<DataTable label="Links" rows={rows} columns={cols} getRowId={(r) => r.id} manual={{ onLoadMore: vi.fn(), hasMore: true }} />);
+  expect(screen.queryByRole("button", { name: /p95|Service/ })).toBeNull();
+  expect(screen.getByRole("columnheader", { name: "p95" })).not.toHaveAttribute("aria-sort");
+  expect(screen.getByText("3 links")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Load more" })).toBeInTheDocument();
+});
+
+test("manual sort without onSortChange shows the server's order but cannot be changed", () => {
+  render(<DataTable label="Links" rows={rows} columns={cols} getRowId={(r) => r.id} manual={{ sort: { id: "p95", desc: true }, onLoadMore: vi.fn(), hasMore: false, total: 3 }} />);
+  expect(screen.getByRole("columnheader", { name: "p95" })).toHaveAttribute("aria-sort", "descending");
+  expect(screen.queryByRole("button", { name: /p95/ })).toBeNull();
+  expect(screen.getByText("3 of 3 links")).toBeInTheDocument();
+});

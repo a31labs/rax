@@ -1,0 +1,6 @@
+@layer rax {
+  .rax-copy-btn--copied svg { color: var(--rax-ok-ink); }
+  .rax-copy-btn--failed svg { color: var(--rax-danger-ink); }
+  /* the off-screen textarea of the fallback copy; 16px so iOS does not zoom on focus */
+  .rax-copy-btn__buffer { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; font-size: 1rem; }
+}

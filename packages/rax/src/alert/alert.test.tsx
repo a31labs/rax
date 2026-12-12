@@ -15,3 +15,11 @@ test("callers can override the role", () => {
   expect(screen.queryByRole("alert")).toBeNull();
   expect(screen.getByText("Inline note").closest(".rax-alert")).toHaveAttribute("role", "none");
 });
+test("action renders after the text, inside the alert, with the title above", () => {
+  render(<Alert tone="danger" title="Load failed" action={<button>Retry</button>}>Network error</Alert>);
+  const alert = screen.getByRole("alert");
+  const retry = screen.getByRole("button", { name: "Retry" });
+  expect(alert).toContainElement(retry);
+  expect(alert).toHaveTextContent("Load failedNetwork errorRetry");
+  expect(retry.parentElement).toHaveClass("rax-alert__action");
+});

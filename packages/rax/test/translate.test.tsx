@@ -48,6 +48,7 @@ const cases: [string, ReactElement, ReactElement][] = [
   ["Badge changing tone", <Badge>Open</Badge>, <Badge tone="ok">Done</Badge>],
   ["Badge leaving a status tone", <Badge tone="warn">Late</Badge>, <Badge>Closed</Badge>],
   ["Alert gaining a title", <Alert>Saved</Alert>, <Alert title="Heads up">Saved</Alert>],
+  ["Alert with an action gaining a title", <Alert action={<Button>Retry</Button>}>Failed</Alert>, <Alert title="Sync" action={<Button>Retry</Button>}>Failed twice</Alert>],
   ["Steps moving on", <Steps items={[{ label: "Account", status: "current" }]} />, <Steps items={[{ label: "Account", status: "done" }]} />],
   ["Stat with a new figure", <Stat label="Errors" value="12" hint="today" />, <Stat label="Errors" value="13" hint="today" />],
   ["BarList with new values", <BarList items={[{ label: "api", value: 3 }]} showShare />, <BarList items={[{ label: "api", value: 4 }]} showShare />],

@@ -26,6 +26,7 @@ export { Popover, type PopoverProps } from "./popover";
 export { Menu, type MenuProps } from "./menu";
 export { Tooltip, type TooltipProps } from "./tooltip";
 export { ToastProvider, useToast, type ToastInput } from "./toast";
+export { CopyButton, type CopyButtonProps } from "./copy-button";
 export { CopyField, type CopyFieldProps } from "./copy-field";
 export { SearchInput, type SearchInputProps } from "./search-input";
 export { Combobox, type ComboboxItem, type ComboboxProps } from "./combobox";
