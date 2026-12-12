@@ -42,7 +42,7 @@ export function BarList({ items, format = (n) => n.toLocaleString(), showShare, 
                 {item.description != null && <>{" "}<span className="rax-barlist__desc">{item.description}</span></>}
               </span>{" "}
               <span className="rax-barlist__value">
-                {format(item.value)}{showShare && " "}
+                <span>{format(item.value)}</span>{showShare && " "}
                 {showShare && <span className="rax-barlist__share">{sum > 0 ? Math.round((item.value / sum) * 100) : 0}%</span>}
               </span>
             </>

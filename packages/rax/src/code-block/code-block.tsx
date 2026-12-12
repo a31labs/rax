@@ -31,7 +31,7 @@ export function CodeBlock({ code, title, language, wrap, className, ...rest }: C
     <div {...rest} data-language={language} className={cx("rax-code", wrap && "rax-code--wrap", className)}>
       {title != null && <div className="rax-code__head"><span className="rax-code__title">{title}</span>{button}</div>}
       {title == null && button}
-      <pre className="rax-code__pre" tabIndex={0}><code ref={codeRef}>{code}</code></pre>
+      <pre className="rax-code__pre" tabIndex={0} translate="no"><code ref={codeRef}>{code}</code></pre>
     </div>
   );
 }

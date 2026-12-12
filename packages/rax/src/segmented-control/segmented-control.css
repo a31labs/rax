@@ -15,4 +15,6 @@
   .rax-seg__item[data-disabled] { opacity: 0.55; cursor: not-allowed; }
 
   @media (prefers-reduced-motion: reduce) { .rax-seg__item { transition: none; } }
+  /* adjust none: otherwise the browser paints a Canvas backplate behind the label and HighlightText disappears on it */
+  @media (forced-colors: active) { .rax-seg__item[data-pressed] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 }

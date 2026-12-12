@@ -371,7 +371,7 @@ export function DataTable<Row extends RowData>({
       {ready && rows.length > 0 && (
         <div className="rax-table-foot">
           <span className="rax-table-foot__counts">
-            <span>{visible.length} of {manual ? manual.total : rows.length} {label.toLowerCase()}</span>
+            <span>{`${visible.length} of ${manual ? manual.total : rows.length} ${label.toLowerCase()}`}</span>
             {selectedCount > 0 && <span>{hidden > 0 ? `${selectedCount} selected, ${hidden} hidden by filter` : `${selectedCount} selected`}</span>}
           </span>
           {manual && "onLoadMore" in manual

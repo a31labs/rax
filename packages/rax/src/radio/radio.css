@@ -2,4 +2,6 @@
   .rax-check__box--radio { border-radius: 50%; }
   .rax-check__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rax-accent-ink); }
   .rax-radio-group { display: grid; gap: 10px; }
+  /* forced colours drop the accent fill, so the dot needs a system colour to stay visible */
+  @media (forced-colors: active) { .rax-check__dot { background: CanvasText; } }
 }

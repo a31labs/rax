@@ -9,7 +9,7 @@ export function KeyValueList({ items, className, ...rest }: KeyValueListProps) {
       {items.map((it, i) => (
         <div key={items.filter((o) => o.key === it.key).length > 1 ? `${it.key}-${i}` : it.key} className="rax-kv__row">
           <dt>{it.key}</dt>
-          <dd className={it.mono ? "rax-kv__mono" : undefined}>{it.value}</dd>
+          <dd className={it.mono ? "rax-kv__mono" : undefined} translate={it.mono ? "no" : undefined}>{it.value}</dd>
         </div>
       ))}
     </dl>

@@ -15,4 +15,9 @@
   }
   .rax-switch__track[data-checked] .rax-switch__thumb { transform: translateX(14px); background: var(--rax-accent-ink); }
   @media (prefers-reduced-motion: reduce) { .rax-switch__track, .rax-switch__thumb { transition: none; } }
+  @media (forced-colors: active) {
+    .rax-switch__thumb { background: CanvasText; }
+    .rax-switch__track[data-checked] { background: Highlight; }
+    .rax-switch__track[data-checked] .rax-switch__thumb { background: HighlightText; }
+  }
 }

@@ -3,6 +3,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Check, X } from "lucide-react";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { cx } from "../lib/cx";
+import { ownText } from "../lib/own-text";
 
 export type ChipGroupProps<T extends string> = {
   value: T[]; onValueChange: (v: T[]) => void;
@@ -26,7 +27,7 @@ export function ChipGroup<T extends string>({ value, onValueChange, items, label
         return (
           <Toggle key={i.value} value={i.value} className="rax-chip">
             {pos >= 0 && (ordered ? <span className="rax-chip__order">{pos + 1}</span> : <Check aria-hidden className="rax-chip__check" />)}
-            {i.label}
+            {ownText(i.label)}
             {i.count !== undefined && <span className="rax-chip__count">{i.count}</span>}
           </Toggle>
         );

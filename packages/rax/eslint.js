@@ -2,15 +2,21 @@
  * ESLint flat-config preset for apps built with @a31labs/rax: enforces the DESIGN.md rules in app code.
  * Usage: `import rax from "@a31labs/rax/eslint"`, then spread `...rax` into your config array.
  */
-const HEX = "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\\b";
+// A hex with a letter in it is a colour wherever it stands, except as a URL fragment ("/docs#feed"). Digits alone
+// ("#123") are a colour only as the whole string or in brackets (bg-[#111]): in running text they are ticket and
+// order numbers. ponytail: this misses "1px solid #333"; widen it if digit-only colours in longer strings slip through.
+const HEX =
+  "(?<![\\w\\x2f])#(?=\\d*[a-fA-F])(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\\b|(?:^|\\[)#(?:\\d{8}|\\d{6}|\\d{3,4})(?:$|\\])";
+// "#add" and "#feed" are also anchors and ids
+const NOT_ANCHOR = ":not(JSXAttribute[name.name=/^(href|to|id|htmlFor)$/] > Literal)";
 const COLOUR_FN = "\\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\\(";
 const PALETTE =
   "\\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|divide|placeholder|shadow|decoration|accent|caret)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)\\b";
 const DARK = /(?:^|[\s"'`{])dark:[\w[-]/;
 
 // Matches string literals and template chunks against the raw value.
-const str = (re, message) =>
-  ["Literal[value=/" + re + "/]", "TemplateElement[value.raw=/" + re + "/]"].map((selector) => ({ selector, message }));
+const str = (re, message, not = "") =>
+  ["Literal[value=/" + re + "/]" + not, "TemplateElement[value.raw=/" + re + "/]"].map((selector) => ({ selector, message }));
 
 // Base UI primitive -> the Rax subpath that wraps it.
 const WRAPPED = {
@@ -51,7 +57,7 @@ export default [
     rules: {
       "no-restricted-syntax": [
         "error",
-        ...str(HEX, "Hard-coded hex colour: use a Rax role (bg-surface, text-ink-2, var(--rax-accent), ...)."),
+        ...str(HEX, "Hard-coded hex colour: use a Rax role (bg-surface, text-ink-2, var(--rax-accent), ...).", NOT_ANCHOR),
         ...str(COLOUR_FN, "Hard-coded colour function: use a Rax role (var(--rax-*) or a Tailwind bridge utility)."),
         ...str(PALETTE, "Tailwind palette class: use a Rax role utility (bg-surface, text-ink-2, border-line, text-danger-ink, ...)."),
       ],

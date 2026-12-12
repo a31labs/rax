@@ -118,12 +118,12 @@ All custom properties are prefixed `--rax-`; all classes `rax-`. No colour or fo
 
 | Role | Light | Dark |
 |---|---|---|
-| `--rax-bg` | oklch(0.968 0.005 h) | oklch(0 0 0) |
+| `--rax-bg` | oklch(0.985 0.003 h) | oklch(0 0 0) |
 | `--rax-surface` | oklch(1 0 0) | oklch(0.10 0.004 h) |
-| `--rax-surface-2` | oklch(0.958 0.006 h) | oklch(0.155 0.006 h) |
-| `--rax-surface-3` | oklch(0.925 0.008 h) | oklch(0.20 0.008 h) |
-| `--rax-line` | oklch(0.885 0.008 h) | oklch(0.25 0.008 h) |
-| `--rax-line-strong` | oklch(0.80 0.01 h) | oklch(0.34 0.01 h) |
+| `--rax-surface-2` | oklch(0.968 0.005 h) | oklch(0.155 0.006 h) |
+| `--rax-surface-3` | oklch(0.94 0.007 h) | oklch(0.20 0.008 h) |
+| `--rax-line` | oklch(0.915 0.006 h) | oklch(0.25 0.008 h) |
+| `--rax-line-strong` | oklch(0.85 0.008 h) | oklch(0.34 0.01 h) |
 | `--rax-edge` | oklch(0.60 0.014 h) | oklch(0.55 0.012 h) |
 | `--rax-ink` | oklch(0.19 0.02 h) | oklch(0.97 0.004 h) |
 | `--rax-ink-2` | oklch(0.40 0.016 h) | oklch(0.80 0.01 h) |
@@ -182,7 +182,7 @@ Native textarea props, styled like Input.
 #### Select, `@a31labs/rax/select`
 Props: `value`, `onValueChange`, `items` (`{ value, label, disabled }`), `placeholder`, `disabled`, `readOnly`, `name`, `required`, `form`, `container`, `action` (`{ label, icon?, onSelect }`: a last row below a separator, with the icon in front, that runs `onSelect` (e.g. opens a dialog to "Add new group") instead of choosing a value; keyboard-reachable like the items). An item with value `""` ("Any") is selectable and shown as the value, not as the placeholder. A long value is cut with an ellipsis. `ref`, `id`, `onBlur`, `aria-*` and other native button props go to the trigger, so it works inside Field and with `useBlurValidation`; with `name` the value posts in a native form through a hidden input. Same shape as Input; the popup is a floating layer and opens above dialogs.
 
-`MultiSelect` (same subpath) takes the same props with `value: T[]` and `onValueChange(v: T[])`: the popup stays open while items toggle, every chosen item shows a check, and the trigger lists the chosen labels comma-separated, cut with an ellipsis (the placeholder when none). For filters over a short fixed list ("Open and Acknowledged"); use Combobox `multiple` once people need to search.
+`MultiSelect` (same subpath) takes the same props, except `action`, with `value: T[]` and `onValueChange(v: T[])`: the popup stays open while items toggle, every chosen item shows a check, and the trigger lists the chosen labels comma-separated, cut with an ellipsis (the placeholder when none). For filters over a short fixed list ("Open and Acknowledged"); use Combobox `multiple` once people need to search.
 
 #### Checkbox, Radio, `@a31labs/rax/checkbox` and `@a31labs/rax/radio`
 Props: `label` plus the Base UI root props; Radio comes with `RadioGroup`. 18px, `edge` outline, accent fill when checked, the label is part of the hit area. Like native inputs they follow a disabled ancestor `<fieldset>` (except inside its first legend); so do Switch, TileGroup and FileDrop.
@@ -239,7 +239,7 @@ Props: `value`, `onValueChange`, `loading`, plus native input props. `className`
 Props: `items` (`{ value, label, keywords }`), `value` and `onValueChange` (a string, or `string[]` with `multiple`), `placeholder`, `onQueryChange`, `onCreate`, `emptyText`, `disabled`, `name`, `container`. `ref`, `id` and `aria-*` go to the input, so it works inside Field; with `name` the value posts through a hidden input. Same shape as Input with a chevron trigger. In `multiple` mode the selection shows as surface-3 chips inside the box, each with a "Remove <label>" button. The popup is a floating layer that looks like Select's. Filtering matches label, value and keywords, ignoring case. With `onQueryChange` the app filters (async search) and the component does not. `onCreate` adds a final "Create “query”" option when no label matches exactly. Use Select for short fixed lists and Combobox once people need to search.
 
 #### TagInput, `@a31labs/rax/tag-input`
-Props: `value` (`string[]`), `onValueChange`, `max`, `validate`, `placeholder`, `suggestions` (native datalist), `mono`, plus native input props (they go to the text input, so it works inside Field). Looks like Input: `edge` outline, focus ring on the whole box, wraps onto more lines. Chips are surface-3 with a 24px "Remove <tag>" button. Enter or comma adds a tag, Backspace in an empty field removes the last one, and leaving the field adds the pending text. Tags are trimmed; blanks and duplicates (ignoring case) are rejected. A `validate` or `max` error shows inline in danger-ink with the danger glyph, sets `aria-invalid`, and keeps the text so the user can fix it.
+Props: `value` (`string[]`), `onValueChange`, `max`, `validate`, `placeholder`, `suggestions` (native datalist), `mono`, plus native input props (they go to the text input, so it works inside Field). Looks like Input: `edge` outline, focus ring on the whole box, wraps onto more lines. Chips are surface-3 with a 24px "Remove <tag>" button. Enter or comma adds a tag, Backspace in an empty field removes the last one, and leaving the field adds the pending text. Tags are trimmed; blanks and duplicates (ignoring case) are rejected. A `validate` or `max` error shows inline in danger-ink with the danger glyph, sets `aria-invalid`, and keeps the text so the user can fix it. With `name` every tag posts as its own field of that name (`formData.getAll(name)`); `required` is met by one tag. Removing a tag moves focus to the text field.
 
 #### ColorInput, `@a31labs/rax/color-input`
 Props: `value` (`#rrggbb`), `onValueChange`, `allowEmpty`, plus native input props for the hex field (use `aria-label` or Field). A native colour swatch labelled "Pick colour" sits beside a mono hex Input, and the two stay in sync. Typing `#rgb` or `#rrggbb` emits lowercase `#rrggbb`; partial text waits, and invalid text reverts on blur. An empty value is allowed only with `allowEmpty`.
@@ -271,7 +271,7 @@ Props: `data` (numbers), `width` (default 96), `height` (default 24), `label` (r
 Props: `items` (`{ key, tone, label }`, oldest first; `tone` `ok` | `warn` | `danger` | `info` | `idle`), `label` (required: the row's text summary, e.g. "API: last 50 checks, 2 down, 1 degraded"), `slots` (keeps the newest N and pads on the left with faded empty segments, so rows line up), `height` (default 24), `onSelect` (each segment becomes a button named by its label). A row of equal segments with a 2px gap and 2px radius, one per check, run or day: uptime and heartbeat bars, CI runs, SLA days. Each segment shows its `label` as a tooltip. Without `onSelect` the row is `role="img"` with the summary; colour is never the only carrier, so the summary names the counts of the bad states.
 
 #### RelativeTime, `@a31labs/rax/relative-time`
-Props: `date` (Date, ISO string or ms), `locale`, `now` (fixes the reference time, for tests). Renders `<time dateTime={ISO}>` with "5 minutes ago" or "in 2 days" (`Intl.RelativeTimeFormat`, `numeric: "auto"`) and the absolute date (dateStyle medium, timeStyle short) as `title`. The server and first render show the absolute date, so hydration matches; the relative text replaces it after mount. Dates under an hour away update every 30s.
+Props: `date` (Date, ISO string or ms), `locale`, `now` (fixes the reference time, for tests). Renders `<time dateTime={ISO}>` with "5 minutes ago" or "in 2 days" (`Intl.RelativeTimeFormat`, `numeric: "auto"`) and the absolute date (dateStyle medium, timeStyle short) as `title`. The server and the hydrating render show a UTC stamp (`2026-01-10 11:59 UTC`), the same in every time zone, so hydration matches; the relative text and the localised `title` replace it after mount. Dates under an hour away update every 30s.
 
 #### CodeBlock, `@a31labs/rax/code-block`
 Props: `code`, `title` (header bar, e.g. a filename or "JSON"), `language` (sets `data-language` only, no highlighting), `wrap` (pre-wrap). A `<pre><code>` in the mono font on surface-2 with a `line` border and radius 10px. It scrolls horizontally and is focusable so keyboard users can scroll it. Copy sits in the head, or top-right without a title, and shows "Copied" for 2s; when the clipboard is blocked it selects the code. The Copy click does not propagate, so it works inside clickable rows.
@@ -327,7 +327,7 @@ Props: `title`, `description` (text or inline content such as `<code>`), `action
 Props: `query`, `onQueryChange`, `placeholder`, `searchLabel` (the input's accessible name, default `placeholder`), `loading` (SearchInput's spinner), `inputRef` (the search input), children (selects, a SegmentedControl). One row above a table, wrapping on small screens.
 
 #### Pagination, `@a31labs/rax/pagination`
-Props: `page` (0-based, like DataTable's `manual.page`; the label shows "Page 1 of 3" for page 0), `pageCount`, `onPageChange` (called with the 0-based target page). Used by DataTable's footer; usable on its own.
+Props: `page` (0-based, like DataTable's `manual.page`; the label shows "Page 1 of 3" for page 0), `pageCount`, `onPageChange` (called with the 0-based target page). At the first and last page Previous and Next are `aria-disabled`, not `disabled`, so they keep keyboard focus. Used by DataTable's footer; usable on its own.
 
 #### DataTable, `@a31labs/rax/data-table`
 The only component that depends on `@tanstack/react-table` (v9); it is reachable only through this subpath.
@@ -424,6 +424,7 @@ The trigger is a button with Input's height, edge, radius and focus ring, a cale
 - Targets are at least 24px; default controls 40px; 44px on coarse pointers.
 - Layout reflows down to 320px width without two-way scrolling.
 - Decorative SVGs carry `aria-hidden`.
+- Page translation: Kbd, CodeBlock, Avatar, mono KeyValueList values and TagInput chips carry `translate="no"`; put it on your own ids, hashes and addresses too. Text that changes at runtime needs an element of its own (`<span>{count}</span>`, not `{count} items` beside an icon), or a translated page shows the old text or throws.
 - Validate on blur, then live while the user fixes the value.
 - Dialogs only for irreversible or blocking decisions; everything else is inline or a toast.
 - One primary button per view region.
@@ -447,7 +448,7 @@ import rax from "@a31labs/rax/eslint";
 export default [...rax /* , your own configs */];
 ```
 
-Errors: hex colours and colour functions (`rgb()`, `hsl()`, `oklch()`, ...) in strings, Tailwind palette classes (`bg-white`, `text-zinc-900`), and importing a Base UI primitive Rax already wraps (`@base-ui/react/dialog`, `select`, `tabs`, ...). Warnings: a raw `<button>` (use Button or IconButton) and the `dark:` variant (roles switch with the mode; keep `dark:` for non-colour swaps such as a logo). A value that is data rather than styling, such as a ColorInput value, takes an `eslint-disable-next-line no-restricted-syntax` comment.
+Errors: hex colours (not `#123` in running text, which reads as a ticket number, nor `href="#add"`) and colour functions (`rgb()`, `hsl()`, `oklch()`, ...) in strings, Tailwind palette classes (`bg-white`, `text-zinc-900`), and importing a Base UI primitive Rax already wraps (`@base-ui/react/dialog`, `select`, `tabs`, ...). Warnings: a raw `<button>` (use Button or IconButton) and the `dark:` variant (roles switch with the mode; keep `dark:` for non-colour swaps such as a logo). A value that is data rather than styling, such as a ColorInput value, takes an `eslint-disable-next-line no-restricted-syntax` comment.
 
 ## AI assistants and MCP
 

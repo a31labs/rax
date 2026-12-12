@@ -25,7 +25,8 @@ export function SearchInput({ value, onValueChange, loading, className, ref, onK
         onChange={(e) => onValueChange(e.target.value)}
         onKeyDown={(e) => {
           onKeyDown?.(e);
-          if (e.key === "Escape" && value) { e.preventDefault(); e.stopPropagation(); onValueChange(""); }
+          // not while read-only or disabled, and not the Escape that cancels an IME composition
+          if (e.key === "Escape" && value && !rest.readOnly && !rest.disabled && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); onValueChange(""); }
         }} />
       {value && !rest.disabled && !rest.readOnly && (
         <IconButton variant="ghost" size="sm" label="Clear search" icon={<X aria-hidden />} className="rax-search__clear"

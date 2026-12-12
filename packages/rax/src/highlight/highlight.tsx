@@ -16,7 +16,7 @@ export function Highlight({ query, children, className, ...rest }: HighlightProp
   const parts = terms.length ? children.split(new RegExp(`(${terms.map(escape).join("|")})`, "gi")) : [children];
   return (
     <span {...rest} className={cx("rax-highlight", className)}>
-      {parts.map((p, i) => (i % 2 ? <mark key={i} className="rax-highlight__mark">{p}</mark> : p))}
+      {parts.map((p, i) => (i % 2 ? <mark key={i} className="rax-highlight__mark">{p}</mark> : <span key={i}>{p}</span>))}
     </span>
   );
 }

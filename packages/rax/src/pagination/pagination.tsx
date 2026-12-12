@@ -8,9 +8,10 @@ export type PaginationProps = { page: number; pageCount: number; onPageChange: (
 export function Pagination({ page, pageCount, onPageChange, className, ...rest }: PaginationProps) {
   return (
     <nav aria-label="Pagination" {...rest} className={cx("rax-pagination", className)}>
-      <Button size="sm" disabled={page <= 0} onClick={() => onPageChange(page - 1)}>Previous</Button>
-      <span className="rax-pagination__status">Page {page + 1} of {Math.max(pageCount, 1)}</span>
-      <Button size="sm" disabled={page >= pageCount - 1} onClick={() => onPageChange(page + 1)}>Next</Button>
+      {/* aria-disabled, not disabled: a button that disables itself under the keyboard would drop focus to the page */}
+      <Button size="sm" aria-disabled={page <= 0 || undefined} onClick={() => onPageChange(page - 1)}>Previous</Button>
+      <span className="rax-pagination__status">{`Page ${page + 1} of ${Math.max(pageCount, 1)}`}</span>
+      <Button size="sm" aria-disabled={page >= pageCount - 1 || undefined} onClick={() => onPageChange(page + 1)}>Next</Button>
     </nav>
   );
 }

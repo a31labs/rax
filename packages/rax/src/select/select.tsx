@@ -60,7 +60,7 @@ export function Select<T extends string>({ value, onValueChange, items, placehol
 }
 
 /** Like Select, but `value` is a list and the popup stays open while items are toggled. The trigger lists the chosen labels, cut with an ellipsis. */
-export type MultiSelectProps<T extends string> = Omit<SelectProps<T>, "value" | "onValueChange"> & {
+export type MultiSelectProps<T extends string> = Omit<SelectProps<T>, "value" | "onValueChange" | "action"> & {
   value: T[];
   onValueChange: (v: T[]) => void;
 };

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
+import { ownText } from "../lib/own-text";
 import { useLinkRender } from "../link";
 
 /** `separate` sets each stat apart as its own card instead of cells in one panel. */
@@ -30,7 +31,7 @@ export function Stat({ label, value, hint, icon, iconTone = "accent", tone, size
   const renderLink = renderLinkProp ?? contextLink;
   // The link reads "Open errors: 12" rather than just "12"; a rich value keeps its own text.
   const name = typeof value === "string" || typeof value === "number" ? `${label}: ${value}` : undefined;
-  const shown = href != null ? renderLink({ href, className: "rax-stat__link", "aria-label": name, children: value }) : value;
+  const shown = href != null ? renderLink({ href, className: "rax-stat__link", "aria-label": name, children: value }) : ownText(value);
   return (
     <div {...rest} className={cx("rax-stat", icon != null && "rax-stat--icon", href != null && "rax-stat--linked", size === "lg" && "rax-stat--lg", tone && `rax-stat--${tone}`, className)}>
       <div className="rax-stat__label">{label}</div>

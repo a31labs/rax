@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { ROLE_NAMES } from "./tokens-parse";
+import { parseBlocks, ROLE_NAMES } from "./tokens-parse";
 
 const root = new URL("../src", import.meta.url).pathname;
 const walk = (d: string): string[] =>
@@ -42,6 +42,25 @@ test("no literal colours or font families outside tokens.css", () => {
   for (const f of cssFilesExcept(["tokens.css"]))
     expect(literals(f, new RegExp(`(oklch|rgb|hsl)\\(|#[0-9a-f]{3,8}\\b|${FONT_LITERAL.source}`, "i")), f).toEqual([]);
 });
+// a stylesheet missing from styles.css ships its component unstyled, without any error
+test("styles.css imports every stylesheet", () => {
+  const imported = [...read("styles.css").matchAll(/@import "\.\.?\/([^"]+)"/g)].map((m) => m[1]);
+  for (const f of cssFilesExcept(["styles.css", "tailwind.css", "compat/shadcn.css"])) expect(imported, f).toContain(f.replace(/^styles\//, ""));
+});
+
+// DESIGN.md ships in the package and is what rax-mcp serves, so its colour tables must not drift from the tokens
+test("DESIGN.md colour tables match tokens.css", () => {
+  const design = readFileSync(new URL("../DESIGN.md", import.meta.url), "utf8");
+  const { light, dark } = parseBlocks();
+  const norm = (v: string) => v.replace(/var\(--rax-(\w+)\)/g, "$1").replace(/\d*\.?\d+/g, (n) => String(Number(n)));
+  const rows = [
+    ...[...design.matchAll(/^\| `(--rax-[\w-]+)` \| (oklch\(.+?\)) \| (oklch\(.+?\)) \|$/gm)].map((m) => [m[1]!, m[2]!, m[3]!] as const),
+    ...[...design.matchAll(/^\| (\d) \| (oklch\(.+?\)) \| (oklch\(.+?\)) \|$/gm)].map((m) => [`--rax-chart-${m[1]}`, m[2]!, m[3]!] as const),
+  ];
+  expect(rows.length).toBeGreaterThanOrEqual(17);
+  for (const [name, l, d] of rows) expect([name, norm(l), norm(d)]).toEqual([name, norm(light[name]!), norm(dark[name]!)]);
+});
+
 test("no transition: all", () => { for (const f of allCss()) expect(read(f)).not.toMatch(/transition:\s*all/); });
 test("tailwind bridge covers every role", () => {
   for (const role of ROLE_NAMES) expect(read("tailwind.css")).toContain(`var(--rax-${role})`);

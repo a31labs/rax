@@ -128,7 +128,7 @@ const send = (msg) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...m
 // null prototype, so method and tool names like "toString" or "constructor" never hit Object.prototype
 const handlers = Object.assign(Object.create(null), {
   initialize: (p) => ({
-    protocolVersion: PROTOCOLS.includes(p?.protocolVersion) ? p.protocolVersion : "2025-06-18",
+    protocolVersion: PROTOCOLS.includes(p?.protocolVersion) ? p.protocolVersion : PROTOCOLS.at(-1), // unknown version: answer with the latest this server speaks
     capabilities: { tools: {} },
     serverInfo: { name: "rax", version },
     instructions: "Rax (@a31labs/rax) design system. Call list_components or search_components to find a component, get_component before using it, get_design_rules for setup and theming.",

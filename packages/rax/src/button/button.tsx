@@ -29,7 +29,9 @@ export function Button({ variant = "secondary", tone = "accent", size = "default
       onClick={guard}
       className={cx("rax-btn", `rax-btn--${variant}`, tone !== "accent" && `rax-btn--tone-${tone}`, size === "sm" && "rax-btn--sm", loading && "rax-btn--loading", className)}
     >
-      {loading ? <><span id={labelId} className="rax-btn__label">{children}</span><Spinner className="rax-btn__spinner" /></> : children}
+      {/* always wrapped: swapping bare children for a wrapper when loading starts breaks on a translated page (see lib/own-text) */}
+      <span id={labelId} className="rax-btn__label">{children}</span>
+      {loading && <Spinner className="rax-btn__spinner" />}
     </button>
   );
 }

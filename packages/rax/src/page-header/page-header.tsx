@@ -10,7 +10,7 @@ export function PageHeader({ title, icon, breadcrumbs, renderLink, description, 
     <header {...rest} className={cx("rax-page-head", className)}>
       {breadcrumbs && <Breadcrumbs items={breadcrumbs} renderLink={renderLink} />}
       <div className="rax-page-head__row">
-        <H className="rax-page-head__title">{icon != null && <span className="rax-page-head__icon" aria-hidden>{icon}</span>}{title}</H>
+        <H className="rax-page-head__title">{icon != null && <span className="rax-page-head__icon" aria-hidden>{icon}</span>}<span>{title}</span></H>
         {actions && <div className="rax-page-head__actions">{actions}</div>}
       </div>
       {description != null && <p className="rax-page-head__desc">{description}</p>}

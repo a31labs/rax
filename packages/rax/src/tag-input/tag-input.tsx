@@ -13,7 +13,7 @@ export type TagInputProps = {
   mono?: boolean;
 } & Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "list" | "max">;
 
-export function TagInput({ value, onValueChange, max, validate, suggestions, mono, className, onKeyDown, onBlur, ...rest }: TagInputProps) {
+export function TagInput({ value, onValueChange, max, validate, suggestions, mono, className, onKeyDown, onBlur, name, required, ...rest }: TagInputProps) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string>();
   const errId = useId(), listId = useId();
@@ -39,16 +39,18 @@ export function TagInput({ value, onValueChange, max, validate, suggestions, mon
     <div className={cx("rax-tags", mono && "rax-tags--mono", off && "rax-tags--off", className)}>
       <div className="rax-tags__box" onMouseDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); e.currentTarget.querySelector("input")?.focus(); } }}>
         {value.map((t) => (
-          <span key={t} className="rax-tags__chip">
+          <span key={t} className="rax-tags__chip" translate="no">
             {t}
             {!off && (
-              <button type="button" className="rax-tags__remove" aria-label={`Remove ${t}`} onClick={() => onValueChange(value.filter((x) => x !== t))}>
+              // the button is gone after the click, so focus moves to the text field instead of falling back to the page
+              <button type="button" className="rax-tags__remove" aria-label={`Remove ${t}`} onClick={(e) => { e.currentTarget.closest(".rax-tags__box")?.querySelector("input")?.focus(); onValueChange(value.filter((x) => x !== t)); }}>
                 <X aria-hidden />
               </button>
             )}
           </span>
         ))}
-        <input {...rest} value={text} list={suggestions ? listId : undefined} className="rax-tags__input"
+        {/* the text field holds only the pending text: it is required while there are no tags, and the tags post below */}
+        <input {...rest} required={required && !value.length} value={text} list={suggestions ? listId : undefined} className="rax-tags__input"
           aria-invalid={error ? true : rest["aria-invalid"]} aria-describedby={described}
           onChange={(e) => {
             const parts = e.target.value.split(",");
@@ -63,7 +65,8 @@ export function TagInput({ value, onValueChange, max, validate, suggestions, mon
           onBlur={(e) => { onBlur?.(e); if (text) setText(commit([text])); }} />
       </div>
       {suggestions && <datalist id={listId}>{suggestions.filter((s) => !value.includes(s)).map((s) => <option key={s} value={s} />)}</datalist>}
-      {error && <p id={errId} className="rax-tags__error"><StatusIcon tone="danger" />{error}</p>}
+      {name && value.map((t) => <input key={t} type="hidden" name={name} value={t} form={rest.form} />)}
+      {error && <p id={errId} className="rax-tags__error"><StatusIcon tone="danger" /><span>{error}</span></p>}
     </div>
   );
 }

@@ -43,6 +43,7 @@
 
   /* loading: label stays in flow (width unchanged) but hidden; spinner centred over it */
   .rax-btn--loading { cursor: progress; }
-  .rax-btn__label { visibility: hidden; display: inline-flex; align-items: center; gap: 6px; }
+  .rax-btn__label { display: contents; }
+  .rax-btn--loading .rax-btn__label { visibility: hidden; display: inline-flex; align-items: center; gap: 6px; }
   .rax-btn__spinner { position: absolute; inset: 0; margin: auto; }
 }

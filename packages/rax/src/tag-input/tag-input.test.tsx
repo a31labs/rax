@@ -54,3 +54,14 @@ test("works inside Field and offers suggestions via a datalist", () => {
   const list = container.querySelector(`datalist#${CSS.escape(el.getAttribute("list")!)}`);
   expect([...list!.querySelectorAll("option")].map((o) => o.value)).toEqual(["b"]);
 });
+
+test("posts the tags under `name`, and `required` is met by a tag", () => {
+  render(<form aria-label="f"><Tags name="tags" required value={["a", "b"]} /></form>);
+  const form = screen.getByRole<HTMLFormElement>("form");
+  expect(new FormData(form).getAll("tags")).toEqual(["a", "b"]);
+  expect(form.checkValidity()).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Remove a" }));
+  expect(input()).toHaveFocus(); // the removed button would otherwise drop focus to the page
+  fireEvent.click(screen.getByRole("button", { name: "Remove b" }));
+  expect(form.checkValidity()).toBe(false);
+});

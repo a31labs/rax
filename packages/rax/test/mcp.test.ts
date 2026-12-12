@@ -32,9 +32,11 @@ test("rax-mcp survives malformed input and never resolves Object.prototype names
   const input = ["null", JSON.stringify({ jsonrpc: "2.0", id: 1, method: "toString" }),
     JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "constructor" } }),
     JSON.stringify({ jsonrpc: "2.0", id: 3, result: {} }), // a client response gets no reply
-    JSON.stringify([{ jsonrpc: "2.0", id: 4, method: "ping" }])].join("\n") + "\n";
+    JSON.stringify([{ jsonrpc: "2.0", id: 4, method: "ping" }]),
+    JSON.stringify({ jsonrpc: "2.0", id: 5, method: "initialize", params: { protocolVersion: "1999-01-01" } })].join("\n") + "\n";
   const res = execFileSync("node", [bin], { input, encoding: "utf8" }).trim().split("\n").map((l) => JSON.parse(l));
-  expect(res).toHaveLength(4);
+  expect(res).toHaveLength(5);
+  expect(res[4].result.protocolVersion).toBe("2025-11-25"); // an unknown client version gets the latest one the server speaks
   expect(res[0].error.code).toBe(-32600);
   expect(res[1].error.code).toBe(-32601);
   expect(res[2].error.code).toBe(-32602);

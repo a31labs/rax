@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 import { RelativeTime } from "./relative-time";
 
@@ -33,4 +34,13 @@ test("switches to relative after mount and ticks every 30s under an hour", () =>
   expect(screen.getByText("10 seconds ago")).toBeInTheDocument();
   act(() => { vi.advanceTimersByTime(30_000); });
   expect(screen.getByText("40 seconds ago")).toBeInTheDocument();
+});
+
+test("59.6 minutes reads as an hour, not as 60 minutes", () => {
+  render(<RelativeTime date={ago(59.6 * 60_000)} now={now} locale="en" />);
+  expect(screen.getByText("1 hour ago")).toBeInTheDocument();
+});
+
+test("the server renders a UTC stamp, the same in every time zone", () => {
+  expect(renderToString(<RelativeTime date={ago(10_000)} />)).toContain("2026-01-10 11:59 UTC");
 });

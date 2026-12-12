@@ -61,7 +61,7 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
       </button>
       <input ref={input} type="file" hidden accept={accept} multiple={multiple} disabled={disabled} tabIndex={-1}
         onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
-      {error && <p id={errId} role="alert" className="rax-file-drop__error"><StatusIcon tone="danger" />{error}</p>}
+      {error && <p id={errId} role="alert" className="rax-file-drop__error"><StatusIcon tone="danger" /><span>{error}</span></p>}
       {children}
     </div>
   );

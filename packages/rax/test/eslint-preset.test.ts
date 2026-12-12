@@ -17,6 +17,15 @@ test("flags raw colours, palette classes and wrapped Base UI imports as errors",
   expect(lint(`import { Dialog } from "@base-ui/react/dialog";`)).toEqual(["error no-restricted-imports"]);
 });
 
+test("tells hex colours from ticket numbers, anchors and URL fragments", () => {
+  for (const colour of ["#fff", "#000", "#1a2b3c", "#11182780", "bg-[#111]", "border-[#e5e7eb]", "1px solid #ccc", "color: #fa0;"])
+    expect(lint(`const a = ${JSON.stringify(colour)};`), colour).toEqual(["error no-restricted-syntax"]);
+  for (const text of ["Issue #123", "Order #2048", "Ticket #100200", "Fixed in (#4242)", "/docs#feed", "#section"])
+    expect(lint(`const a = ${JSON.stringify(text)};`), text).toEqual([]);
+  expect(lint(`const a = <a href="#add" id="feed">x</a>;`)).toEqual([]);
+  expect(lint(`const a = <a title="#add">x</a>;`)).toEqual(["error no-restricted-syntax"]);
+});
+
 test("warns on raw buttons and the dark: variant", () => {
   expect(lint(`const a = <button type="button" />;`)).toEqual(["warn rax/no-raw-button"]);
   expect(lint(`const a = <img className="hidden dark:block" />;`)).toEqual(["warn rax/no-dark-variant"]);

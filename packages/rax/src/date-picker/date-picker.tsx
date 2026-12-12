@@ -1,7 +1,8 @@
 import { CalendarDays, X } from "lucide-react";
-import { type ComponentProps, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { DayPicker, type DayPickerProps, getDefaultClassNames, type Matcher } from "react-day-picker";
 import { cx } from "../lib/cx";
+import { useHydrated } from "../lib/use-hydrated";
 import { Popover } from "../popover";
 import { formatPlainDate, parsePlainDate, todayIn } from "./plain-date";
 
@@ -32,12 +33,8 @@ export type PickerLabels = { clear: string; popup: string; presets: string; time
 const LABELS: PickerLabels = { clear: "Clear date", popup: "Choose date", presets: "Presets", time: "Time", nav: "Month navigation" };
 export const pickerLabels = (own: Partial<PickerLabels>, theirs?: Partial<PickerLabels>): PickerLabels => ({ ...LABELS, ...own, ...theirs });
 
-const noop = () => () => {};
-/**
- * False on the server and during hydration, true after. Default locale and zone differ between server and browser,
- * so text formatted with them waits for this; with an explicit locale (and zone) it renders on the server.
- */
-export const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
+// the pickers wait for hydration before formatting with the default locale; with an explicit locale (and zone) they render on the server
+export { useHydrated };
 
 // the library's markup, renamed into the rax namespace; its stylesheet is never imported
 const CLASS_NAMES = Object.fromEntries(Object.entries(getDefaultClassNames()).map(([k, v]) => [k, v.replace("rdp-", "rax-cal-")]));

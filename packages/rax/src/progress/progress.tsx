@@ -13,7 +13,7 @@ export type ProgressProps = {
 // progressbar, not meter: this shows completion of a task, and Base UI gives indeterminate for free
 export function Progress({ value, max = 100, label, valueLabel, tone = "accent", className, ...rest }: ProgressProps) {
   const known = value != null && Number.isFinite(value);
-  const pct = known ? Math.min(Math.max(value / max, 0), 1) : 0;
+  const pct = known && max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
   const text = known ? valueLabel ?? `${Math.round(pct * 100)}%` : null;
   return (
     <P.Root

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../lib/cx";
+import { ownText } from "../lib/own-text";
 import { StatusIcon } from "../lib/status-icon";
 
 export type AlertProps = { tone?: "info" | "ok" | "warn" | "danger"; title?: string; children: ReactNode } & Omit<ComponentProps<"div">, "title" | "children">;
@@ -10,7 +11,7 @@ export function Alert({ tone = "info", title, className, children, ...rest }: Al
       <StatusIcon tone={tone} className="rax-alert__glyph" />
       <div>
         {title && <strong className="rax-alert__title">{title}</strong>}
-        {children}
+        {ownText(children)}
       </div>
     </div>
   );

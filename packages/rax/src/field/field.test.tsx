@@ -72,7 +72,7 @@ test("FieldGroup error styling does not reach the hints of nested Fields", () =>
 
 test("FieldError shows the danger glyph and renders nothing without a message", () => {
   const { container, rerender } = render(<FieldError id="e">Enter a target</FieldError>);
-  const p = screen.getByText("Enter a target");
+  const p = screen.getByText("Enter a target").closest("p")!; // the text has a span of its own, see lib/own-text
   expect(p).toHaveAttribute("id", "e");
   expect(p.querySelector(".rax-status-icon")).not.toBeNull();
   rerender(<FieldError>{undefined}</FieldError>);
