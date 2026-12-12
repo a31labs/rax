@@ -17,7 +17,6 @@ if (published) {
 } else {
   run("pnpm", ["--filter", name, "build"]);
   run("npm", ["publish", "--access", "public"], dir);
+  // reports the tag through CHANGESETS_OUTPUT, which the release action (v2) reads to push the tag and create the GitHub release
   run("pnpm", ["changeset", "git-tag"]);
-  // changesets v3 reports tags in a new format; the release action still looks for this line to push the tag and create the GitHub release
-  console.log(`New tag: ${name}@${version}`);
 }
