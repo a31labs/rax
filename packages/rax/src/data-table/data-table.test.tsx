@@ -147,7 +147,7 @@ test("manual mode reports sort intent and does not reorder", async () => {
   await userEvent.click(screen.getByRole("button", { name: /p95/ }));
   expect(manual.onSortChange).toHaveBeenCalledWith({ id: "p95", desc: false });
   expect(firstColumnTexts()).toEqual(["auth", "mailer", "search"]);
-  expect(screen.getByText(/of 60/)).toBeInTheDocument();
+  expect(screen.getByText(/of 60 services/)).toBeInTheDocument();
 });
 
 test("manual mode cycles asc to desc, reflects sort, ignores globalFilter, pages via callbacks", async () => {
@@ -407,4 +407,31 @@ test("manual sort without onSortChange shows the server's order but cannot be ch
   expect(screen.getByRole("columnheader", { name: "p95" })).toHaveAttribute("aria-sort", "descending");
   expect(screen.queryByRole("button", { name: /p95/ })).toBeNull();
   expect(screen.getByText("3 of 3 links")).toBeInTheDocument();
+});
+
+test("renderExpanded: chevron toggles a detail row spanning all columns", async () => {
+  render(<DataTable label="Services" rows={rows} columns={cols} getRowId={(r) => r.id} selectable renderExpanded={(r) => <p>Detail {r.name}</p>} />);
+  const btn = screen.getAllByRole("button", { name: "Expand row" })[0]!;
+  expect(btn).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(btn);
+  const open = screen.getByRole("button", { name: "Collapse row" });
+  expect(open).toHaveAttribute("aria-expanded", "true");
+  const detail = screen.getByText("Detail auth").closest("td")!;
+  expect(detail).toHaveAttribute("colspan", "4");
+  expect(document.getElementById(open.getAttribute("aria-controls")!)).toBe(detail.parentElement);
+  await userEvent.click(open);
+  expect(screen.queryByText("Detail auth")).toBeNull();
+});
+
+test("pageSizeOptions shows a Rows per page select and the row range", async () => {
+  const many = Array.from({ length: 60 }, (_, i) => ({ id: `r${i}`, name: `n${i}`, desc: "", p95: i }));
+  const onSize = vi.fn();
+  render(<DataTable label="Services" rows={many} columns={cols} getRowId={(r) => r.id} pageSize={25} pageSizeOptions={[25, 50]} onPageSizeChange={onSize} locale="en" />);
+  expect(screen.getByText("1–25 of 60")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("combobox", { name: "Rows per page" }));
+  await userEvent.click(await screen.findByRole("option", { name: "50" }));
+  expect(onSize).toHaveBeenCalledWith(50);
+  expect(screen.getByText("1–50 of 60")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getByText("51–60 of 60")).toBeInTheDocument();
 });
