@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-interactive-element-to-noninteractive-role -- focusable ARIA separator (window splitter pattern, arrow-key resize); role=none th hides the header role on purpose */
 import {
   type ColumnDef,
   type Row as TRow,

@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/role-supports-aria-props, jsx-a11y/no-autofocus -- aria-required marks the trigger as a required form field; autoFocus is react-day-picker's prop, not DOM autofocus */
 import { CalendarDays, X } from "lucide-react";
 import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { DayPicker, type DayPickerProps, getDefaultClassNames, type Matcher } from "react-day-picker";

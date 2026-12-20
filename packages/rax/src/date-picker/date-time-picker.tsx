@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-autofocus -- autoFocus is react-day-picker's prop, not DOM autofocus */
 import { Calendar, type PickerBaseProps, pickerLabels, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
 import { formatPlainDate, parsePlainDate, todayIn, zonedInstant, zonedParts } from "./plain-date";
 import { TimeInput } from "./time-input";

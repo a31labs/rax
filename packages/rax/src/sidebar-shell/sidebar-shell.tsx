@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- delegated click closes the drawer after a link activates; links are natively keyboard-operable (Enter fires click) */
 import { ChevronDown, ChevronRight, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "react";
 import { Drawer } from "../drawer";

@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions -- mouse-only shortcut focusing the inner input; the input itself is keyboard reachable */
 import { X } from "lucide-react";
 import { type ComponentProps, useId, useState } from "react";
 import { cx } from "../lib/cx";

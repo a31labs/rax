@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard focusable (WCAG 2.1.1) */
 import { type ComponentProps, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "../button";
 import { cx } from "../lib/cx";

@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-has-content -- content comes via render prop */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { Menu } from "./menu";
