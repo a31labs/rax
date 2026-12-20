@@ -261,6 +261,10 @@
       "types": "./dist/chip-group/index.d.ts",
       "import": "./dist/chip-group/index.js"
     },
+    "./labels": {
+      "types": "./dist/labels/index.d.ts",
+      "import": "./dist/labels/index.js"
+    },
     "./link": {
       "types": "./dist/link/index.d.ts",
       "import": "./dist/link/index.js"

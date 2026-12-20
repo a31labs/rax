@@ -5,6 +5,7 @@ import { Button } from "../button";
 import { IconButton } from "../icon-button";
 import { cx } from "../lib/cx";
 import { StatusIcon } from "../lib/status-icon";
+import { type LabelsOf, useLabels } from "../labels";
 
 export type ToastInput = {
   title: string; description?: string; tone?: "info" | "ok" | "warn" | "danger"; action?: { label: string; onClick: () => void };
@@ -21,7 +22,8 @@ export function useToast(): Ctx {
   return c;
 }
 
-export function Toast({ title, description, tone = "info", action, onDismiss, className }: Omit<ToastInput, "duration"> & { onDismiss?: () => void; className?: string }) {
+export function Toast({ title, description, tone = "info", action, onDismiss, labels, className }: Omit<ToastInput, "duration"> & { onDismiss?: () => void; labels?: LabelsOf<"toast">; className?: string }) {
+  const l = useLabels("toast", labels);
   return (
     <div className={cx("rax-toast", `rax-toast--${tone}`, className)}>
       <StatusIcon tone={tone} className="rax-toast__glyph" />
@@ -30,7 +32,7 @@ export function Toast({ title, description, tone = "info", action, onDismiss, cl
         {description && <div className="rax-toast__desc">{description}</div>}
         {action && <Button size="sm" variant="secondary" onClick={action.onClick}>{action.label}</Button>}
       </div>
-      <IconButton size="sm" variant="ghost" label="Dismiss" icon={<X aria-hidden />} onClick={onDismiss} />
+      <IconButton size="sm" variant="ghost" label={l.dismiss} icon={<X aria-hidden />} onClick={onDismiss} />
     </div>
   );
 }

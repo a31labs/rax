@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
-import { bounds, Calendar, type PickerBaseProps, pickerLabels, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
+import { bounds, Calendar, type PickerBaseProps, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
 import { addDays, formatPlainDate, parsePlainDate, todayIn } from "./plain-date";
+import { useExplicitLocale, useLabels } from "../labels";
 
 export type PlainRange = { from: string; to: string };
 export type Preset = { label: string; range: (today: string) => PlainRange };
@@ -29,8 +30,10 @@ export type DateRangePickerProps = {
 } & PickerBaseProps;
 
 /** `name` posts two fields, `<name>_from` and `<name>_to`. */
-export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESETS, months, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DateRangePickerProps) {
-  const l = pickerLabels({ clear: "Clear range", popup: "Choose date range" }, labels);
+export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESETS, months, min, max, name, locale: localeProp, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DateRangePickerProps) {
+  const ctx = useExplicitLocale();
+  const locale = localeProp ?? ctx;
+  const l = useLabels("dateRangePicker", labels);
   const hydrated = useHydrated();
   const { open, setOpen, focusDay } = usePickerOpen(defaultOpen, rest.readOnly || rest.disabled);
   const from = parsePlainDate(value?.from), to = parsePlainDate(value?.to);

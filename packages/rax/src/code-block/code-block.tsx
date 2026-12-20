@@ -1,15 +1,18 @@
 import { type ComponentProps, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "../button";
 import { cx } from "../lib/cx";
+import { type LabelsOf, useLabels } from "../labels";
 
 export type CodeBlockProps = {
   code: string;
   title?: ReactNode;
   language?: string;
   wrap?: boolean;
+  labels?: LabelsOf<"codeBlock">;
 } & Omit<ComponentProps<"div">, "children" | "title">;
 
-export function CodeBlock({ code, title, language, wrap, className, ...rest }: CodeBlockProps) {
+export function CodeBlock({ code, title, language, wrap, labels, className, ...rest }: CodeBlockProps) {
+  const l = useLabels("codeBlock", labels);
   const [copied, setCopied] = useState(false);
   const codeRef = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -26,7 +29,7 @@ export function CodeBlock({ code, title, language, wrap, className, ...rest }: C
       if (codeRef.current && sel) { sel.selectAllChildren(codeRef.current); }
     }
   };
-  const button = <Button size="sm" variant="ghost" className="rax-code__copy" onClick={copy}>{copied ? "Copied" : "Copy"}</Button>;
+  const button = <Button size="sm" variant="ghost" className="rax-code__copy" onClick={copy}>{copied ? l.copied : l.copy}</Button>;
   return (
     <div {...rest} data-language={language} className={cx("rax-code", wrap && "rax-code--wrap", className)}>
       {title != null && <div className="rax-code__head"><span className="rax-code__title">{title}</span>{button}</div>}

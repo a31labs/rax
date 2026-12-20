@@ -5,6 +5,7 @@ import { cx } from "../lib/cx";
 import { useHydrated } from "../lib/use-hydrated";
 import { Popover } from "../popover";
 import { formatPlainDate, parsePlainDate, todayIn } from "./plain-date";
+import { useExplicitLocale, useLabels } from "../labels";
 
 /** Props every picker shares; native button props (ref, id, aria-*, onBlur) go to the trigger, `className` to the wrapper. */
 export type PickerBaseProps = {
@@ -30,8 +31,6 @@ export type PickerBaseProps = {
 } & Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange" | "children" | "name" | "form" | "type">;
 
 export type PickerLabels = { clear: string; popup: string; presets: string; time: string; nav: string };
-const LABELS: PickerLabels = { clear: "Clear date", popup: "Choose date", presets: "Presets", time: "Time", nav: "Month navigation" };
-export const pickerLabels = (own: Partial<PickerLabels>, theirs?: Partial<PickerLabels>): PickerLabels => ({ ...LABELS, ...own, ...theirs });
 
 // the pickers wait for hydration before formatting with the default locale; with an explicit locale (and zone) they render on the server
 export { useHydrated };
@@ -142,10 +141,12 @@ export function PickerShell({ open, onOpenChange, focusDay, text, onClear, label
 
 export type DatePickerProps = { value: string | null; onValueChange: (v: string | null) => void } & PickerBaseProps;
 
-export function DatePicker({ value, onValueChange, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DatePickerProps) {
+export function DatePicker({ value, onValueChange, min, max, name, locale: localeProp, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DatePickerProps) {
+  const ctx = useExplicitLocale();
+  const locale = localeProp ?? ctx;
   const { open, setOpen, focusDay } = usePickerOpen(defaultOpen, rest.readOnly || rest.disabled);
   const date = parsePlainDate(value);
-  const l = pickerLabels({}, labels);
+  const l = useLabels("datePicker", labels);
   const hydrated = useHydrated();
   // re-clicking the selected day keeps it (the library reports undefined); the clear button clears
   return (

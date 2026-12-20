@@ -74,6 +74,7 @@ const SwitchPage = lazyPage(() => import("./pages/switch"), "SwitchPage");
 const TabsPage = lazyPage(() => import("./pages/tabs"), "TabsPage");
 const TextareaPage = lazyPage(() => import("./pages/textarea"), "TextareaPage");
 const ToastPage = lazyPage(() => import("./pages/toast"), "ToastPage");
+const LabelsPage = lazyPage(() => import("./pages/Labels"), "LabelsPage");
 const McpPage = lazyPage(() => import("./pages/Mcp"), "McpPage");
 const Tokens = lazyPage(() => import("./pages/Tokens"), "Tokens");
 const TooltipPage = lazyPage(() => import("./pages/tooltip"), "TooltipPage");
@@ -190,6 +191,7 @@ export const pages: DocPage[] = [
   { section: "screens", slug: "monitoring", title: "Monitoring", description: "A monitoring dashboard with a top bar over a sidebar.", Component: MonitoringScreen },
   { section: "screens", slug: "analytics", title: "Analytics", description: "Traffic, services and regions over a chosen time range.", Component: AnalyticsScreen },
   { section: "foundations", slug: "tokens", title: "Tokens", description: "Colour roles with their live values and contrast.", Component: Tokens },
+  { section: "foundations", slug: "labels", title: "Labels and i18n", description: "Translate every built-in string and set the locale once.", Component: LabelsPage },
   { section: "foundations", slug: "mcp", title: "AI and MCP", description: "Let coding agents look up components through the bundled MCP server.", Component: McpPage },
   { section: "foundations", slug: "rules", title: "Rules", description: "The design rules, as shipped in DESIGN.md.", Component: Rules },
 ];

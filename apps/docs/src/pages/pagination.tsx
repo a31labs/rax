@@ -18,7 +18,7 @@ export function PaginationPage() {
           <Pagination aria-label="First page" page={0} pageCount={3} onPageChange={noop} />
           <Pagination aria-label="Unknown total" page={1} hasMore onPageChange={noop} />
           <Pagination aria-label="Item range" page={1} pageCount={7} pageSize={50} totalItems={340} onPageChange={noop} />
-          <Pagination aria-label="Links" page={1} pageCount={7} onPageChange={noop} renderLink={(p, props) => <a href={`#page-${p + 1}`} {...props} />} />
+          <Pagination aria-label="Links" page={1} pageCount={7} onPageChange={noop} renderLink={(p, props) => <a href={`#page-${p + 1}`} {...props}>{props.children}</a>} />
           <Pagination aria-label="Last page" page={2} pageCount={3} onPageChange={noop} />
         </Stack>
       }

@@ -2,6 +2,7 @@ export { cx } from "./lib/cx";
 export { Button, ButtonLink, type ButtonProps, type ButtonLinkProps } from "./button";
 export { LinkProvider, useLinkRender, type LinkRender, type LinkRenderProps } from "./link";
 export { IconButton, type IconButtonProps } from "./icon-button";
+export { defaultLabels, LabelsProvider, useExplicitLocale, useLabels, useLocale, type LabelsOf, type RaxLabels, type RaxLabelsOverride } from "./labels";
 export { Spinner, type SpinnerProps } from "./spinner";
 export { Field, FieldGroup, FieldError, useBlurValidation, type FieldProps, type FieldGroupProps, type FieldErrorProps } from "./field";
 export { Input, type InputProps } from "./input";

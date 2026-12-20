@@ -5,10 +5,10 @@ import { cx } from "../lib/cx";
 import { StatusIcon } from "../lib/status-icon";
 import { useFieldsetDisabled } from "../lib/use-fieldset-disabled";
 import { Spinner } from "../spinner";
+import { type LabelsOf, useLabels } from "../labels";
 
 export type FileRejection = { file: File; reason: "type" | "size" | "count" };
 export type FileUpload = { id: string; name: string; progress?: number; error?: string };
-const LABELS = { remove: "Remove", tooMany: "Too many files." };
 
 export type FileDropProps = {
   onFiles: (files: File[]) => void;
@@ -21,6 +21,7 @@ export type FileDropProps = {
   loading?: boolean;
   label?: string;
   hint?: string;
+  labels?: LabelsOf<"fileDrop">;
   children?: ReactNode; // custom preview, below the target
   /** Form field name: the hidden input mirrors the accepted files so a native submit includes them. */
   name?: string;
@@ -34,7 +35,6 @@ export type FileDropProps = {
   invalid?: boolean;
   /** Upload progress rows (your own upload code drives them). */
   uploads?: FileUpload[];
-  labels?: Partial<typeof LABELS>;
 } & Omit<ComponentProps<"div">, "children" | "onDrop" | "defaultValue">;
 
 const size = (b: number) => (b >= 1e6 ? `${+(b / 1e6).toFixed(1)} MB` : b >= 1e3 ? `${+(b / 1e3).toFixed(1)} KB` : `${b} bytes`);
@@ -44,13 +44,13 @@ const accepts = (f: File, accept?: string) => !accept || accept.split(",").some(
   return t.startsWith(".") ? f.name.toLowerCase().endsWith(t) : t.endsWith("/*") ? f.type.startsWith(t.slice(0, -1)) : f.type === t;
 });
 
-export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disabledProp, loading, label, hint, children, className, ref, name, value, defaultValue, onValueChange, maxFiles, onReject, invalid, uploads, labels: own, ...rest }: FileDropProps) {
+export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disabledProp, loading, label, hint, children, className, ref, name, value, defaultValue, onValueChange, maxFiles, onReject, invalid, uploads, labels, ...rest }: FileDropProps) {
+  const l = useLabels("fileDrop", labels);
   const [root, fsDisabled] = useFieldsetDisabled(ref);
   const disabled = disabledProp || fsDisabled;
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string>();
-  const L = { ...LABELS, ...own };
   const [inner, setInner] = useState<File[]>(defaultValue ?? []);
   const files = value ?? inner;
   const showList = value !== undefined || defaultValue !== undefined || !!onValueChange || !!name;
@@ -70,9 +70,9 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
     const errors: string[] = [], ok: File[] = [], rej: FileRejection[] = [];
     const room = !showList || !multiple ? Infinity : (maxFiles ?? Infinity) - files.length;
     for (const f of picked) {
-      if (!accepts(f, accept)) { errors.push(`${f.name} is not an accepted file type.`); rej.push({ file: f, reason: "type" }); }
-      else if (maxSize !== undefined && f.size > maxSize) { errors.push(`${f.name} is larger than ${size(maxSize)}.`); rej.push({ file: f, reason: "size" }); }
-      else if (ok.length >= room) { rej.push({ file: f, reason: "count" }); if (!errors.includes(L.tooMany)) errors.push(L.tooMany); }
+      if (!accepts(f, accept)) { errors.push(l.notAccepted(f.name)); rej.push({ file: f, reason: "type" }); }
+      else if (maxSize !== undefined && f.size > maxSize) { errors.push(l.tooLarge(f.name, size(maxSize))); rej.push({ file: f, reason: "size" }); }
+      else if (ok.length >= room) { rej.push({ file: f, reason: "count" }); if (!errors.includes(l.tooMany)) errors.push(l.tooMany); }
       else ok.push(f);
     }
     setError(errors.join(" ") || undefined);
@@ -89,7 +89,7 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
       <button type="button" className="rax-file-drop__target" disabled={disabled} onClick={() => { if (!loading) input.current?.click(); }} aria-labelledby={labelId}
         aria-describedby={[hint && hintId, error && errId].filter(Boolean).join(" ") || undefined}>
         {loading ? <span className="rax-file-drop__icon"><Spinner /></span> : <Upload aria-hidden className="rax-file-drop__icon" />}
-        <span id={labelId} className="rax-file-drop__label">{label ?? (multiple ? "Choose files or drop them here" : "Choose a file or drop it here")}</span>
+        <span id={labelId} className="rax-file-drop__label">{label ?? (multiple ? l.chooseMultiple : l.chooseOne)}</span>
         {hint && <span id={hintId} className="rax-file-drop__hint">{hint}</span>}
       </button>
       <input ref={input} type="file" hidden name={name} accept={accept} multiple={multiple} disabled={disabled} tabIndex={-1}
@@ -100,7 +100,7 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="rax-file-drop__item">
               <span className="rax-file-drop__name">{f.name}</span> <span className="rax-file-drop__hint">{size(f.size)}</span>
-              <button type="button" disabled={disabled} aria-label={`${L.remove} ${f.name}`} onClick={() => set(files.filter((_, j) => j !== i))}>×</button>
+              <button type="button" disabled={disabled} aria-label={l.remove(f.name)} onClick={() => set(files.filter((_, j) => j !== i))}>×</button>
             </li>
           ))}
         </ul>

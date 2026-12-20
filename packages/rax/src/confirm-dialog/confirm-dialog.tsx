@@ -4,13 +4,16 @@ import { type Ref, useRef, useState } from "react";
 import { cx } from "../lib/cx";
 import { Alert } from "../alert";
 import { Button } from "../button";
+import { type LabelsOf, useLabels } from "../labels";
 
 export type ConfirmDialogProps = {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; confirmLabel: string; onConfirm: () => void | Promise<void>;
+  labels?: LabelsOf<"confirmDialog">;
   container?: HTMLElement | null; className?: string; ref?: Ref<HTMLDivElement>;
 };
 
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, container, className, ref }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, labels, container, className, ref }: ConfirmDialogProps) {
+  const l = useLabels("confirmDialog", labels);
   const cancel = useRef<HTMLButtonElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +21,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
     if (pending) return;
     setPending(true); setError(null);
     try { await onConfirm(); onOpenChange(false); }
-    catch (e) { setError(e instanceof Error ? e.message : "Something went wrong"); }
+    catch (e) { setError(e instanceof Error ? e.message : l.error); }
     finally { setPending(false); }
   };
   return (
@@ -30,7 +33,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
           <A.Description className="rax-dialog__desc">{description}</A.Description>
           {error && <Alert tone="danger">{error}</Alert>}
           <div className="rax-dialog__foot">
-            <A.Close ref={cancel} render={<Button variant="ghost" />}>Cancel</A.Close>
+            <A.Close ref={cancel} render={<Button variant="ghost" />}>{l.cancel}</A.Close>
             <Button variant="danger" loading={pending} onClick={confirm}>{confirmLabel}</Button>
           </div>
         </A.Popup>

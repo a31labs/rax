@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { Button } from "../button";
 import { Input } from "../input";
 import { cx } from "../lib/cx";
+import { type LabelsOf, useLabels } from "../labels";
 
 /** `id`, `aria-describedby` and `aria-invalid` go to the input, so it works inside Field (then `label` can be left out). */
 export type CopyFieldProps = {
@@ -11,9 +12,11 @@ export type CopyFieldProps = {
   showLabel?: boolean;
   display?: string;
   copyable?: boolean;
+  labels?: LabelsOf<"copyField">;
 } & Omit<ComponentProps<"div">, "children">;
 
-export function CopyField({ value, label, showLabel, display, copyable = true, id, "aria-describedby": describedBy, "aria-invalid": invalid, className, ...rest }: CopyFieldProps) {
+export function CopyField({ value, label, showLabel, display, copyable = true, labels, id, "aria-describedby": describedBy, "aria-invalid": invalid, className, ...rest }: CopyFieldProps) {
+  const l = useLabels("copyField", labels);
   const [state, setState] = useState<"idle" | "copied" | "blocked">("idle");
   const input = useRef<HTMLInputElement>(null);
   const gen = useId();
@@ -42,9 +45,9 @@ export function CopyField({ value, label, showLabel, display, copyable = true, i
       <div className="rax-copy__row">
         <Input ref={input} id={inputId} mono readOnly value={state === "blocked" ? value : display ?? value} aria-label={visible ? undefined : label}
           aria-describedby={described} aria-invalid={invalid} />
-        {copyable && <Button onClick={copy}>{state === "copied" ? "Copied" : "Copy"}</Button>}
+        {copyable && <Button onClick={copy}>{state === "copied" ? l.copied : l.copy}</Button>}
       </div>
-      {state === "blocked" && <p id={hintId} className="rax-copy__hint">Press Ctrl+C or ⌘C to copy</p>}
+      {state === "blocked" && <p id={hintId} className="rax-copy__hint">{l.blocked}</p>}
     </div>
   );
 }

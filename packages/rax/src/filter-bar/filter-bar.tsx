@@ -1,15 +1,19 @@
 import { type ComponentProps, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { cx } from "../lib/cx";
 import { SearchInput } from "../search-input";
+import { type LabelsOf, useLabels } from "../labels";
 
 export type FilterBarProps = {
   query: string; onQueryChange: (q: string) => void; placeholder?: string;
   /** Accessible name of the search input, default `placeholder`. */ searchLabel?: string;
-  loading?: boolean; inputRef?: Ref<HTMLInputElement>;
+  loading?: boolean; labels?: LabelsOf<"filterBar">; inputRef?: Ref<HTMLInputElement>;
   children?: ReactNode; // selects, SegmentedControl
 } & Omit<ComponentProps<"div">, "children">;
 
-export function FilterBar({ query, onQueryChange, placeholder = "Search", searchLabel = placeholder, loading, inputRef, children, className, ...rest }: FilterBarProps) {
+export function FilterBar({ query, onQueryChange, placeholder: placeholderProp, searchLabel: searchLabelProp, loading, labels, inputRef, children, className, ...rest }: FilterBarProps) {
+  const l = useLabels("filterBar", labels);
+  const placeholder = placeholderProp ?? l.search;
+  const searchLabel = searchLabelProp ?? placeholder;
   const [text, setText] = useState(query);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef(onQueryChange);

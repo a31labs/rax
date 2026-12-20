@@ -27,6 +27,7 @@ import { Select } from "../select";
 import { Skeleton } from "../skeleton";
 import { SortableList } from "../sortable-list";
 import { useTableLayout } from "./use-table-layout";
+import { type LabelsOf, useLabels, useLocale } from "../labels";
 
 export type Column<Row> = {
   id: string; header: string;
@@ -53,6 +54,7 @@ export type DataTableProps<Row> = {
   rows: Row[]; columns: Column<Row>[]; getRowId: (row: Row) => string;
   /** `refreshing` keeps the current rows on screen, dimmed and `aria-busy`, while new data loads. */
   state?: "ready" | "loading" | "refreshing" | "error"; error?: string; onRetry?: () => void;
+  labels?: LabelsOf<"dataTable">;
   empty?: { title: string; description?: ReactNode; action?: ReactNode };
   /** Adds row checkboxes; Shift-click selects or clears the range from the last clicked row. Select-all acts on every row matching the filter, across pages; in manual mode, on the current page only. */
   selectable?: boolean; selected?: Set<string>; onSelectedChange?: (s: Set<string>) => void;
@@ -84,14 +86,12 @@ export type DataTableProps<Row> = {
   renderExpanded?: (row: Row) => ReactNode;
   /** Adds a "Rows per page" select to the footer. */
   pageSizeOptions?: number[]; onPageSizeChange?: (size: number) => void;
-  /** Number formatting in the footer (Intl.NumberFormat); default: the browser's. */
+  /** Locale for sorting and footer numbers; default: the LabelsProvider locale (en-US). */
   locale?: string;
-  labels?: Partial<typeof LABELS>;
 } & Omit<PanelProps, "children" | "footer" | "flush">;
 
 export type RowAttrs = { [k: `data-${string}` | `aria-${string}`]: string | number | boolean | undefined };
 
-const LABELS = { rowsPerPage: "Rows per page", expand: "Expand row", collapse: "Collapse row", range: (from: string, to: string, total: string) => `${from}–${to} of ${total}` };
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -107,8 +107,8 @@ type Value = string | number | undefined;
 // Ascending comparator for present values. Empty values never reach it: the column's
 // `sortUndefined: "last"` is applied before the table reverses the result for descending,
 // so a comparator alone cannot keep empties last in both directions.
-const compare = (a: Value, b: Value) =>
-  typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true });
+const compare = (a: Value, b: Value, locale: string) =>
+  typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), locale, { numeric: true });
 const isEmpty = (v: unknown) => v == null || v === "" || v === false;
 const NO_SELECTION = new Set<string>();
 const MIN_W = 64, MAX_W = 800, KEY_STEP = 16;
@@ -125,9 +125,11 @@ export const safeHref = (href: string | undefined) => {
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
   globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label,
-  resizable, reorderable, storageKey, rowHref, onRowNavigate, toolbar, getRowAttrs, renderExpanded, pageSizeOptions, onPageSizeChange, locale, labels, actions, className, ...rest
+  resizable, reorderable, storageKey, rowHref, onRowNavigate, toolbar, getRowAttrs, renderExpanded, pageSizeOptions, onPageSizeChange, locale: localeProp, labels, actions, className, ...rest
 }: DataTableProps<Row>) {
-  const t = { ...LABELS, ...labels };
+  const t = useLabels("dataTable", labels);
+  const ctxLocale = useLocale();
+  const locale = localeProp ?? ctxLocale;
   const [open, setOpen] = useState<Set<string>>(new Set());
   const detailId = useId();
   const [layout, setLayout] = useTableLayout(storageKey);
@@ -162,8 +164,8 @@ export function DataTable<Row extends RowData>({
     enableSorting: !!c.sortValue && !c.actions && sortable,
     sortUndefined: "last",
     sortDescFirst: c.firstSort === "desc",
-    sortFn: (a: TRow<typeof features, Row>, b: TRow<typeof features, Row>, id: string) => compare(a.getValue<Value>(id), b.getValue<Value>(id)),
-  })), [columns, sortable]);
+    sortFn: (a: TRow<typeof features, Row>, b: TRow<typeof features, Row>, id: string) => compare(a.getValue<Value>(id), b.getValue<Value>(id), locale),
+  })), [columns, sortable, locale]);
 
   const match = useMemo(() => filterFn ?? ((row: Row, q: string) => {
     const needle = q.toLowerCase();
@@ -271,11 +273,11 @@ export function DataTable<Row extends RowData>({
     body = (
       <tr><td colSpan={colSpan} className="rax-table__state">
         <Alert tone="danger">{error ?? "Could not load data."}</Alert>
-        {onRetry && <Button size="sm" onClick={onRetry}>Retry</Button>}
+        {onRetry && <Button size="sm" onClick={onRetry}>{t.retry}</Button>}
       </td></tr>
     );
   } else if (!pageRows.length) {
-    const e = rows.length ? { title: "No matches", description: "Try a different filter." } : (empty ?? { title: "Nothing here yet" });
+    const e = rows.length ? { title: t.noMatches, description: t.noMatchesHint } : (empty ?? { title: t.empty });
     body = <tr><td colSpan={colSpan} className="rax-table__state"><EmptyState {...e} /></td></tr>;
   } else {
     body = pageRows.map((r) => {
@@ -340,13 +342,13 @@ export function DataTable<Row extends RowData>({
     ? <Checkbox key={c.id} label={c.header} checked={!hiddenIds.has(c.id)} onCheckedChange={(on) => toggleColumn(c.id, on)} />
     : <span key={c.id} className="rax-table-cols__name">{c.header}</span>;
   const columnMenu = menuColumns.length > 0 && (
-    <Popover trigger={<IconButton size="sm" variant="ghost" label="Columns" icon={<Columns3 aria-hidden />} />} side="bottom">
+    <Popover trigger={<IconButton size="sm" variant="ghost" label={t.columns} icon={<Columns3 aria-hidden />} />} side="bottom">
       <div className={cx("rax-table-cols", reorderable && "rax-table-cols--sortable")} role="group" aria-label={`${label} columns`}>
         {reorderable ? (
           <SortableList items={menuColumns} getId={(c) => c.id} itemLabel={(c) => c.header} label={`${label} column order`} renderItem={columnItem}
             onReorder={(next) => setLayout({ ...layout, order: next.map((c) => c.id) })} />
         ) : menuColumns.map(columnItem)}
-        {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null, order: null })}>Reset columns</Button>}
+        {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null, order: null })}>{t.resetColumns}</Button>}
       </div>
     </Popover>
   );
@@ -368,7 +370,7 @@ export function DataTable<Row extends RowData>({
             <tr>
               {selectable && (
                 <th className="rax-col-check">
-                  <Checkbox aria-label="Select all" disabled={!ready || !visibleIds.length} checked={allVisible} indeterminate={visibleSelected > 0 && !allVisible} onCheckedChange={toggleAll} />
+                  <Checkbox aria-label={t.selectAll} disabled={!ready || !visibleIds.length} checked={allVisible} indeterminate={visibleSelected > 0 && !allVisible} onCheckedChange={toggleAll} />
                 </th>
               )}
               {renderExpanded && <th className="rax-col-expand"><span className="rax-th-sr">{t.expand}</span></th>}
@@ -417,8 +419,8 @@ export function DataTable<Row extends RowData>({
             </span>
           )}
           {manual && "onLoadMore" in manual
-            ? manual.hasMore && <Button size="sm" loading={manual.loadingMore} onClick={manual.onLoadMore}>Load more</Button>
-            : (pageCount > 1) && <Pagination aria-label={`${label} pagination`} page={pageIndex} pageCount={pageCount} onPageChange={(p) => (manual && "onPageChange" in manual ? manual.onPageChange(p) : table.setPageIndex(p))} />}
+            ? manual.hasMore && <Button size="sm" loading={manual.loadingMore} onClick={manual.onLoadMore}>{t.loadMore}</Button>
+            : (pageCount > 1) && <Pagination aria-label={`${label} pagination`} locale={locale} page={pageIndex} pageCount={pageCount} onPageChange={(p) => (manual && "onPageChange" in manual ? manual.onPageChange(p) : table.setPageIndex(p))} />}
         </div>
       )}
     </Panel>

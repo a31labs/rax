@@ -46,7 +46,7 @@ test("item range summary", () => {
 });
 
 test("renderLink makes Previous and Next real links", () => {
-  render(<Pagination page={0} pageCount={3} onPageChange={() => {}} renderLink={(p, props) => <a href={`?page=${p + 1}`} {...props} />} />);
+  render(<Pagination page={0} pageCount={3} onPageChange={() => {}} renderLink={(p, props) => <a href={`?page=${p + 1}`} {...props}>{props.children}</a>} />);
   expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "?page=2");
   expect(screen.queryByRole("link", { name: "Previous" })).toBeNull(); // cannot move: stays a disabled button
   expect(screen.getByRole("button", { name: "Previous" })).toHaveAttribute("aria-disabled", "true");

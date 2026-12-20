@@ -1,6 +1,7 @@
-import { Calendar, type PickerBaseProps, pickerLabels, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
+import { Calendar, type PickerBaseProps, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
 import { formatPlainDate, parsePlainDate, todayIn, zonedInstant, zonedParts } from "./plain-date";
 import { TimeInput } from "./time-input";
+import { useExplicitLocale, useLabels } from "../labels";
 
 export type DateTimePickerProps = {
   /** An instant; shown and picked as wall-clock time in `timeZone`. */
@@ -11,8 +12,10 @@ export type DateTimePickerProps = {
 } & PickerBaseProps;
 
 /** Calendar plus a time field. `min`/`max` are plain dates in `timeZone`; `name` posts the instant as an ISO string (UTC). */
-export function DateTimePicker({ value, onValueChange, timeZone, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DateTimePickerProps) {
-  const l = pickerLabels({ clear: "Clear date and time", popup: "Choose date and time" }, labels);
+export function DateTimePicker({ value, onValueChange, timeZone, min, max, name, locale: localeProp, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DateTimePickerProps) {
+  const ctx = useExplicitLocale();
+  const locale = localeProp ?? ctx;
+  const l = useLabels("dateTimePicker", labels);
   const hydrated = useHydrated();
   const { open, setOpen, focusDay } = usePickerOpen(defaultOpen, rest.readOnly || rest.disabled);
   const instant = value && !Number.isNaN(value.getTime()) ? value : null;

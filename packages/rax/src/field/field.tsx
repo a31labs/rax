@@ -1,12 +1,12 @@
 import { cloneElement, createContext, type ComponentProps, type ReactElement, type ReactNode, type Ref, use, useId } from "react";
 import { cx } from "../lib/cx";
+import { type LabelsOf, useLabels } from "../labels";
 import { ownText } from "../lib/own-text";
 import { StatusIcon } from "../lib/status-icon";
 
 /** Errors by field name, provided by Form; a `<Field name>` picks its own. */
 export const FormErrorsContext = createContext<Record<string, ReactNode>>({});
 
-const LABELS = { optional: "Optional" };
 
 export type FieldProps = {
   label: string; hint?: string; error?: string; className?: string; ref?: Ref<HTMLDivElement>; children: ReactElement<Record<string, unknown>>;
@@ -21,11 +21,11 @@ export type FieldProps = {
   /** Visually hides the label; the control stays labelled. */
   hideLabel?: boolean;
   orientation?: "vertical" | "horizontal";
-  labels?: Partial<typeof LABELS>;
+  labels?: LabelsOf<"field">;
 };
 
 export function Field({ label, hint, error: errorProp, className, ref, children, description, name, required, optional, hideLabel, orientation, labels }: FieldProps) {
-  const t = { ...LABELS, ...labels };
+  const t = useLabels("field", labels);
   const formErrors = use(FormErrorsContext);
   const raw = errorProp ?? (name ? formErrors[name] : undefined);
   const error = typeof raw === "string" ? raw : undefined;

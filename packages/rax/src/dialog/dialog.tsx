@@ -3,20 +3,19 @@ import { Dialog as D } from "@base-ui/react/dialog";
 import { type ReactNode, type Ref, useState } from "react";
 import { ConfirmDialog } from "../confirm-dialog";
 import { cx } from "../lib/cx";
-
-export const LABELS = { title: "Discard changes?", description: "Your unsaved changes will be lost.", discard: "Discard" };
+import { type LabelsOf, useLabels } from "../labels";
 
 export type DialogProps = {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string; children?: ReactNode; footer?: ReactNode;
   /** Width: default 440px, lg 640px, xl 960px, never wider than the viewport minus 32px. */ size?: "default" | "lg" | "xl";
   /** Unsaved changes: Escape, backdrop click and the close button ask for confirmation first. Setting `open` to false from the parent still closes. */
-  dirty?: boolean; labels?: Partial<typeof LABELS>;
+  dirty?: boolean; labels?: LabelsOf<"dialog">;
   modal?: boolean; container?: HTMLElement | null; className?: string; ref?: Ref<HTMLDivElement>;
 };
 
 export function Dialog({ open, onOpenChange, title, description, children, footer, size = "default", modal = true, dirty, labels, container, className, ref }: DialogProps) {
   const [ask, setAsk] = useState(false);
-  const L = { ...LABELS, ...labels };
+  const L = useLabels("dialog", labels);
   return (<>
     <D.Root open={open} onOpenChange={(o, d) => { if (isToastPress(d)) return; if (!o && dirty) setAsk(true); else onOpenChange(o); }} modal={modal}>
       <D.Portal container={container}>
