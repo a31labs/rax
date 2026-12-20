@@ -73,3 +73,47 @@ test("works inside Field: id, description and invalid reach the input; ref too",
   expect(input).toHaveAttribute("aria-invalid", "true");
   expect(input).toHaveAccessibleDescription("Pick one");
 });
+
+test("filter={false} keeps server order and items", async () => {
+  render(<Combobox aria-label="R" value="" onValueChange={() => {}} items={items} filter={false} />);
+  await type(screen.getByRole("combobox"), "zzz");
+  await screen.findAllByRole("option");
+  expect(optionNames()).toEqual(["Frankfurt", "Virginia", "Mumbai"]);
+});
+
+test("searchDelay debounces onQueryChange", () => {
+  vi.useFakeTimers();
+  const onQueryChange = vi.fn();
+  render(<Combobox aria-label="R" value="" onValueChange={() => {}} items={items} onQueryChange={onQueryChange} searchDelay={300} />);
+  const input = screen.getByRole("combobox");
+  fireEvent.change(input, { target: { value: "a" } });
+  fireEvent.change(input, { target: { value: "ab" } });
+  vi.advanceTimersByTime(299);
+  expect(onQueryChange).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(onQueryChange).toHaveBeenCalledTimes(1);
+  expect(onQueryChange).toHaveBeenCalledWith("ab");
+  vi.useRealTimers();
+});
+
+test("loading shows text and aria-busy", async () => {
+  render(<Combobox aria-label="R" value="" onValueChange={() => {}} items={[]} loading defaultOpen />);
+  expect(await screen.findByText("Loading…")).toBeInTheDocument();
+  expect(document.querySelector("[aria-busy=true]")).not.toBeNull();
+});
+
+test("disabled items are not selectable; groups are labelled; renderOption used", async () => {
+  const onValueChange = vi.fn();
+  const gi: ComboboxItem[] = [
+    { value: "a", label: "Alpha", group: "Greek" },
+    { value: "b", label: "Beta", group: "Greek", disabled: true },
+    { value: "c", label: "Cat", group: "Animals" },
+  ];
+  render(<Combobox aria-label="R" value="" onValueChange={onValueChange} items={gi} defaultOpen renderOption={(i) => <b>{i.label}!</b>} />);
+  expect(await screen.findByRole("group", { name: "Greek" })).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Animals" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("option", { name: "Beta!" }));
+  expect(onValueChange).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("option", { name: "Alpha!" }));
+  expect(onValueChange).toHaveBeenCalledWith("a");
+});
