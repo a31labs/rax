@@ -170,6 +170,9 @@ const columns: Column<Service>[] = [
       <Section title="Pages" note="Three rows per page. Selection survives paging.">
         <Paged />
       </Section>
+      <Section title="Expandable rows and page size" note={<><code>renderExpanded</code> adds a chevron per row; <code>pageSizeOptions</code> adds a Rows per page select and the row range.</>}>
+        <DataTable {...base} label="Expandable services" pageSize={3} pageSizeOptions={[3, 5, 10]} renderExpanded={(s) => <p>{s.desc}</p>} />
+      </Section>
       <Section title="Server data" note={<>With <code>manual</code> a fake loader answers after 400 ms; the filter debounces by 200 ms.</>}>
         <ServerData />
       </Section>
