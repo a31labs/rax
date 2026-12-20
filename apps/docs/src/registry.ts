@@ -50,6 +50,7 @@ const CopyFieldPage = lazyPage(() => import("./pages/copy-field"), "CopyFieldPag
 const DataTablePage = lazyPage(() => import("./pages/data-table"), "DataTablePage");
 const DialogPage = lazyPage(() => import("./pages/dialog"), "DialogPage");
 const EmptyStatePage = lazyPage(() => import("./pages/empty-state"), "EmptyStatePage");
+const FormPage = lazyPage(() => import("./pages/form"), "FormPage");
 const FieldPage = lazyPage(() => import("./pages/field"), "FieldPage");
 const FilterBarPage = lazyPage(() => import("./pages/filter-bar"), "FilterBarPage");
 const IconButtonPage = lazyPage(() => import("./pages/icon-button"), "IconButtonPage");
@@ -116,6 +117,7 @@ export const pages: DocPage[] = [
   c("checkbox", "Checkbox", "Forms", "Choices in a form that submits.", CheckboxPage),
   c("radio", "Radio", "Forms", "One choice out of a few, all visible at once.", RadioPage),
   c("switch", "Switch", "Forms", "An on/off setting that applies immediately.", SwitchPage),
+  c("form", "Form", "Forms", "Native form with Standard Schema validation, async submit and errors mapped to fields.", FormPage),
   c("copy-field", "Copy field", "Forms", "A read-only value with a copy button that confirms inline.", CopyFieldPage),
   c("badge", "Badge", "Display", "Status and counts. Status always pairs a glyph with a word.", BadgePage),
   c("alert", "Alert", "Display", "An inline message with a status.", AlertPage),
