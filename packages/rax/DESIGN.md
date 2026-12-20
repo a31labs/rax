@@ -170,6 +170,9 @@ Props: `label` (required: the aria-label and the native `title` tooltip), `icon`
 #### Spinner, `@a31labs/rax/spinner`
 Prop `delay` (ms, default 100). Hidden until the delay passes; static under reduced motion.
 
+#### Labels, `@a31labs/rax/labels`
+`LabelsProvider` (`labels`, `locale`) translates every built-in string: `defaultLabels` has one camelCase namespace per component, and each component with strings takes `labels?: LabelsOf<'ns'>`. Precedence: defaults, provider, `labels` prop; `undefined` never overrides; string props such as `emptyText` win over labels. Counts are function labels that receive pre-formatted strings (`pageOf(page, total)`). `useLocale()` returns the provider's canonical locale, else a fixed `en-US` (never the runtime locale, so SSR matches). Never call `toLocaleString()`, `toLocaleDateString()` or `localeCompare()` without a locale in components.
+
 #### Field, `@a31labs/rax/field`
 Props: `label`, `hint`, `error`, `className`, `ref` (root element), one control as the child (Input, Textarea, Select, ...). Label on top (500), hint below in ink-2 at 14px. With `error` the control gets a danger outline and the hint is replaced by the error text in danger-ink, weight 500, with the danger glyph in front. In a grid the field keeps label and control at the top when its row is taller (a neighbour with a hint), so controls in one row line up. `FieldGroup` (`label`, `hint`, `error`, children, plus native fieldset props) is the same for a set of controls without one input (checkbox list, TileGroup, rows of inputs): a fieldset whose legend looks like the label, with `aria-describedby` on the hint or error and `aria-invalid` with `error`. `FieldError` is the error line on its own (glyph and text, nothing without children) for errors under rows of controls. The hook `useBlurValidation(value, validate)` returns `{ error, onBlur }`: no error until the first blur, then live while the user fixes it.
 

@@ -4,6 +4,7 @@ import { cx } from "../lib/cx";
 import { StatusIcon } from "../lib/status-icon";
 import { useFieldsetDisabled } from "../lib/use-fieldset-disabled";
 import { Spinner } from "../spinner";
+import { type LabelsOf, useLabels } from "../labels";
 
 export type FileDropProps = {
   onFiles: (files: File[]) => void;
@@ -16,6 +17,7 @@ export type FileDropProps = {
   loading?: boolean;
   label?: string;
   hint?: string;
+  labels?: LabelsOf<"fileDrop">;
   children?: ReactNode; // custom preview, below the target
 } & Omit<ComponentProps<"div">, "children" | "onDrop">;
 
@@ -26,7 +28,8 @@ const accepts = (f: File, accept?: string) => !accept || accept.split(",").some(
   return t.startsWith(".") ? f.name.toLowerCase().endsWith(t) : t.endsWith("/*") ? f.type.startsWith(t.slice(0, -1)) : f.type === t;
 });
 
-export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disabledProp, loading, label, hint, children, className, ref, ...rest }: FileDropProps) {
+export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disabledProp, loading, label, hint, labels, children, className, ref, ...rest }: FileDropProps) {
+  const l = useLabels("fileDrop", labels);
   const [root, fsDisabled] = useFieldsetDisabled(ref);
   const disabled = disabledProp || fsDisabled;
   const input = useRef<HTMLInputElement>(null);
@@ -39,8 +42,8 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
     const files = [...(list ?? [])].slice(0, multiple ? undefined : 1);
     const errors: string[] = [], ok: File[] = [];
     for (const f of files) {
-      if (!accepts(f, accept)) errors.push(`${f.name} is not an accepted file type.`);
-      else if (maxSize !== undefined && f.size > maxSize) errors.push(`${f.name} is larger than ${size(maxSize)}.`);
+      if (!accepts(f, accept)) errors.push(l.notAccepted(f.name));
+      else if (maxSize !== undefined && f.size > maxSize) errors.push(l.tooLarge(f.name, size(maxSize)));
       else ok.push(f);
     }
     setError(errors.join(" ") || undefined);
@@ -56,7 +59,7 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
       <button type="button" className="rax-file-drop__target" disabled={disabled} onClick={() => { if (!loading) input.current?.click(); }} aria-labelledby={labelId}
         aria-describedby={[hint && hintId, error && errId].filter(Boolean).join(" ") || undefined}>
         {loading ? <span className="rax-file-drop__icon"><Spinner /></span> : <Upload aria-hidden className="rax-file-drop__icon" />}
-        <span id={labelId} className="rax-file-drop__label">{label ?? (multiple ? "Choose files or drop them here" : "Choose a file or drop it here")}</span>
+        <span id={labelId} className="rax-file-drop__label">{label ?? (multiple ? l.chooseMultiple : l.chooseOne)}</span>
         {hint && <span id={hintId} className="rax-file-drop__hint">{hint}</span>}
       </button>
       <input ref={input} type="file" hidden accept={accept} multiple={multiple} disabled={disabled} tabIndex={-1}

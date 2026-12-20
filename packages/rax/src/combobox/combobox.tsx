@@ -2,6 +2,7 @@ import { Combobox as C } from "@base-ui/react/combobox";
 import { Check, ChevronDown, X } from "lucide-react";
 import { type ComponentProps, useState } from "react";
 import { cx } from "../lib/cx";
+import { type LabelsOf, useLabels } from "../labels";
 
 export type ComboboxItem = { value: string; label: string; keywords?: string[] };
 type Opt = ComboboxItem & { create?: string };
@@ -18,6 +19,7 @@ export type ComboboxProps = (
   /** Shows a final "Create “query”" option. */
   onCreate?: (q: string) => void;
   emptyText?: string;
+  labels?: LabelsOf<"combobox">;
   disabled?: boolean;
   name?: string;
   defaultOpen?: boolean;
@@ -30,7 +32,8 @@ const matches = (it: Opt, q: string) => {
 };
 
 export function Combobox(props: ComboboxProps) {
-  const { multiple, value, onValueChange, items, placeholder, onQueryChange, onCreate, emptyText = "No results", disabled, name, defaultOpen, container, className, ...rest } = props;
+  const { multiple, value, onValueChange, items, placeholder, onQueryChange, onCreate, emptyText, labels, disabled, name, defaultOpen, container, className, ...rest } = props;
+  const l = useLabels("combobox", labels);
   const [query, setQuery] = useState("");
   // keeps labels of picked values that are no longer in (async) `items`
   const [picked, setPicked] = useState<Record<string, Opt>>({});
@@ -40,7 +43,7 @@ export function Combobox(props: ComboboxProps) {
 
   const q = query.trim();
   const showCreate = onCreate && q && !items.some((it) => it.label.toLowerCase() === q.toLowerCase());
-  const opts: Opt[] = showCreate ? [...items, { value: `\0create:${q}`, label: `Create “${q}”`, create: q }] : items;
+  const opts: Opt[] = showCreate ? [...items, { value: `\0create:${q}`, label: l.create(q), create: q }] : items;
 
   const pick = (next: Opt[]) => {
     const created = next.find((it) => it.create);
@@ -64,7 +67,7 @@ export function Combobox(props: ComboboxProps) {
             {selected.map((it) => (
               <C.Chip key={it.value} className="rax-combobox__chip" aria-label={it.label}>
                 {it.label}
-                <C.ChipRemove className="rax-combobox__chip-remove" aria-label={`Remove ${it.label}`}><X aria-hidden /></C.ChipRemove>
+                <C.ChipRemove className="rax-combobox__chip-remove" aria-label={l.remove(it.label)}><X aria-hidden /></C.ChipRemove>
               </C.Chip>
             ))}
             <C.Input {...rest} placeholder={selected.length ? undefined : placeholder} className="rax-combobox__input" />
@@ -72,12 +75,12 @@ export function Combobox(props: ComboboxProps) {
         ) : (
           <C.Input {...rest} placeholder={placeholder} className="rax-combobox__input" />
         )}
-        <C.Trigger className="rax-combobox__trigger" aria-label="Show options"><ChevronDown aria-hidden /></C.Trigger>
+        <C.Trigger className="rax-combobox__trigger" aria-label={l.showOptions}><ChevronDown aria-hidden /></C.Trigger>
       </C.InputGroup>
       <C.Portal container={container}>
         <C.Positioner sideOffset={4} className="rax-float-pos">
           <C.Popup className="rax-float rax-combobox__popup">
-            <C.Empty className="rax-combobox__empty">{emptyText}</C.Empty>
+            <C.Empty className="rax-combobox__empty">{emptyText ?? l.empty}</C.Empty>
             <C.List className="rax-combobox__list">
               {(it: Opt) => (
                 <C.Item key={it.value} value={it} className={cx("rax-combobox__item", it.create && "rax-combobox__item--create")}>
