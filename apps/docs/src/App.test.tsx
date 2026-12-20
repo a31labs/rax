@@ -35,7 +35,7 @@ test("header and footer show the package version the docs were built from", asyn
   const { version } = (await import("../../../packages/rax/package.json")).default;
   history.replaceState(null, "", "/");
   render(<App />);
-  expect(screen.getByRole("link", { name: `Version ${version} on npm` }).textContent).toBe(`v${version}`);
+  expect(screen.getByRole("link", { name: `v${version} on npm` }).textContent).toBe(`v${version}`);
   expect(document.querySelector(".docs-foot")!.textContent).toContain(`Rax ${version} is MIT licensed.`);
 });
 
