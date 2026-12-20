@@ -121,7 +121,7 @@ export function PickerShell({ open, onOpenChange, focusDay, text, onClear, label
     <div className={cx("rax-date", className)}>
       <Popover open={open && !readOnly && !disabled} onOpenChange={(o) => { if (!o || !(readOnly || disabled)) onOpenChange(o); }} container={container} initialFocus={focusDay} aria-label={labels.popup} className={cx("rax-date__popup", popupClassName)}
         trigger={
-          <button {...rest} ref={setRef} type="button" disabled={disabled} aria-required={required || undefined} data-readonly={readOnly ? "" : undefined}
+          <button {...rest} ref={setRef} type="button" disabled={disabled} data-readonly={readOnly ? "" : undefined}
             data-placeholder={text ? undefined : ""} className={cx("rax-date__trigger", onClear && "rax-date__trigger--clearable")}>
             <CalendarDays aria-hidden className="rax-date__icon" />
             <span className="rax-date__text">{text ?? placeholder ?? "Pick a date"}</span>
@@ -153,6 +153,7 @@ export function DatePicker({ value, onValueChange, min, max, name, locale, weekS
       text={date && (hydrated || locale ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : value)}
       onClear={clearable && !rest.required && date ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name, value: date ? value! : "" }]}>
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- react-day-picker prop, not DOM autofocus */}
       <Calendar navLabel={l.nav} autoFocus={focusDay} mode="single" selected={date ?? undefined} defaultMonth={date ?? parsePlainDate(today) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={today} min={min} max={max}
         onSelect={(d: Date | undefined) => { if (d) onValueChange(formatPlainDate(d)); setOpen(false); }} />

@@ -61,6 +61,7 @@ export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESET
           })}
         </ul>
       )}
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- react-day-picker prop, not DOM autofocus */}
       <Calendar navLabel={l.nav} autoFocus={focusDay} mode="range" resetOnSelect excludeDisabled selected={draft ?? valid ?? undefined}
         numberOfMonths={months ?? (narrow ? 1 : 2)} defaultMonth={valid?.from ?? parsePlainDate(day) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={today} min={min} max={max}

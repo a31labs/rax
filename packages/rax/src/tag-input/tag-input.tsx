@@ -37,6 +37,7 @@ export function TagInput({ value, onValueChange, max, validate, suggestions, mon
   const described = [rest["aria-describedby"], error && errId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cx("rax-tags", mono && "rax-tags--mono", off && "rax-tags--off", className)}>
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- mouse-only shortcut focusing the input, which is keyboard reachable */}
       <div className="rax-tags__box" onMouseDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); e.currentTarget.querySelector("input")?.focus(); } }}>
         {value.map((t) => (
           <span key={t} className="rax-tags__chip" translate="no">

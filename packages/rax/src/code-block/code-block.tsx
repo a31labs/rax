@@ -31,6 +31,7 @@ export function CodeBlock({ code, title, language, wrap, className, ...rest }: C
     <div {...rest} data-language={language} className={cx("rax-code", wrap && "rax-code--wrap", className)}>
       {title != null && <div className="rax-code__head"><span className="rax-code__title">{title}</span>{button}</div>}
       {title == null && button}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard focusable (WCAG 2.1.1) */}
       <pre className="rax-code__pre" tabIndex={0} translate="no"><code ref={codeRef}>{code}</code></pre>
     </div>
   );

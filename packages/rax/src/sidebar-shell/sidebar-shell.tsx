@@ -137,6 +137,7 @@ export function SidebarShell({
         </header>
       )}
       <Drawer open={drawer} onOpenChange={setDrawer} side="left" title="Navigation" className="rax-side-drawer">
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- delegated click closes drawer; links inside are keyboard-operable */}
         <div className="rax-side rax-side--drawer" onClick={closeOnLink}>
           {head}
           <nav aria-label="Main" className="rax-side__nav">{navStart != null && <div className="rax-side__start">{navStart}</div>}<Nav nav={nav} renderLink={renderLink} /></nav>
