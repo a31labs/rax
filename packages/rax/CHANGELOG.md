@@ -1,5 +1,21 @@
 # @a31labs/rax
 
+## 0.17.0
+
+### Minor Changes
+
+- 68af61a: Combobox: async support (`loading`, `filter`, `searchDelay`), item `group` and `disabled`, `renderOption`, `labels`.
+- 4b6944b: Field: `description`, `name`, `required`, `optional`, `hideLabel`, `orientation="horizontal"`. New `Form` with Standard Schema validation, async submitting state, errors mapped to `<Field name>` and focus on the first invalid control.
+- 86db09f: FileDrop: `name` (native form submit), controlled/uncontrolled `value`/`defaultValue`/`onValueChange` with a file list and remove buttons, `maxFiles`, `onReject`, `invalid`, `uploads` progress rows and `labels`.
+  Dialog and Drawer: `dirty` asks "Discard changes?" before Escape, backdrop click or the close button closes (`labels` to translate); Drawer gains `side="bottom"`.
+- acc6745: New `@a31labs/rax/labels` entry: `defaultLabels`, `LabelsProvider` (`labels`, `locale`), `useLabels`, `useLocale`. Built-in English strings of Pagination, Spinner, Drawer, Toast, Breadcrumbs, AppShell, RailShell, SidebarShell, ConfirmDialog, CopyField, CodeBlock, CopyButton, DataTable, SearchInput, FilterBar, Combobox, ColorInput, PasswordInput, SelectionBar, FileDrop, BarList and the date pickers can now be translated through the provider or a per-component `labels` prop; string props such as `emptyText` still win. DatePicker, NumberInput, Slider, RelativeTime and BarList use the provider locale unless `locale` is set; BarList and DataTable sorting no longer use the runtime locale.
+- e574588: DataTable: `renderExpanded`, `pageSizeOptions` + `onPageSizeChange`, footer row range, `locale`, `labels`. Pagination: unknown-total mode (`hasMore`), item range summary (`totalItems` + `pageSize`), `renderLink`, `locale`, `labels`; `pageCount` is now optional.
+
+### Patch Changes
+
+- 8e45ff9: Add jsx-a11y lint; narrow, documented lint-disable comments in source.
+- 4fe56ef: FileDrop: the button name now includes the hint text (WCAG 2.5.3 label in name); only errors stay in the description.
+
 ## 0.16.0
 
 ### Minor Changes
