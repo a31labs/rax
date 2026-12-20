@@ -87,7 +87,7 @@ export function FileDrop({ onFiles, accept, multiple, maxSize, disabled: disable
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
       onDrop={(e) => { e.preventDefault(); setOver(false); if (!disabled) take(e.dataTransfer.files); }}>
       <button type="button" className="rax-file-drop__target" disabled={disabled} onClick={() => { if (!loading) input.current?.click(); }} aria-labelledby={labelId}
-        aria-invalid={invalid || !!error || undefined} aria-describedby={[hint && hintId, error && errId].filter(Boolean).join(" ") || undefined}>
+        aria-describedby={[hint && hintId, error && errId].filter(Boolean).join(" ") || undefined}>
         {loading ? <span className="rax-file-drop__icon"><Spinner /></span> : <Upload aria-hidden className="rax-file-drop__icon" />}
         <span id={labelId} className="rax-file-drop__label">{label ?? (multiple ? "Choose files or drop them here" : "Choose a file or drop it here")}</span>
         {hint && <span id={hintId} className="rax-file-drop__hint">{hint}</span>}
