@@ -42,3 +42,15 @@ test("size widens the dialog", () => {
   rerender(<Dialog size="xl" open onOpenChange={() => {}} title="Edit">body</Dialog>);
   expect(screen.getByRole("dialog")).toHaveClass("rax-dialog--xl");
 });
+
+test("dirty Dialog asks before closing; discard closes, parent open=false still closes", async () => {
+  const onOpenChange = vi.fn();
+  const { rerender } = render(<Dialog dirty open onOpenChange={onOpenChange} title="Edit">body</Dialog>);
+  await userEvent.keyboard("{Escape}");
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(screen.getByText("Discard changes?")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+  rerender(<Dialog dirty open={false} onOpenChange={onOpenChange} title="Edit">body</Dialog>);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

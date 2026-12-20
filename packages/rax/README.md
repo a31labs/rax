@@ -59,6 +59,20 @@ Light and dark follow the system setting. Set `data-mode="light"` or `"dark"` on
 
 Each one has a page with live examples, its states and a copyable snippet: [rax.a31.at/components/all](https://rax.a31.at/components/all).
 
+## Labels and i18n
+
+Built-in strings (aria-labels, button texts, empty and error messages) live in `defaultLabels`, one namespace per component. Translate them once:
+
+```tsx
+import { LabelsProvider } from "@a31labs/rax/labels";
+
+<LabelsProvider locale="de-DE" labels={{ pagination: { next: "Weiter", pageOf: (page, total) => `Seite ${page} von ${total}` } }}>
+  <App />
+</LabelsProvider>
+```
+
+Components also take `labels={{ ... }}` per instance (defaults < provider < prop; `undefined` never overrides). `useLocale()` gives the provider locale, `en-US` without one.
+
 ## For coding agents
 
 The package ships its rule set as `DESIGN.md` (`node_modules/@a31labs/rax/DESIGN.md`): when to use which component, its props and the do's and don'ts. Point your agent at it, or use the bundled MCP server, which answers from the installed version:

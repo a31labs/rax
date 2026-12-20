@@ -2,6 +2,7 @@ import { NumberField as NF } from "@base-ui/react/number-field";
 import { Minus, Plus } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cx } from "../lib/cx";
+import { useLocale } from "../labels";
 
 /** `className` and `id` go to the wrapper (Base UI hands `id` to the input); `ref`, `aria-*` and other native input props go to the input, so it works inside Field. */
 export type NumberInputProps = {
@@ -18,9 +19,11 @@ export type NumberInputProps = {
 } & Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step">;
 
 export function NumberInput({
-  value, defaultValue, onValueChange, min, max, step, format, locale, controls = true,
+  value, defaultValue, onValueChange, min, max, step, format, locale: localeProp, controls = true,
   id, className, disabled, readOnly, required, name, form, ...rest
 }: NumberInputProps) {
+  const ctx = useLocale();
+  const locale = localeProp ?? ctx;
   const btn = "rax-btn rax-btn--ghost rax-btn--sm rax-btn--icon";
   return (
     <NF.Root id={id} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v)}

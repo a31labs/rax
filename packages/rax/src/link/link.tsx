@@ -4,6 +4,7 @@ import { createContext, useContext, type ComponentProps, type ReactElement, type
 export type LinkRenderProps = ComponentProps<"a"> & { href: string };
 export type LinkRender = (p: LinkRenderProps) => ReactElement;
 
+// eslint-disable-next-line jsx-a11y/anchor-has-content -- content arrives via spread children props
 const plainLink: LinkRender = (p) => <a {...p} />;
 const LinkCtx = createContext<LinkRender>(plainLink);
 

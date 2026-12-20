@@ -83,7 +83,7 @@ export function App({ route: initial }: { route?: Route }) {
       <a className="docs-skip" href="#content">Skip to content</a>
       <AppShell
         className="docs-app"
-        brand={<><a className="docs-brand" href={href(null)}><span className="docs-brand__mark" aria-hidden />Rax</a><a className="docs-version" href={NPM} aria-label={`Version ${VERSION} on npm`}>v{VERSION}</a></>}
+        brand={<><a className="docs-brand" href={href(null)}><span className="docs-brand__mark" aria-hidden />Rax</a><a className="docs-version" href={NPM} aria-label={`v${VERSION} on npm`}>v{VERSION}</a></>}
         nav={SECTIONS.map((s) => ({ label: s.label, href: href(first(s.id)), current: page?.section === s.id }))}
         actions={
           <>

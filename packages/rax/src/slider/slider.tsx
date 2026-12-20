@@ -1,5 +1,6 @@
 import { Slider as S } from "@base-ui/react/slider";
 import type { Ref } from "react";
+import { useLocale } from "../labels";
 import { cx } from "../lib/cx";
 
 type Range = [number, number];
@@ -29,10 +30,12 @@ export type SliderProps<V extends number | Range = number | Range> = {
   "data-state"?: "hover" | "focus";
 };
 
-export function Slider<V extends number | Range>({ label, showValue, className, value, defaultValue, onValueChange, onValueCommitted, ...rest }: SliderProps<V>) {
+export function Slider<V extends number | Range>({ label, showValue, locale: localeProp, className, value, defaultValue, onValueChange, onValueCommitted, ...rest }: SliderProps<V>) {
+  const ctx = useLocale();
+  const locale = localeProp ?? ctx;
   const range = Array.isArray(value ?? defaultValue);
   return (
-    <S.Root {...rest} value={value} defaultValue={defaultValue}
+    <S.Root {...rest} locale={locale} value={value} defaultValue={defaultValue}
       onValueChange={(v) => onValueChange?.(v as V)} onValueCommitted={(v) => onValueCommitted?.(v as V)}
       className={cx("rax-slider", className)}>
       <S.Control className="rax-slider__control">

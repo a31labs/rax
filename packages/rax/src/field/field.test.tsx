@@ -78,3 +78,13 @@ test("FieldError shows the danger glyph and renders nothing without a message", 
   rerender(<FieldError>{undefined}</FieldError>);
   expect(container).toBeEmptyDOMElement();
 });
+
+test("Field description, required, optional, hideLabel", () => {
+  const { rerender } = render(<Field label="Email" description="We never share it" hint="Work address" required hideLabel><Input /></Field>);
+  const input = screen.getByLabelText(/Email/);
+  expect(input).toBeRequired();
+  expect(input).toHaveAccessibleDescription("We never share it Work address");
+  expect(screen.getByText(/Email/).className).toContain("rax-sr-only");
+  rerender(<Field label="Nick" optional labels={{ optional: "Optional" }}><Input /></Field>);
+  expect(screen.getByText("(Optional)")).toBeInTheDocument();
+});

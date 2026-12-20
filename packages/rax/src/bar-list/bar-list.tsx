@@ -3,6 +3,7 @@ import { Button } from "../button";
 import { EmptyState } from "../empty-state";
 import { cx } from "../lib/cx";
 import { useLinkRender } from "../link";
+import { type LabelsOf, useLabels, useLocale } from "../labels";
 
 export type BarListItem = {
   label: ReactNode; value: number; href?: string; description?: ReactNode; action?: ReactNode;
@@ -17,10 +18,17 @@ export type BarListProps = {
   limit?: number;
   label?: string;
   empty?: { title: string; description?: string };
+  /** BCP 47 tag for number formatting; default from LabelsProvider, else en-US. */
+  locale?: string;
+  labels?: LabelsOf<"barList">;
   renderLink?: (p: BarListLinkProps) => ReactNode;
 } & Omit<ComponentProps<"div">, "children">;
 
-export function BarList({ items, format = (n) => n.toLocaleString(), showShare, total, limit, label, empty, renderLink: renderLinkProp, className, ...rest }: BarListProps) {
+export function BarList({ items, format: formatProp, showShare, total, limit, label, empty, locale: localeProp, labels, renderLink: renderLinkProp, className, ...rest }: BarListProps) {
+  const l = useLabels("barList", labels);
+  const ctx = useLocale();
+  const locale = localeProp ?? ctx;
+  const format = formatProp ?? ((n: number) => n.toLocaleString(locale));
   const contextLink = useLinkRender();
   const renderLink = renderLinkProp ?? contextLink;
   const [all, setAll] = useState(false);
@@ -57,7 +65,7 @@ export function BarList({ items, format = (n) => n.toLocaleString(), showShare, 
       </ul>
       {cut && (
         <Button size="sm" variant="ghost" className="rax-barlist__more" aria-expanded={all} aria-controls={listId} onClick={() => setAll(!all)}>
-          {all ? "Show less" : `Show all ${items.length}`}
+          {all ? l.showLess : l.showAll(items.length.toLocaleString(locale))}
         </Button>
       )}
     </div>

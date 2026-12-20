@@ -53,6 +53,11 @@
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     padding: 12px 20px; border-top: 1px solid var(--rax-line); font-size: var(--rax-fs-sm); color: var(--rax-ink-2);
   }
+  .rax-table-foot__size { display: inline-flex; align-items: center; gap: 8px; }
+  .rax-col-expand { width: 48px; padding-inline: 8px; }
+  .rax-expand-caret { transition: transform 120ms; }
+  [aria-expanded="true"] > .rax-expand-caret, [aria-expanded="true"] .rax-expand-caret { transform: rotate(90deg); }
+  .rax-row-detail > td { padding: 12px 20px; background: var(--rax-surface-2, transparent); }
   .rax-table-foot__counts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-variant-numeric: tabular-nums; }
 
   /* resizable columns: automatic layout until the first resize, then fixed widths plus the tail column */

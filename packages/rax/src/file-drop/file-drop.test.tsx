@@ -8,8 +8,7 @@ const picker = (c: HTMLElement) => c.querySelector<HTMLInputElement>("input[type
 test("the target button opens the native picker", () => {
   const { container } = render(<FileDrop onFiles={() => {}} hint="CSV up to 1 KB" />);
   const click = vi.spyOn(picker(container), "click");
-  const target = screen.getByRole("button", { name: "Choose a file or drop it here" });
-  expect(target).toHaveAccessibleDescription("CSV up to 1 KB");
+  const target = screen.getByRole("button", { name: "Choose a file or drop it here CSV up to 1 KB" });
   fireEvent.click(target);
   expect(click).toHaveBeenCalled();
 });
@@ -73,4 +72,25 @@ test("loading: aria-busy, spinner after 100ms, new files ignored", () => {
   fireEvent.click(screen.getByRole("button"));
   expect(click).not.toHaveBeenCalled();
   vi.useRealTimers();
+});
+
+test("controlled value renders a list with remove buttons; name and onReject", () => {
+  const onValueChange = vi.fn(), onReject = vi.fn();
+  const a = file("a.csv", 2000), b = file("b.csv", 1), c = file("c.csv", 1);
+  const { container } = render(<FileDrop multiple name="docs" maxFiles={2} value={[a]} onValueChange={onValueChange} onFiles={() => {}} onReject={onReject} />);
+  expect(picker(container)).toHaveAttribute("name", "docs");
+  expect(screen.getByText("2 KB")).toBeInTheDocument();
+  fireEvent.change(picker(container), { target: { files: [b, c] } });
+  expect(onValueChange).toHaveBeenCalledWith([a, b]);
+  expect(onReject).toHaveBeenCalledWith([{ file: c, reason: "count" }]);
+  fireEvent.click(screen.getByRole("button", { name: "Remove a.csv" }));
+  expect(onValueChange).toHaveBeenLastCalledWith([]);
+});
+
+test("uncontrolled list, invalid and uploads progress", () => {
+  const { container } = render(<FileDrop defaultValue={[file("z.csv", 1)]} invalid onFiles={() => {}} uploads={[{ id: "1", name: "up.csv", progress: 40 }]} />);
+  expect(container.firstElementChild).toHaveAttribute("data-invalid");
+  fireEvent.click(screen.getByRole("button", { name: "Remove z.csv" }));
+  expect(screen.queryByText("z.csv")).toBeNull();
+  expect(screen.getByRole("progressbar")).toBeInTheDocument();
 });

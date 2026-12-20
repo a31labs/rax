@@ -2,6 +2,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { useLinkRender } from "../link";
+import { type LabelsOf, useLabels } from "../labels";
 
 type ItemAttrs = Record<`data-${string}`, string>;
 export type RailLinkProps = { href: string; className: string; "aria-current"?: "page"; title?: string; children: ReactNode } & Partial<ItemAttrs>;
@@ -30,13 +31,15 @@ export type RailShellProps = {
   onSubnavCollapsedChange?: (collapsed: boolean) => void;
   children: ReactNode;
   renderLink?: (p: RailLinkProps) => ReactNode;
+  labels?: LabelsOf<"railShell">;
 } & Omit<ComponentProps<"div">, "children">;
 
 
 export function RailShell({
   brand, context, actions, rail, railEnd, subnav, children, renderLink: renderLinkProp,
-  subnavCollapsible, subnavCollapsed: controlled, defaultSubnavCollapsed = false, onSubnavCollapsedChange, className, ...rest
+  subnavCollapsible, subnavCollapsed: controlled, defaultSubnavCollapsed = false, onSubnavCollapsedChange, labels, className, ...rest
 }: RailShellProps) {
+  const l = useLabels("railShell", labels);
   const contextLink = useLinkRender();
   const renderLink = renderLinkProp ?? contextLink;
   const [own, setOwn] = useState(defaultSubnavCollapsed);
@@ -60,7 +63,7 @@ export function RailShell({
         {context != null && <div className="rax-rail-bar__context">{context}</div>}
         {actions != null && <div className="rax-rail-bar__actions">{actions}</div>}
       </header>
-      <nav aria-label="Main" className={cx("rax-rail", railNarrow && "rax-rail--narrow")}>
+      <nav aria-label={l.main} className={cx("rax-rail", railNarrow && "rax-rail--narrow")}>
         <ul className="rax-rail__list">{rail.map(railLink)}</ul>
         {railEnd && railEnd.length > 0 && <ul className="rax-rail__list rax-rail__list--end">{railEnd.map(railLink)}</ul>}
       </nav>
@@ -93,7 +96,7 @@ export function RailShell({
           {(subnavCollapsible || foot != null) && (
             <div className="rax-subnav__end">
               {subnavCollapsible && (
-                <button type="button" className="rax-subnav__collapse" aria-expanded={!narrow} aria-label={narrow ? "Expand navigation" : "Collapse navigation"} title={narrow ? "Expand navigation" : "Collapse navigation"} onClick={() => setNarrow(!narrow)}>
+                <button type="button" className="rax-subnav__collapse" aria-expanded={!narrow} aria-label={narrow ? l.expand : l.collapse} title={narrow ? l.expand : l.collapse} onClick={() => setNarrow(!narrow)}>
                   {narrow ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
                 </button>
               )}

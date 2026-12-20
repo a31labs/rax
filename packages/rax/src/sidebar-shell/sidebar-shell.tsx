@@ -4,6 +4,7 @@ import { Drawer } from "../drawer";
 import { IconButton } from "../icon-button";
 import { cx } from "../lib/cx";
 import { useLinkRender } from "../link";
+import { type LabelsOf, useLabels } from "../labels";
 
 type ItemAttrs = Record<`data-${string}`, string>;
 export type SidebarLinkProps = { href: string; className: string; "aria-current"?: "page"; children: ReactNode } & Partial<ItemAttrs>;
@@ -31,6 +32,7 @@ export type SidebarShellProps = {
   actions?: ReactNode;
   children: ReactNode;
   renderLink?: (p: SidebarLinkProps) => ReactNode;
+  labels?: LabelsOf<"sidebarShell">;
   /** Adds a button that narrows the sidebar to its icons. */
   collapsible?: boolean;
   /** Controlled collapsed state; leave unset to let the shell keep it. */
@@ -90,8 +92,9 @@ function Nav({ nav, renderLink, narrow = false }: Pick<SidebarShellProps, "nav">
 
 export function SidebarShell({
   brand, topbar, navStart, subtitle, switcher, nav, footer, actions, children, renderLink: renderLinkProp,
-  collapsible, collapsed: controlled, defaultCollapsed = false, onCollapsedChange, brandMark, collapsedFooter, className, ...rest
+  collapsible, collapsed: controlled, defaultCollapsed = false, onCollapsedChange, brandMark, collapsedFooter, labels, className, ...rest
 }: SidebarShellProps) {
+  const l = useLabels("sidebarShell", labels);
   const contextLink = useLinkRender();
   const renderLink = renderLinkProp ?? contextLink;
   const [drawer, setDrawer] = useState(false);
@@ -113,12 +116,12 @@ export function SidebarShell({
     <div {...rest} className={cx("rax-side-shell", narrow && "rax-side-shell--narrow", topbar != null && "rax-side-shell--bar", className)}>
       <aside className={cx("rax-side", narrow && "rax-side--narrow")}>
         {narrow ? (brandMark ?? brand) != null && <div className="rax-side__head">{brandMark ?? brand}</div> : head}
-        <nav aria-label="Main" className="rax-side__nav">{navStart != null && !narrow && <div className="rax-side__start">{navStart}</div>}<Nav nav={nav} renderLink={renderLink} narrow={narrow} /></nav>
+        <nav aria-label={l.main} className="rax-side__nav">{navStart != null && !narrow && <div className="rax-side__start">{navStart}</div>}<Nav nav={nav} renderLink={renderLink} narrow={narrow} /></nav>
         {collapsible && (
           <div className="rax-side__collapse">
-            <button type="button" className="rax-side__link rax-side__collapse-btn" aria-expanded={!narrow} title={narrow ? "Expand sidebar" : undefined} onClick={() => setNarrow(!narrow)}>
+            <button type="button" className="rax-side__link rax-side__collapse-btn" aria-expanded={!narrow} title={narrow ? l.expand : undefined} onClick={() => setNarrow(!narrow)}>
               <span className="rax-side__icon" aria-hidden>{narrow ? <PanelLeftOpen /> : <PanelLeftClose />}</span>
-              <span className="rax-side__label">{narrow ? "Expand sidebar" : "Collapse sidebar"}</span>
+              <span className="rax-side__label">{narrow ? l.expand : l.collapse}</span>
             </button>
           </div>
         )}
@@ -126,20 +129,21 @@ export function SidebarShell({
       </aside>
       {topbar != null ? (
         <header className="rax-side-top">
-          <IconButton variant="ghost" label="Open navigation" className="rax-side-top__menu" icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />
+          <IconButton variant="ghost" label={l.open} className="rax-side-top__menu" icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />
           {topbar}
         </header>
       ) : (
         <header className="rax-side-bar">
-          <IconButton variant="ghost" label="Open navigation" icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />
+          <IconButton variant="ghost" label={l.open} icon={<MenuIcon aria-hidden />} onClick={() => setDrawer(true)} />
           <div className="rax-side__name">{brand}</div>
           {actions != null && <div className="rax-side-bar__actions">{actions}</div>}
         </header>
       )}
       <Drawer open={drawer} onOpenChange={setDrawer} side="left" title="Navigation" className="rax-side-drawer">
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- delegated click closes drawer; links inside are keyboard-operable */}
         <div className="rax-side rax-side--drawer" onClick={closeOnLink}>
           {head}
-          <nav aria-label="Main" className="rax-side__nav">{navStart != null && <div className="rax-side__start">{navStart}</div>}<Nav nav={nav} renderLink={renderLink} /></nav>
+          <nav aria-label={l.main} className="rax-side__nav">{navStart != null && <div className="rax-side__start">{navStart}</div>}<Nav nav={nav} renderLink={renderLink} /></nav>
           {footer != null && <div className="rax-side__foot">{footer}</div>}
         </div>
       </Drawer>

@@ -1,6 +1,7 @@
 import { type ComponentProps, useEffect, useState } from "react";
 import { cx } from "../lib/cx";
 import { useHydrated } from "../lib/use-hydrated";
+import { useLocale } from "../labels";
 
 export type RelativeTimeProps = {
   date: Date | string | number;
@@ -21,7 +22,9 @@ function relative(ms: number, locale?: string) {
   return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(Math.round(n), unit);
 }
 
-export function RelativeTime({ date, locale, now, className, title, ...rest }: RelativeTimeProps) {
+export function RelativeTime({ date, locale: localeProp, now, className, title, ...rest }: RelativeTimeProps) {
+  const ctx = useLocale();
+  const locale = localeProp ?? ctx;
   const d = new Date(date);
   const t = d.getTime();
   const hydrated = useHydrated();

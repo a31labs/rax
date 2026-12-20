@@ -1,10 +1,12 @@
 import { Combobox as C } from "@base-ui/react/combobox";
 import { Check, ChevronDown, X } from "lucide-react";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { cx } from "../lib/cx";
+import { type LabelsOf, useLabels } from "../labels";
 
-export type ComboboxItem = { value: string; label: string; keywords?: string[] };
+export type ComboboxItem = { value: string; label: string; keywords?: string[]; /** Items with the same group render under a labelled heading. */ group?: string; disabled?: boolean };
 type Opt = ComboboxItem & { create?: string };
+type Grp = { value: string; items: Opt[] };
 
 /** `className` goes to the outlined group; `ref`, `id`, `onBlur`, `aria-*` and other native input props go to the input, so it works inside Field. */
 export type ComboboxProps = (
@@ -15,9 +17,17 @@ export type ComboboxProps = (
   placeholder?: string;
   /** Async search: called with the query; client filtering is skipped, pass the results as `items`. */
   onQueryChange?: (q: string) => void;
+  /** Debounce `onQueryChange` by this many ms. */
+  searchDelay?: number;
+  /** Shows the loading text in the popup and sets aria-busy. */
+  loading?: boolean;
+  /** `false` disables client filtering (server-filtered `items`). Defaults to false when `onQueryChange` is set. */
+  filter?: boolean;
+  renderOption?: (item: ComboboxItem) => ReactNode;
   /** Shows a final "Create “query”" option. */
   onCreate?: (q: string) => void;
   emptyText?: string;
+  labels?: LabelsOf<"combobox">;
   disabled?: boolean;
   name?: string;
   defaultOpen?: boolean;
@@ -30,8 +40,16 @@ const matches = (it: Opt, q: string) => {
 };
 
 export function Combobox(props: ComboboxProps) {
-  const { multiple, value, onValueChange, items, placeholder, onQueryChange, onCreate, emptyText = "No results", disabled, name, defaultOpen, container, className, ...rest } = props;
+  const { multiple, value, onValueChange, items, placeholder, onQueryChange, searchDelay, loading, filter, renderOption, onCreate, emptyText, labels, disabled, name, defaultOpen, container, className, ...rest } = props;
+  const l = useLabels("combobox", labels);
   const [query, setQuery] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const search = (v: string) => {
+    clearTimeout(timer.current);
+    if (searchDelay) timer.current = setTimeout(() => onQueryChange?.(v), searchDelay);
+    else onQueryChange?.(v);
+  };
   // keeps labels of picked values that are no longer in (async) `items`
   const [picked, setPicked] = useState<Record<string, Opt>>({});
   const find = (v: string) => items.find((it) => it.value === v) ?? picked[v] ?? { value: v, label: v };
@@ -40,7 +58,25 @@ export function Combobox(props: ComboboxProps) {
 
   const q = query.trim();
   const showCreate = onCreate && q && !items.some((it) => it.label.toLowerCase() === q.toLowerCase());
-  const opts: Opt[] = showCreate ? [...items, { value: `\0create:${q}`, label: `Create “${q}”`, create: q }] : items;
+  const opts: Opt[] = showCreate ? [...items, { value: `\0create:${q}`, label: l.create(q), create: q }] : items;
+
+  // grouped: group-less items (and the create option) go into a trailing label-less group
+  const grouped = opts.some((it) => it.group);
+  const groups: Grp[] = [];
+  if (grouped) {
+    for (const it of opts) {
+      const name = it.group ?? "";
+      let g = groups.find((x) => x.value === name);
+      if (!g) groups.push((g = { value: name, items: [] }));
+      g.items.push(it);
+    }
+  }
+  const renderItem = (it: Opt) => (
+    <C.Item key={it.value} value={it} disabled={it.disabled} className={cx("rax-combobox__item", it.create && "rax-combobox__item--create")}>
+      {renderOption && !it.create ? renderOption(it) : it.label}
+      <C.ItemIndicator className="rax-combobox__check"><Check aria-hidden /></C.ItemIndicator>
+    </C.Item>
+  );
 
   const pick = (next: Opt[]) => {
     const created = next.find((it) => it.create);
@@ -52,10 +88,10 @@ export function Combobox(props: ComboboxProps) {
 
   return (
     <C.Root<Opt, boolean | undefined>
-      items={opts} multiple={multiple} value={multiple ? selected : (selected[0] ?? null)}
+      items={grouped ? groups : opts} multiple={multiple} value={multiple ? selected : (selected[0] ?? null)}
       onValueChange={(v) => pick(v == null ? [] : Array.isArray(v) ? v : [v])}
-      onInputValueChange={(v) => { setQuery(v); onQueryChange?.(v); }}
-      filter={onQueryChange ? null : matches}
+      onInputValueChange={(v) => { setQuery(v); search(v); }}
+      filter={(filter ?? !onQueryChange) ? matches : null}
       isItemEqualToValue={(a, b) => a.value === b.value}
       disabled={disabled} name={name} defaultOpen={defaultOpen}>
       <C.InputGroup className={cx("rax-combobox", multiple && "rax-combobox--multiple", className)}>
@@ -64,7 +100,7 @@ export function Combobox(props: ComboboxProps) {
             {selected.map((it) => (
               <C.Chip key={it.value} className="rax-combobox__chip" aria-label={it.label}>
                 {it.label}
-                <C.ChipRemove className="rax-combobox__chip-remove" aria-label={`Remove ${it.label}`}><X aria-hidden /></C.ChipRemove>
+                <C.ChipRemove className="rax-combobox__chip-remove" aria-label={l.remove(it.label)}><X aria-hidden /></C.ChipRemove>
               </C.Chip>
             ))}
             <C.Input {...rest} placeholder={selected.length ? undefined : placeholder} className="rax-combobox__input" />
@@ -72,19 +108,22 @@ export function Combobox(props: ComboboxProps) {
         ) : (
           <C.Input {...rest} placeholder={placeholder} className="rax-combobox__input" />
         )}
-        <C.Trigger className="rax-combobox__trigger" aria-label="Show options"><ChevronDown aria-hidden /></C.Trigger>
+        <C.Trigger className="rax-combobox__trigger" aria-label={l.showOptions}><ChevronDown aria-hidden /></C.Trigger>
       </C.InputGroup>
       <C.Portal container={container}>
         <C.Positioner sideOffset={4} className="rax-float-pos">
-          <C.Popup className="rax-float rax-combobox__popup">
-            <C.Empty className="rax-combobox__empty">{emptyText}</C.Empty>
+          <C.Popup className="rax-float rax-combobox__popup" aria-busy={loading || undefined}>
+            {loading && <div role="status" className="rax-combobox__empty">{l.loading}</div>}
+            {!loading && <C.Empty className="rax-combobox__empty">{emptyText ?? l.empty}</C.Empty>}
             <C.List className="rax-combobox__list">
-              {(it: Opt) => (
-                <C.Item key={it.value} value={it} className={cx("rax-combobox__item", it.create && "rax-combobox__item--create")}>
-                  {it.label}
-                  <C.ItemIndicator className="rax-combobox__check"><Check aria-hidden /></C.ItemIndicator>
-                </C.Item>
-              )}
+              {grouped
+                ? (g: Grp) => (
+                    <C.Group key={g.value} items={g.items}>
+                      {g.value && <C.GroupLabel className="rax-combobox__group">{g.value}</C.GroupLabel>}
+                      <C.Collection>{renderItem}</C.Collection>
+                    </C.Group>
+                  )
+                : renderItem}
             </C.List>
           </C.Popup>
         </C.Positioner>

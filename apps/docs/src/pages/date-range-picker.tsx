@@ -34,7 +34,7 @@ export function DateRangePickerPage() {
       code={`<DateRangePicker value={range} onValueChange={setRange} max="2026-11-22" />
 // value is { from: "YYYY-MM-DD", to: "YYYY-MM-DD" } or null`}
     >
-      <Section title="Open" note="Shown open for review."><Host inline height={460}>{(c) => <DateRangePicker defaultOpen container={c} value={r} onValueChange={noop} today={today} locale="en" aria-label="Period" />}</Host></Section>
+      <Section title="Open" note="Shown open for review."><Host inline height={460}>{(c) => <Field label="Period"><DateRangePicker defaultOpen container={c} value={r} onValueChange={noop} today={today} locale="en" /></Field>}</Host></Section>
     </ComponentPage>
   );
 }

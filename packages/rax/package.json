@@ -117,6 +117,10 @@
       "types": "./dist/field/index.d.ts",
       "import": "./dist/field/index.js"
     },
+    "./form": {
+      "types": "./dist/form/index.d.ts",
+      "import": "./dist/form/index.js"
+    },
     "./badge": {
       "types": "./dist/badge/index.d.ts",
       "import": "./dist/badge/index.js"
@@ -256,6 +260,10 @@
     "./chip-group": {
       "types": "./dist/chip-group/index.d.ts",
       "import": "./dist/chip-group/index.js"
+    },
+    "./labels": {
+      "types": "./dist/labels/index.d.ts",
+      "import": "./dist/labels/index.js"
     },
     "./link": {
       "types": "./dist/link/index.d.ts",

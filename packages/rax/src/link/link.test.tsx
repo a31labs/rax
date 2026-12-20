@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-has-content -- content comes from children props / Base UI render */
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { BarList } from "../bar-list";

@@ -43,7 +43,7 @@ const areas = [
   { label: "Admin", description: "Users, depots and settings", icon: <Shield />, onSelect: () => {} },
 ];
 // the app icon opens the area switcher; collapsed, the icon alone does
-const brand = <Menu items={areas} trigger={<button type="button" className="docs-app-switch" aria-label="Switch area, current: Operations"><span className="docs-logo" aria-hidden />Fleetline<ChevronsUpDown aria-hidden className="docs-app-switch__chevron" /></button>} />;
+const brand = <Menu items={areas} trigger={<button type="button" className="docs-app-switch" aria-label="Fleetline, switch area (current: Operations)"><span className="docs-logo" aria-hidden />Fleetline<ChevronsUpDown aria-hidden className="docs-app-switch__chevron" /></button>} />;
 const mark = <Menu items={areas} trigger={<button type="button" className="docs-app-switch" aria-label="Switch area, current: Operations"><span className="docs-logo" aria-hidden /></button>} />;
 
 export function FleetScreen() {

@@ -12,8 +12,8 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ChevronUp, Columns3 } from "lucide-react";
-import { type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useMemo, useRef, useState } from "react";
+import { ChevronRight, ChevronUp, Columns3 } from "lucide-react";
+import { type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useId, useMemo, useRef, useState } from "react";
 import { Alert } from "../alert";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
@@ -23,9 +23,11 @@ import { cx } from "../lib/cx";
 import { Pagination } from "../pagination";
 import { Panel, type PanelProps } from "../panel";
 import { Popover } from "../popover";
+import { Select } from "../select";
 import { Skeleton } from "../skeleton";
 import { SortableList } from "../sortable-list";
 import { useTableLayout } from "./use-table-layout";
+import { type LabelsOf, useLabels, useLocale } from "../labels";
 
 export type Column<Row> = {
   id: string; header: string;
@@ -52,6 +54,7 @@ export type DataTableProps<Row> = {
   rows: Row[]; columns: Column<Row>[]; getRowId: (row: Row) => string;
   /** `refreshing` keeps the current rows on screen, dimmed and `aria-busy`, while new data loads. */
   state?: "ready" | "loading" | "refreshing" | "error"; error?: string; onRetry?: () => void;
+  labels?: LabelsOf<"dataTable">;
   empty?: { title: string; description?: ReactNode; action?: ReactNode };
   /** Adds row checkboxes; Shift-click selects or clears the range from the last clicked row. Select-all acts on every row matching the filter, across pages; in manual mode, on the current page only. */
   selectable?: boolean; selected?: Set<string>; onSelectedChange?: (s: Set<string>) => void;
@@ -79,9 +82,16 @@ export type DataTableProps<Row> = {
   toolbar?: ReactNode;
   /** Per-row `data-*` and `aria-*` attributes; `data-disabled` dims the row. */
   getRowAttrs?: (row: Row) => RowAttrs;
+  /** Adds a chevron toggle per row; the detail row spans every column. */
+  renderExpanded?: (row: Row) => ReactNode;
+  /** Adds a "Rows per page" select to the footer. */
+  pageSizeOptions?: number[]; onPageSizeChange?: (size: number) => void;
+  /** Locale for sorting and footer numbers; default: the LabelsProvider locale (en-US). */
+  locale?: string;
 } & Omit<PanelProps, "children" | "footer" | "flush">;
 
 export type RowAttrs = { [k: `data-${string}` | `aria-${string}`]: string | number | boolean | undefined };
+
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -97,8 +107,8 @@ type Value = string | number | undefined;
 // Ascending comparator for present values. Empty values never reach it: the column's
 // `sortUndefined: "last"` is applied before the table reverses the result for descending,
 // so a comparator alone cannot keep empties last in both directions.
-const compare = (a: Value, b: Value) =>
-  typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true });
+const compare = (a: Value, b: Value, locale: string) =>
+  typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), locale, { numeric: true });
 const isEmpty = (v: unknown) => v == null || v === "" || v === false;
 const NO_SELECTION = new Set<string>();
 const MIN_W = 64, MAX_W = 800, KEY_STEP = 16;
@@ -115,8 +125,13 @@ export const safeHref = (href: string | undefined) => {
 export function DataTable<Row extends RowData>({
   rows, columns, getRowId, state = "ready", error, onRetry, empty, selectable, selected = NO_SELECTION, onSelectedChange,
   globalFilter = "", filterFn, pageSize = 25, columnRules = false, density, manual, label,
-  resizable, reorderable, storageKey, rowHref, onRowNavigate, toolbar, getRowAttrs, actions, className, ...rest
+  resizable, reorderable, storageKey, rowHref, onRowNavigate, toolbar, getRowAttrs, renderExpanded, pageSizeOptions, onPageSizeChange, locale: localeProp, labels, actions, className, ...rest
 }: DataTableProps<Row>) {
+  const t = useLabels("dataTable", labels);
+  const ctxLocale = useLocale();
+  const locale = localeProp ?? ctxLocale;
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const detailId = useId();
   const [layout, setLayout] = useTableLayout(storageKey);
   const [drag, setDrag] = useState<{ id: string; width: number } | null>(null);
   const thRefs = useRef(new Map<string, HTMLTableCellElement>());
@@ -149,8 +164,8 @@ export function DataTable<Row extends RowData>({
     enableSorting: !!c.sortValue && !c.actions && sortable,
     sortUndefined: "last",
     sortDescFirst: c.firstSort === "desc",
-    sortFn: (a: TRow<typeof features, Row>, b: TRow<typeof features, Row>, id: string) => compare(a.getValue<Value>(id), b.getValue<Value>(id)),
-  })), [columns, sortable]);
+    sortFn: (a: TRow<typeof features, Row>, b: TRow<typeof features, Row>, id: string) => compare(a.getValue<Value>(id), b.getValue<Value>(id), locale),
+  })), [columns, sortable, locale]);
 
   const match = useMemo(() => filterFn ?? ((row: Row, q: string) => {
     const needle = q.toLowerCase();
@@ -182,7 +197,7 @@ export function DataTable<Row extends RowData>({
   const selectedCount = manual ? selected.size : rows.filter((r) => selected.has(getRowId(r))).length;
   const hidden = manual ? 0 : selectedCount - visibleSelected;
   const allVisible = visibleIds.length > 0 && visibleSelected === visibleIds.length;
-  const colSpan = shown.length + (selectable ? 1 : 0) + (tail ? 1 : 0);
+  const colSpan = shown.length + (selectable ? 1 : 0) + (renderExpanded ? 1 : 0) + (tail ? 1 : 0);
   const filler = tail && <td className="rax-col-tail" aria-hidden="true" />;
 
   // widths of every shown column, measuring the ones still on automatic layout
@@ -249,6 +264,7 @@ export function DataTable<Row extends RowData>({
     body = Array.from({ length: 5 }, (_, i) => (
       <tr key={i}>
         {selectable && <td className="rax-col-check" />}
+        {renderExpanded && <td className="rax-col-expand" />}
         {shown.map((c) => <td key={c.id} className={colClass(c)}><Skeleton className="rax-table__skeleton" width={c.numeric || c.actions ? "48px" : "60%"} /></td>)}
         {filler}
       </tr>
@@ -257,11 +273,11 @@ export function DataTable<Row extends RowData>({
     body = (
       <tr><td colSpan={colSpan} className="rax-table__state">
         <Alert tone="danger">{error ?? "Could not load data."}</Alert>
-        {onRetry && <Button size="sm" onClick={onRetry}>Retry</Button>}
+        {onRetry && <Button size="sm" onClick={onRetry}>{t.retry}</Button>}
       </td></tr>
     );
   } else if (!pageRows.length) {
-    const e = rows.length ? { title: "No matches", description: "Try a different filter." } : (empty ?? { title: "Nothing here yet" });
+    const e = rows.length ? { title: t.noMatches, description: t.noMatchesHint } : (empty ?? { title: t.empty });
     body = <tr><td colSpan={colSpan} className="rax-table__state"><EmptyState {...e} /></td></tr>;
   } else {
     body = pageRows.map((r) => {
@@ -272,13 +288,21 @@ export function DataTable<Row extends RowData>({
         onClick: (e: MouseEvent) => { if (!(e.target as Element).closest(INTERACTIVE) && !getSelection()?.toString()) go(href, r.original, newTab(e)); },
         onAuxClick: (e: MouseEvent) => { if (e.button === 1 && !(e.target as Element).closest(INTERACTIVE)) go(href, r.original, true); },
       } : {};
-      return (
+      const isOpen = !!renderExpanded && open.has(r.id);
+      const row = (
         <tr key={r.id} {...getRowAttrs?.(r.original)} aria-selected={selectable ? isSel : undefined} {...link}>
           {selectable && (
             // the whole cell is the checkbox's hit area
             <td className="rax-col-check" onClick={(e) => { if (e.target === e.currentTarget) toggle(r.id, !isSel, e.shiftKey); }}>
               <Checkbox aria-label={`Select ${String(columns[0]?.sortValue?.(r.original) ?? r.id)}`} checked={isSel}
                 onCheckedChange={(on, d) => toggle(r.id, on, !!(d.event as { shiftKey?: boolean } | undefined)?.shiftKey)} />
+            </td>
+          )}
+          {renderExpanded && (
+            <td className="rax-col-expand">
+              <IconButton size="sm" variant="ghost" label={isOpen ? t.collapse : t.expand} aria-expanded={isOpen} aria-controls={isOpen ? `${detailId}-${r.id}` : undefined}
+                icon={<ChevronRight aria-hidden className="rax-expand-caret" />}
+                onClick={() => setOpen((o) => { const n = new Set(o); if (isOpen) n.delete(r.id); else n.add(r.id); return n; })} />
             </td>
           )}
           {shown.map((c, i) => {
@@ -301,24 +325,30 @@ export function DataTable<Row extends RowData>({
           {filler}
         </tr>
       );
+      return isOpen ? [row, <tr key={`${r.id}-detail`} id={`${detailId}-${r.id}`} className="rax-row-detail"><td colSpan={colSpan}>{renderExpanded(r.original)}</td></tr>] : row;
     });
   }
 
   const pageIndex = manual && "page" in manual ? manual.page : table.state.pagination.pageIndex;
   const pageCount = manual ? ("pageCount" in manual ? manual.pageCount : 1) : table.getPageCount();
+  const curSize = manual ? pageSize : table.state.pagination.pageSize;
+  const nf = new Intl.NumberFormat(locale);
+  const grand = manual ? ("onLoadMore" in manual ? undefined : manual.total) : visible.length;
+  const rangeText = grand != null && pageRows.length > 0 && (pageCount > 1 || pageSizeOptions)
+    ? t.range(nf.format(pageIndex * curSize + 1), nf.format(pageIndex * curSize + pageRows.length), nf.format(grand)) : undefined;
   const headers = new Map(table.getHeaderGroups()[0]!.headers.map((h) => [h.id, h]));
-  const total = fixed ? shown.reduce((sum, c) => sum + (widthOf(c.id) ?? MIN_W), (selectable ? 48 : 0) + tailMin) : 0;
+  const total = fixed ? shown.reduce((sum, c) => sum + (widthOf(c.id) ?? MIN_W), (selectable ? 48 : 0) + (renderExpanded ? 48 : 0) + tailMin) : 0;
   const columnItem = (c: Column<Row>) => canHide(c)
     ? <Checkbox key={c.id} label={c.header} checked={!hiddenIds.has(c.id)} onCheckedChange={(on) => toggleColumn(c.id, on)} />
     : <span key={c.id} className="rax-table-cols__name">{c.header}</span>;
   const columnMenu = menuColumns.length > 0 && (
-    <Popover trigger={<IconButton size="sm" variant="ghost" label="Columns" icon={<Columns3 aria-hidden />} />} side="bottom">
+    <Popover trigger={<IconButton size="sm" variant="ghost" label={t.columns} icon={<Columns3 aria-hidden />} />} side="bottom">
       <div className={cx("rax-table-cols", reorderable && "rax-table-cols--sortable")} role="group" aria-label={`${label} columns`}>
         {reorderable ? (
           <SortableList items={menuColumns} getId={(c) => c.id} itemLabel={(c) => c.header} label={`${label} column order`} renderItem={columnItem}
             onReorder={(next) => setLayout({ ...layout, order: next.map((c) => c.id) })} />
         ) : menuColumns.map(columnItem)}
-        {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null, order: null })}>Reset columns</Button>}
+        {customised && <Button size="sm" variant="ghost" className="rax-table-cols__reset" onClick={() => setLayout({ widths: {}, hidden: null, order: null })}>{t.resetColumns}</Button>}
       </div>
     </Popover>
   );
@@ -331,6 +361,7 @@ export function DataTable<Row extends RowData>({
           {fixed && (
             <colgroup>
               {selectable && <col style={{ width: 48 }} />}
+              {renderExpanded && <col style={{ width: 48 }} />}
               {shown.map((c) => <col key={c.id} className={cx(c.hideBelow && `rax-hide-below-${c.hideBelow}`)} style={{ width: widthOf(c.id) ?? MIN_W }} />)}
               <col />
             </colgroup>
@@ -339,9 +370,10 @@ export function DataTable<Row extends RowData>({
             <tr>
               {selectable && (
                 <th className="rax-col-check">
-                  <Checkbox aria-label="Select all" disabled={!ready || !visibleIds.length} checked={allVisible} indeterminate={visibleSelected > 0 && !allVisible} onCheckedChange={toggleAll} />
+                  <Checkbox aria-label={t.selectAll} disabled={!ready || !visibleIds.length} checked={allVisible} indeterminate={visibleSelected > 0 && !allVisible} onCheckedChange={toggleAll} />
                 </th>
               )}
+              {renderExpanded && <th className="rax-col-expand"><span className="rax-th-sr">{t.expand}</span></th>}
               {shown.map((c) => {
                 const h = headers.get(c.id)!;
                 const sorted = h.column.getIsSorted();
@@ -356,6 +388,7 @@ export function DataTable<Row extends RowData>({
                       </button>
                     ) : name}
                     {resizable && (
+                      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- focusable ARIA separator (window splitter), arrow-key resize
                       <div role="separator" aria-orientation="vertical" tabIndex={0} className="rax-th-resize" aria-label={`Resize ${c.header} column`}
                         aria-valuenow={w ?? MIN_W} aria-valuemin={MIN_W} aria-valuemax={MAX_W} aria-valuetext={w == null ? "Automatic width" : `${w} pixels`}
                         onPointerDown={(e) => startResize(c.id, e)} onKeyDown={(e) => keyResize(c.id, e)} onDoubleClick={resetWidths} />
@@ -364,6 +397,7 @@ export function DataTable<Row extends RowData>({
                 );
               })}
               {/* role none: not a column header, the menu button stays reachable */}
+              {/* eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role -- role=none th hides the header role on purpose */}
               {tail && <th className="rax-col-tail" role="none">{columnMenu}</th>}
             </tr>
           </thead>
@@ -374,11 +408,19 @@ export function DataTable<Row extends RowData>({
         <div className="rax-table-foot">
           <span className="rax-table-foot__counts">
             <span>{`${manual && manual.total == null ? visible.length : `${visible.length} of ${manual ? manual.total : rows.length}`} ${label.toLowerCase()}`}</span>
+            {rangeText && <span>{rangeText}</span>}
             {selectedCount > 0 && <span>{hidden > 0 ? `${selectedCount} selected, ${hidden} hidden by filter` : `${selectedCount} selected`}</span>}
           </span>
+          {pageSizeOptions && !(manual && "onLoadMore" in manual) && (
+            <span className="rax-table-foot__size">
+              <span id={`${detailId}-size`}>{t.rowsPerPage}</span>
+              <Select aria-labelledby={`${detailId}-size`} value={String(curSize)} items={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
+                onValueChange={(v) => { if (!manual) table.setPageSize(Number(v)); onPageSizeChange?.(Number(v)); }} />
+            </span>
+          )}
           {manual && "onLoadMore" in manual
-            ? manual.hasMore && <Button size="sm" loading={manual.loadingMore} onClick={manual.onLoadMore}>Load more</Button>
-            : pageCount > 1 && <Pagination aria-label={`${label} pagination`} page={pageIndex} pageCount={pageCount} onPageChange={(p) => (manual && "onPageChange" in manual ? manual.onPageChange(p) : table.setPageIndex(p))} />}
+            ? manual.hasMore && <Button size="sm" loading={manual.loadingMore} onClick={manual.onLoadMore}>{t.loadMore}</Button>
+            : (pageCount > 1) && <Pagination aria-label={`${label} pagination`} locale={locale} page={pageIndex} pageCount={pageCount} onPageChange={(p) => (manual && "onPageChange" in manual ? manual.onPageChange(p) : table.setPageIndex(p))} />}
         </div>
       )}
     </Panel>

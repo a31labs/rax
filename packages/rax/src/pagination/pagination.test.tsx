@@ -28,3 +28,26 @@ test("root spreads native props and takes ref", () => {
   expect(ref.current).toHaveAttribute("data-x", "1");
   expect(ref.current).toHaveClass("rax-pagination", "extra");
 });
+
+test("unknown total: hasMore drives Next, no page count", async () => {
+  const onPageChange = vi.fn();
+  const { rerender } = render(<Pagination page={1} hasMore onPageChange={onPageChange} />);
+  expect(screen.getByRole("navigation")).toHaveTextContent("Page 2");
+  expect(screen.getByRole("navigation")).not.toHaveTextContent("of");
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(onPageChange).toHaveBeenCalledWith(2);
+  rerender(<Pagination page={1} hasMore={false} onPageChange={onPageChange} />);
+  expect(screen.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
+});
+
+test("item range summary", () => {
+  render(<Pagination page={1} pageCount={4} pageSize={50} totalItems={340} locale="en" onPageChange={() => {}} />);
+  expect(screen.getByText("Showing 51–100 of 340")).toBeInTheDocument();
+});
+
+test("renderLink makes Previous and Next real links", () => {
+  render(<Pagination page={0} pageCount={3} onPageChange={() => {}} renderLink={(p, props) => <a href={`?page=${p + 1}`} {...props}>{props.children}</a>} />);
+  expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "?page=2");
+  expect(screen.queryByRole("link", { name: "Previous" })).toBeNull(); // cannot move: stays a disabled button
+  expect(screen.getByRole("button", { name: "Previous" })).toHaveAttribute("aria-disabled", "true");
+});

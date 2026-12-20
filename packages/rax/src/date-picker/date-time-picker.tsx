@@ -1,6 +1,7 @@
-import { Calendar, type PickerBaseProps, pickerLabels, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
+import { Calendar, type PickerBaseProps, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
 import { formatPlainDate, parsePlainDate, todayIn, zonedInstant, zonedParts } from "./plain-date";
 import { TimeInput } from "./time-input";
+import { useExplicitLocale, useLabels } from "../labels";
 
 export type DateTimePickerProps = {
   /** An instant; shown and picked as wall-clock time in `timeZone`. */
@@ -11,8 +12,10 @@ export type DateTimePickerProps = {
 } & PickerBaseProps;
 
 /** Calendar plus a time field. `min`/`max` are plain dates in `timeZone`; `name` posts the instant as an ISO string (UTC). */
-export function DateTimePicker({ value, onValueChange, timeZone, min, max, name, locale, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DateTimePickerProps) {
-  const l = pickerLabels({ clear: "Clear date and time", popup: "Choose date and time" }, labels);
+export function DateTimePicker({ value, onValueChange, timeZone, min, max, name, locale: localeProp, weekStartsOn, clearable = true, today, defaultOpen, labels, ...rest }: DateTimePickerProps) {
+  const ctx = useExplicitLocale();
+  const locale = localeProp ?? ctx;
+  const l = useLabels("dateTimePicker", labels);
   const hydrated = useHydrated();
   const { open, setOpen, focusDay } = usePickerOpen(defaultOpen, rest.readOnly || rest.disabled);
   const instant = value && !Number.isNaN(value.getTime()) ? value : null;
@@ -25,6 +28,7 @@ export function DateTimePicker({ value, onValueChange, timeZone, min, max, name,
         : timeZone ? `${parts!.date} ${parts!.time}` : "")}
       onClear={clearable && !rest.required && instant ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name, value: instant ? instant.toISOString() : "" }]} popupClassName="rax-date__popup--time">
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- react-day-picker prop, not DOM autofocus */}
       <Calendar navLabel={l.nav} autoFocus={focusDay} mode="single" selected={parsePlainDate(parts?.date) ?? undefined} defaultMonth={parsePlainDate(parts?.date ?? day) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={day} min={min} max={max}
         onSelect={(d: Date | undefined) => { if (d) emit(formatPlainDate(d), parts?.time ?? "00:00"); }} />
