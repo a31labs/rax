@@ -21,4 +21,9 @@
   .rax-file-drop__hint { font-size: var(--rax-fs-sm); color: var(--rax-ink-2); }
   .rax-file-drop__error { display: flex; align-items: center; gap: 6px; font-size: var(--rax-fs-sm); font-weight: 500; color: var(--rax-danger-ink); }
   .rax-file-drop__error .rax-status-icon { flex: none; width: 1em; height: 1em; }
+  .rax-file-drop[data-invalid] { border-color: var(--rax-danger); }
+  .rax-file-drop__list { list-style: none; padding: 0; display: grid; gap: 6px; font-size: var(--rax-fs); }
+  .rax-file-drop__item { display: flex; align-items: center; gap: 8px; }
+  .rax-file-drop__item > button { margin-left: auto; border: 0; background: none; color: var(--rax-ink-2); font-size: 18px; cursor: pointer; }
+  .rax-file-drop__item > .rax-progress { flex: 1; }
 }

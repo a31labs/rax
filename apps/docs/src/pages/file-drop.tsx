@@ -18,6 +18,8 @@ export function FileDropPage() {
       states={
         <Stack narrow>
           <FileDrop className="rax-file-drop--over" label="Drag-over state" onFiles={() => {}} />
+          <FileDrop multiple name="attachments" maxFiles={3} label="With list, name and maxFiles" defaultValue={[]} onFiles={() => {}} />
+          <FileDrop invalid label="Invalid" onFiles={() => {}} />
           <FileDrop disabled label="Uploads are paused" onFiles={() => {}} />
         </Stack>
       }

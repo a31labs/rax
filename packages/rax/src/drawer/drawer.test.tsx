@@ -32,3 +32,13 @@ test("size lg widens the sheet", () => {
   render(<Drawer size="lg" open onOpenChange={() => {}} title="Rule">form</Drawer>);
   expect(screen.getByRole("dialog", { name: "Rule" })).toHaveClass("rax-drawer--lg");
 });
+
+test("dirty Drawer confirms on the close button; bottom side", async () => {
+  const onOpenChange = vi.fn();
+  render(<Drawer dirty side="bottom" open onOpenChange={onOpenChange} title="Filters">body</Drawer>);
+  expect(screen.getByRole("dialog", { name: "Filters" })).toHaveClass("rax-drawer--bottom");
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(onOpenChange).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
