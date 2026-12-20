@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/no-autofocus -- autoFocus is react-day-picker's prop, not DOM autofocus */
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { bounds, Calendar, type PickerBaseProps, pickerLabels, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
@@ -62,6 +61,7 @@ export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESET
           })}
         </ul>
       )}
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- react-day-picker prop, not DOM autofocus */}
       <Calendar navLabel={l.nav} autoFocus={focusDay} mode="range" resetOnSelect excludeDisabled selected={draft ?? valid ?? undefined}
         numberOfMonths={months ?? (narrow ? 1 : 2)} defaultMonth={valid?.from ?? parsePlainDate(day) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={today} min={min} max={max}

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/no-autofocus -- autoFocus is react-day-picker's prop, not DOM autofocus */
 import { Calendar, type PickerBaseProps, pickerLabels, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
 import { formatPlainDate, parsePlainDate, todayIn, zonedInstant, zonedParts } from "./plain-date";
 import { TimeInput } from "./time-input";
@@ -26,6 +25,7 @@ export function DateTimePicker({ value, onValueChange, timeZone, min, max, name,
         : timeZone ? `${parts!.date} ${parts!.time}` : "")}
       onClear={clearable && !rest.required && instant ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name, value: instant ? instant.toISOString() : "" }]} popupClassName="rax-date__popup--time">
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- react-day-picker prop, not DOM autofocus */}
       <Calendar navLabel={l.nav} autoFocus={focusDay} mode="single" selected={parsePlainDate(parts?.date) ?? undefined} defaultMonth={parsePlainDate(parts?.date ?? day) ?? undefined}
         locale={locale} weekStartsOn={weekStartsOn} today={day} min={min} max={max}
         onSelect={(d: Date | undefined) => { if (d) emit(formatPlainDate(d), parts?.time ?? "00:00"); }} />

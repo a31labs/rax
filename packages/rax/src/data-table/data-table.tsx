@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-interactive-element-to-noninteractive-role -- focusable ARIA separator (window splitter pattern, arrow-key resize); role=none th hides the header role on purpose */
 import {
   type ColumnDef,
   type Row as TRow,
@@ -357,6 +356,7 @@ export function DataTable<Row extends RowData>({
                       </button>
                     ) : name}
                     {resizable && (
+                      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- focusable ARIA separator (window splitter), arrow-key resize
                       <div role="separator" aria-orientation="vertical" tabIndex={0} className="rax-th-resize" aria-label={`Resize ${c.header} column`}
                         aria-valuenow={w ?? MIN_W} aria-valuemin={MIN_W} aria-valuemax={MAX_W} aria-valuetext={w == null ? "Automatic width" : `${w} pixels`}
                         onPointerDown={(e) => startResize(c.id, e)} onKeyDown={(e) => keyResize(c.id, e)} onDoubleClick={resetWidths} />
@@ -365,6 +365,7 @@ export function DataTable<Row extends RowData>({
                 );
               })}
               {/* role none: not a column header, the menu button stays reachable */}
+              {/* eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role -- role=none th hides the header role on purpose */}
               {tail && <th className="rax-col-tail" role="none">{columnMenu}</th>}
             </tr>
           </thead>
