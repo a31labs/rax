@@ -12,15 +12,14 @@ const routes = (readdirSync(dist, { recursive: true, encoding: "utf8" }) as stri
   .map((f) => "/" + relative(".", dirname(f)).replace(/^\.$/, ""))
   .sort();
 
-// Known violations in library components. Narrow on purpose; remove once fixed in packages/rax.
+// Exclusions that are not fixable in this repo. Keep narrow; each needs a reason.
 // route: substring of the route ("" = any); selector: substring of the axe target ("" = any node).
-const KNOWN: { rule: string; route: string; selector: string; todo: string }[] = [
-  { rule: "aria-hidden-focus", route: "", selector: "data-base-ui-focus-guard", todo: "base-ui focus guards are focusable inside aria-hidden/inert wrappers (Menu, Select, DateRangePicker, home page): fix in packages/rax" },
-  { rule: "aria-hidden-focus", route: "/components/confirm-dialog", selector: "", todo: "open ConfirmDialog leaves docs shell (.docs-skip, .rax-shell__bar, .docs-side) focusable under aria-hidden: fix in packages/rax" },
-  { rule: "label-content-name-mismatch", route: "/components/date-range-picker", selector: "", todo: "DateRangePicker control: accessible name lacks visible text: fix in packages/rax" },
-  { rule: "label-content-name-mismatch", route: "/components/file-drop", selector: "", todo: "FileDrop button aria-labelledby lacks visible text: fix in packages/rax" },
-  { rule: "label-content-name-mismatch", route: "/screens/fleet", selector: "", todo: "base-ui control in the fleet screen: accessible name lacks visible text: fix in packages/rax" },
-  { rule: "color-contrast", route: "/components/tag-input", selector: ".rax-tags--off", todo: "disabled TagInput chips under contrast minimum: fix in packages/rax" },
+const KNOWN: { rule: string; route: string; selector: string; why: string }[] = [
+  // Base UI renders its focus guards as tabindex=0 + aria-hidden sentinels on purpose: focus landing on one is redirected into/out of the
+  // floating element. axe flags them as focusable-under-aria-hidden, but they are not reachable content. Inherent to Base UI; do not patch its internals.
+  { rule: "aria-hidden-focus", route: "", selector: "[data-base-ui-focus-guard", why: "Base UI focus guards are intentional focus sentinels" },
+  // WCAG 1.4.3 exempts text in inactive (disabled) user interface components.
+  { rule: "color-contrast", route: "/components/tag-input", selector: ".rax-tags--off", why: "disabled TagInput chips are inactive UI, exempt from 1.4.3" },
 ];
 
 test("routes were discovered", () => expect(routes.length).toBeGreaterThan(10));
