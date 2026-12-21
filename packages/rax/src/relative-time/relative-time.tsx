@@ -2,6 +2,7 @@ import { type ComponentProps, useEffect, useState } from "react";
 import { cx } from "../lib/cx";
 import { useHydrated } from "../lib/use-hydrated";
 import { useLocale } from "../labels";
+import { intl } from "../lib/intl";
 
 export type RelativeTimeProps = {
   date: Date | string | number;
@@ -19,7 +20,7 @@ function relative(ms: number, locale?: string) {
     if (Math.abs(Math.round(n)) < size) break; // rounded, so 59.6 minutes reads "1 hour", not "60 minutes"
     n /= size;
   }
-  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(Math.round(n), unit);
+  return intl(Intl.RelativeTimeFormat, locale, { numeric: "auto" }).format(Math.round(n), unit);
 }
 
 export function RelativeTime({ date, locale: localeProp, now, className, title, ...rest }: RelativeTimeProps) {
@@ -29,7 +30,7 @@ export function RelativeTime({ date, locale: localeProp, now, className, title, 
   const t = d.getTime();
   const hydrated = useHydrated();
   // server and browser differ in time zone (and default locale), so until hydration both show the same UTC stamp
-  const absolute = Number.isNaN(t) ? "" : hydrated ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(d) : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const absolute = Number.isNaN(t) ? "" : hydrated ? intl(Intl.DateTimeFormat, locale, { dateStyle: "medium", timeStyle: "short" }).format(d) : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
   // null on the server and while hydrating, so the first render matches; a timer then switches to relative text
   const [clock, setClock] = useState<number | null>(null);
   useEffect(() => {

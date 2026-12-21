@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Button } from "../button";
 import { cx } from "../lib/cx";
 import { type LabelsOf, useLabels, useLocale } from "../labels";
+import { intl } from "../lib/intl";
 
 export type SelectionBarProps = {
   count: number; onClear: () => void; children?: ReactNode; label?: string; sticky?: boolean; labels?: LabelsOf<"selectionBar">;
@@ -9,7 +10,7 @@ export type SelectionBarProps = {
 
 export function SelectionBar({ count, onClear, children, label, sticky, labels, className, ...rest }: SelectionBarProps) {
   const l = useLabels("selectionBar", labels);
-  const n = new Intl.NumberFormat(useLocale()).format(count);
+  const n = intl(Intl.NumberFormat, useLocale()).format(count);
   if (!count) return null;
   return (
     <div {...rest} className={cx("rax-selection-bar", sticky && "rax-selection-bar--sticky", className)}>

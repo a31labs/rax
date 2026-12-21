@@ -2,6 +2,7 @@ import { Calendar, type PickerBaseProps, PickerShell, useHydrated, usePickerOpen
 import { formatPlainDate, parsePlainDate, todayIn, zonedInstant, zonedParts } from "./plain-date";
 import { TimeInput } from "./time-input";
 import { useExplicitLocale, useLabels } from "../labels";
+import { intl } from "../lib/intl";
 
 export type DateTimePickerProps = {
   /** An instant; shown and picked as wall-clock time in `timeZone`. */
@@ -24,7 +25,7 @@ export function DateTimePicker({ value, onValueChange, timeZone, min, max, name,
   const emit = (date: string, time: string) => { const t = zonedInstant(date, time, timeZone); if (t) onValueChange(t); };
   return (
     <PickerShell {...rest} open={open} onOpenChange={setOpen} focusDay={focusDay} placeholder={rest.placeholder ?? "Pick a date and time"}
-      text={instant && (hydrated || (locale && timeZone) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(instant)
+      text={instant && (hydrated || (locale && timeZone) ? intl(Intl.DateTimeFormat, locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(instant)
         : timeZone ? `${parts!.date} ${parts!.time}` : "")}
       onClear={clearable && !rest.required && instant ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name, value: instant ? instant.toISOString() : "" }]} popupClassName="rax-date__popup--time">

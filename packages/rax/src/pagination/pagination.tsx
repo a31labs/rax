@@ -2,6 +2,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Button } from "../button";
 import { cx } from "../lib/cx";
 import { type LabelsOf, useLabels, useLocale } from "../labels";
+import { intl } from "../lib/intl";
 
 export type PaginationLinkProps = { className: string; children: ReactNode; "aria-label"?: string };
 
@@ -26,7 +27,7 @@ export function Pagination({ page, pageCount, onPageChange, hasMore, totalItems,
   const unknown = pageCount == null;
   const first = page <= 0, last = unknown ? !hasMore : page >= pageCount - 1;
   const ctxLocale = useLocale();
-  const nf = new Intl.NumberFormat(locale ?? ctxLocale);
+  const nf = intl(Intl.NumberFormat, locale ?? ctxLocale);
   const control = (target: number, text: string, off: boolean) => {
     if (renderLink && !off) return renderLink(target, { className: "rax-btn rax-btn--secondary rax-btn--sm", children: text });
     // aria-disabled, not disabled: a button that disables itself under the keyboard would drop focus to the page

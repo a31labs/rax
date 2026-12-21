@@ -6,6 +6,7 @@ import { useHydrated } from "../lib/use-hydrated";
 import { Popover } from "../popover";
 import { formatPlainDate, parsePlainDate, todayIn } from "./plain-date";
 import { useExplicitLocale, useLabels } from "../labels";
+import { intl } from "../lib/intl";
 
 /** Props every picker shares; native button props (ref, id, aria-*, onBlur) go to the trigger, `className` to the wrapper. */
 export type PickerBaseProps = {
@@ -52,11 +53,11 @@ type CalendarProps = { navLabel: string; locale?: string; weekStartsOn?: PickerB
 /** DayPicker with Rax classes, Intl formatting for the locale and min/max as disabled days. */
 export function Calendar({ navLabel, locale, weekStartsOn, today, min, max, ...rest }: CalendarProps) {
   const { lo, hi } = bounds(min, max);
-  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, o);
+  const fmt = (o: Intl.DateTimeFormatOptions) => intl(Intl.DateTimeFormat, locale, o);
   // getWeekInfo() is the standard; some engines ship the older weekInfo getter, others neither (then the library's default)
   const loc = new Intl.Locale(fmt({}).resolvedOptions().locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
   const week = loc.getWeekInfo?.() ?? loc.weekInfo;
-  const rel = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const rel = intl(Intl.RelativeTimeFormat, locale, { numeric: "auto" });
   const cap = (x: string) => x.charAt(0).toLocaleUpperCase(locale) + x.slice(1);
   const disabled: Matcher[] = [lo && { before: lo }, hi && { after: hi }].filter((m) => !!m);
   return (
@@ -151,7 +152,7 @@ export function DatePicker({ value, onValueChange, min, max, name, locale: local
   // re-clicking the selected day keeps it (the library reports undefined); the clear button clears
   return (
     <PickerShell {...rest} open={open} onOpenChange={setOpen} focusDay={focusDay}
-      text={date && (hydrated || locale ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : value)}
+      text={date && (hydrated || locale ? intl(Intl.DateTimeFormat, locale, { dateStyle: "medium" }).format(date) : value)}
       onClear={clearable && !rest.required && date ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name, value: date ? value! : "" }]}>
       {/* eslint-disable-next-line jsx-a11y/no-autofocus -- react-day-picker prop, not DOM autofocus */}

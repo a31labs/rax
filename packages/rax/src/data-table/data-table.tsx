@@ -28,6 +28,7 @@ import { Skeleton } from "../skeleton";
 import { SortableList } from "../sortable-list";
 import { useTableLayout } from "./use-table-layout";
 import { type LabelsOf, useLabels, useLocale } from "../labels";
+import { intl } from "../lib/intl";
 
 export type Column<Row> = {
   id: string; header: string;
@@ -332,7 +333,7 @@ export function DataTable<Row extends RowData>({
   const pageIndex = manual && "page" in manual ? manual.page : table.state.pagination.pageIndex;
   const pageCount = manual ? ("pageCount" in manual ? manual.pageCount : 1) : table.getPageCount();
   const curSize = manual ? pageSize : table.state.pagination.pageSize;
-  const nf = new Intl.NumberFormat(locale);
+  const nf = intl(Intl.NumberFormat, locale);
   const grand = manual ? ("onLoadMore" in manual ? undefined : manual.total) : visible.length;
   const rangeText = grand != null && pageRows.length > 0 && (pageCount > 1 || pageSizeOptions)
     ? t.range(nf.format(pageIndex * curSize + 1), nf.format(pageIndex * curSize + pageRows.length), nf.format(grand)) : undefined;

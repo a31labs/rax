@@ -3,6 +3,7 @@ import type { DateRange } from "react-day-picker";
 import { bounds, Calendar, type PickerBaseProps, PickerShell, useHydrated, usePickerOpen } from "./date-picker";
 import { addDays, formatPlainDate, parsePlainDate, todayIn } from "./plain-date";
 import { useExplicitLocale, useLabels } from "../labels";
+import { intl } from "../lib/intl";
 
 export type PlainRange = { from: string; to: string };
 export type Preset = { label: string; range: (today: string) => PlainRange };
@@ -51,7 +52,7 @@ export function DateRangePicker({ value, onValueChange, presets = DEFAULT_PRESET
   };
   return (
     <PickerShell {...rest} open={open} onOpenChange={onOpenChange} focusDay={focusDay}
-      text={valid && (hydrated || locale ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).formatRange(valid.from, valid.to) : `${value!.from} – ${value!.to}`)}
+      text={valid && (hydrated || locale ? intl(Intl.DateTimeFormat, locale, { dateStyle: "medium" }).formatRange(valid.from, valid.to) : `${value!.from} – ${value!.to}`)}
       placeholder={rest.placeholder ?? "Pick a range"}
       onClear={clearable && !rest.required && valid ? () => onValueChange(null) : undefined} labels={l}
       fields={[{ name: name && `${name}_from`, value: valid ? value!.from : "" }, { name: name && `${name}_to`, value: valid ? value!.to : "" }]}

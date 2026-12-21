@@ -1,4 +1,5 @@
 import { TZDate } from "react-day-picker";
+import { intl } from "../lib/intl";
 
 // A plain date is a "YYYY-MM-DD" string: no time, no zone. The calendar works with Date objects,
 // so a plain date maps to local midnight of that day and back through the local getters, never toISOString.
@@ -28,11 +29,11 @@ export function addDays(s: string, n: number): string {
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const isTime = (s: string | null | undefined): s is string => HHMM.test(s ?? "");
 
-const zoneOf = (timeZone?: string) => timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
+const zoneOf = (timeZone?: string) => timeZone ?? intl(Intl.DateTimeFormat).resolvedOptions().timeZone;
 
 /** The wall-clock date and time of an instant in a zone (default: the viewer's). */
 export function zonedParts(instant: Date, timeZone?: string): { date: string; time: string } {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = intl(Intl.DateTimeFormat, "en-US", {
     timeZone: zoneOf(timeZone), year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(instant);
   const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
