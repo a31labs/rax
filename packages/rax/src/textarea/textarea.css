@@ -1,6 +1,6 @@
 @layer rax {
   .rax-textarea {
-    width: 100%; min-height: 96px; padding: 8px 10px; resize: vertical; font: inherit; font-size: var(--rax-fs); color: var(--rax-ink);
+    width: 100%; min-height: 96px; padding: 8px 10px; resize: vertical; font: inherit; font-size: var(--rax-fs-input, var(--rax-fs)); color: var(--rax-ink);
     background: var(--rax-surface); border: 1px solid var(--rax-edge); border-radius: var(--rax-r-ctl);
     transition: border-color 100ms ease, background-color 100ms ease;
   }

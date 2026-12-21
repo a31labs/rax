@@ -209,6 +209,7 @@
       --rax-px-ctl: 16px;
       --rax-row-h: 48px;
       --rax-cell-px: 16px;
+      --rax-fs-input: 16px; /* iOS zooms into text fields below 16px on focus */
     }
   }
 

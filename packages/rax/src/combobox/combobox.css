@@ -12,7 +12,7 @@
   .rax-combobox__chips { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; padding: 4px 0; }
   .rax-combobox__input {
     flex: 1; min-width: 64px; height: calc(var(--rax-h-ctl) - 2px); padding: 0; border: 0; background: none; outline: none;
-    font: inherit; font-size: var(--rax-fs); color: var(--rax-ink);
+    font: inherit; font-size: var(--rax-fs-input, var(--rax-fs)); color: var(--rax-ink);
   }
   .rax-combobox__chips .rax-combobox__input { height: 26px; padding-left: 4px; }
   .rax-combobox__input::placeholder { color: var(--rax-ink-3); }

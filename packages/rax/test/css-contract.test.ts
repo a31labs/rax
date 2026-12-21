@@ -90,6 +90,30 @@ test("coarse-pointer sizes win the cascade over every density selector", () => {
     expect(body, k).toMatch(new RegExp(`--rax-${k}:\\s*${v};`));
 });
 
+// iOS zooms into a text field below 16px on focus: on touch screens every text field takes --rax-fs-input (16px)
+const TEXT_FIELD = /\.rax-(input|textarea|combobox__input|tags__input)\b/;
+test("text fields use --rax-fs-input, which coarse pointers set to 16px", () => {
+  const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
+  const coarse = tokens.slice(tokens.indexOf("@media (pointer: coarse)"));
+  expect(coarse.split("{")[2]!.split("}")[0]).toMatch(/--rax-fs-input:\s*16px;/);
+  let fields = 0;
+  for (const f of cssFilesExcept(["tokens.css"]))
+    for (const [, sel, body] of strip(read(f)).matchAll(/([^{}]+)\{([^{}]*)\}/g))
+      if (TEXT_FIELD.test(sel!) && /font-size:/.test(body!)) {
+        fields++;
+        expect(body, `${f}: ${sel!.trim()}`).toMatch(/font-size:\s*var\(--rax-fs-input,/);
+      }
+  expect(fields).toBeGreaterThanOrEqual(6);
+});
+
+// a 64px minimum per tab made the bar scroll sideways on a 360px phone with six or more items
+test("phone tab bar tabs share its width", () => {
+  const css = strip(read("rail-shell/rail-shell.css"));
+  const phone = css.slice(css.indexOf("@media (max-width: 639px)"));
+  expect(phone).toMatch(/\.rax-rail__list\s*\{\s*display:\s*contents;/);
+  expect(phone).toMatch(/\.rax-rail__link\s*\{[^}]*min-width:\s*0;/);
+});
+
 test("prefers-contrast: more wins over every mode scope", () => {
   const css = strip(readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8"));
   const at = css.indexOf("@media (prefers-contrast: more)");
