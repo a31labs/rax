@@ -1,5 +1,12 @@
 # @a31labs/rax
 
+## 0.17.1
+
+### Patch Changes
+
+- afb2c8a: Intl formatters are shared instead of created on every render: RelativeTime, DataTable, Pagination, SelectionBar, BarList and the date pickers format the same output, but a table of 1,000 RelativeTime cells re-renders about 50x faster in formatting.
+- 82562ca: Touch screens: text fields (Input, Textarea, Combobox, TagInput, OTPInput and the inputs built on them) use 16px text on coarse pointers, so iOS no longer zooms in on focus; new token `--rax-fs-input`. RailShell: below 640px the bottom tab bar's tabs share its width instead of taking 64px each, so six or seven fit a 360px screen without scrolling sideways.
+
 ## 0.17.0
 
 ### Minor Changes
