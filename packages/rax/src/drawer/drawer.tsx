@@ -29,7 +29,8 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
               </div>
               <D.Close render={<IconButton variant="ghost" label={l.close} icon={<X aria-hidden />} />} />
             </div>
-            <div className="rax-drawer__body">{children}</div>
+            {/* Content: a mouse in the body clicks and selects instead of starting a swipe, which swallowed clicks on radio tiles */}
+            <D.Content className="rax-drawer__body">{children}</D.Content>
             {footer && <div className="rax-drawer__foot">{footer}</div>}
           </D.Popup>
         </D.Viewport>

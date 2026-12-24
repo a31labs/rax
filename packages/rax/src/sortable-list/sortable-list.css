@@ -1,5 +1,5 @@
 @layer rax {
-  .rax-sortable { list-style: none; margin: 0; padding: 0; display: grid; }
+  .rax-sortable { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
   .rax-sortable__item {
     position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--rax-row-h); padding: 4px 12px 4px 4px; box-sizing: border-box;
     border-bottom: 1px solid var(--rax-line); transition: opacity 100ms ease;

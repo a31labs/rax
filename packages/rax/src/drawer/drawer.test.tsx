@@ -23,6 +23,11 @@ test("labelled dialog with description, body and footer; ref and className on th
   expect(screen.getByRole("button", { name: "Save" }).closest(".rax-drawer__foot")).not.toBeNull();
 });
 
+test("the body is drawer content, so a mouse press there does not start a swipe", () => {
+  render(<Drawer open onOpenChange={() => {}} title="Menu">links</Drawer>);
+  expect(screen.getByText("links")).toHaveAttribute("data-drawer-content");
+});
+
 test("closed drawer renders nothing", () => {
   render(<Drawer open={false} onOpenChange={() => {}} title="Menu">links</Drawer>);
   expect(screen.queryByRole("dialog")).toBeNull();

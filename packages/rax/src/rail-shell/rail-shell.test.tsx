@@ -88,3 +88,14 @@ test("the subnav row below 1024px keeps no gap for its hidden footer", () => {
   expect(row).toContain(".rax-subnav__end { display: none; }");
   expect(row).toContain(".rax-subnav__group:has(+ .rax-subnav__end) { margin-bottom: 0; }");
 });
+
+test("on phones, what sticks to the bottom sits above the tab bar", () => {
+  const css = readFileSync("src/rail-shell/rail-shell.css", "utf8");
+  expect(css.slice(css.indexOf("@media (max-width: 639px)"))).toContain("--rax-shell-bottom: calc(58px + env(safe-area-inset-bottom));");
+  expect(readFileSync("src/selection-bar/selection-bar.css", "utf8")).toContain("bottom: var(--rax-shell-bottom, 0px);");
+});
+
+test("wide content scrolls inside its component instead of widening the page", () => {
+  expect(readFileSync("src/data-table/data-table.css", "utf8")).toMatch(/\.rax-table-scroll \{ position: relative;/);
+  expect(readFileSync("src/sortable-list/sortable-list.css", "utf8")).toContain("grid-template-columns: minmax(0, 1fr);");
+});

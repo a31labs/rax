@@ -1,7 +1,8 @@
 @layer rax {
   /* shrink inside grid/flex parents so the table scrolls, not the page */
   .rax-data-table { min-width: 0; }
-  .rax-table-scroll { overflow-x: auto; container-type: inline-size; }
+  /* relative: contains the visually hidden actions header, which otherwise widens the page */
+  .rax-table-scroll { position: relative; overflow-x: auto; container-type: inline-size; }
   .rax-data-table__toolbar { padding: 12px var(--rax-cell-px); border-bottom: 1px solid var(--rax-line); }
   .rax-table { width: 100%; border-collapse: collapse; font-size: var(--rax-fs); color: var(--rax-ink); }
   .rax-table th, .rax-table td { height: var(--rax-row-h); padding: 0 var(--rax-cell-px); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rax-line); }
@@ -19,6 +20,11 @@
   .rax-table td.rax-col-check { cursor: default; user-select: none; }
   .rax-table .rax-col-actions { width: 1%; text-align: right; cursor: default; }
   .rax-table .rax-col-actions > * { vertical-align: middle; }
+  /* row actions stay in view while a wide table scrolls sideways; on phones they would cover the row */
+  @media (min-width: 640px) {
+    .rax-table .rax-col-actions { position: sticky; right: 0; background: var(--rax-surface); }
+    .rax-table :is(th.rax-col-actions, tbody tr:hover > .rax-col-actions) { background: var(--rax-surface-2); }
+  }
   .rax-th-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rax-table tbody tr[data-disabled]:not([data-disabled="false"]) > td:not(.rax-col-check, .rax-col-actions) { opacity: 0.55; }
   .rax-table tbody { transition: opacity 100ms ease; }
