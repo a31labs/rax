@@ -27,6 +27,8 @@ test("a page that throws shows a reload message instead of a blank app", () => {
 test("the footer links the imprint and privacy notice", () => {
   history.replaceState(null, "", "/");
   render(<App />);
+  expect(screen.getByRole("link", { name: "GitHub" }).getAttribute("href")).toBe("https://github.com/a31labs/rax");
+  expect(screen.getByRole("link", { name: "a31 Labs" }).getAttribute("href")).toBe("https://a31.at/");
   expect(screen.getByRole("link", { name: "Imprint" }).getAttribute("href")).toBe("https://a31.at/imprint/");
   expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("https://a31.at/privacy/");
 });

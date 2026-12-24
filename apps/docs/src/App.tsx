@@ -3,6 +3,7 @@ import { ScreenFrame } from "./ScreenFrame";
 import { VERSION } from "./version";
 
 const NPM = "https://www.npmjs.com/package/@a31labs/rax";
+const REPO = "https://github.com/a31labs/rax";
 import { Badge } from "@a31labs/rax/badge";
 import { Button } from "@a31labs/rax/button";
 import { IconButton } from "@a31labs/rax/icon-button";
@@ -105,7 +106,8 @@ export function App({ route: initial }: { route?: Route }) {
           </PageBoundary>
         </div>
         <footer className="docs-foot">
-          <span>Rax {VERSION} is MIT licensed.</span>
+          <span>Rax {VERSION} is MIT licensed. Made by <a href="https://a31.at/">a31 Labs</a>.</span>
+          <a href={REPO}>GitHub</a>
           <a href="https://a31.at/imprint/">Imprint</a>
           <a href="https://a31.at/privacy/">Privacy</a>
         </footer>
