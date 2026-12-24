@@ -1,5 +1,11 @@
 # @a31labs/rax
 
+## 0.17.2
+
+### Patch Changes
+
+- f21da7c: RailShell: below 1024px the subnav row no longer has 16px of empty space under its links, left for the footer that is hidden there.
+
 ## 0.17.1
 
 ### Patch Changes
