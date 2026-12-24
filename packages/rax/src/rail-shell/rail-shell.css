@@ -96,6 +96,7 @@
     .rax-subnav { position: static; height: auto; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--rax-line); overflow-x: auto; scrollbar-width: none; }
     .rax-subnav { flex-direction: row; gap: 4px; }
     .rax-subnav__end { display: none; }
+    .rax-subnav__group:has(+ .rax-subnav__end) { margin-bottom: 0; }
     .rax-subnav__title, .rax-subnav__group-label { display: none; }
     .rax-subnav__group + .rax-subnav__group { margin-top: 0; }
     .rax-subnav__list { display: flex; gap: 4px; }

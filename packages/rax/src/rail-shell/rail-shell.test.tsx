@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
@@ -79,4 +80,11 @@ test("native props and ref", () => {
   render(<RailShell ref={ref} data-x="1" className="extra" brand="A" rail={rail}>B</RailShell>);
   expect(ref.current).toHaveAttribute("data-x", "1");
   expect(ref.current).toHaveClass("rax-rail-shell", "extra");
+});
+
+test("the subnav row below 1024px keeps no gap for its hidden footer", () => {
+  const css = readFileSync("src/rail-shell/rail-shell.css", "utf8");
+  const row = css.slice(css.indexOf("@media (max-width: 1023px)"), css.indexOf("@media (max-width: 639px)"));
+  expect(row).toContain(".rax-subnav__end { display: none; }");
+  expect(row).toContain(".rax-subnav__group:has(+ .rax-subnav__end) { margin-bottom: 0; }");
 });
