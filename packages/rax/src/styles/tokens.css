@@ -28,6 +28,9 @@
     --rax-px-ctl: 16px;
     --rax-row-h: 48px;
     --rax-cell-px: 16px;
+    --rax-pad-x: 20px; /* side padding of panels, stats, table footers */
+    --rax-pad-y: 16px;
+    --rax-gap: 16px; /* between separate stats */
 
     /* shape */
     --rax-r-ctl: 6px;
@@ -190,6 +193,18 @@
     --rax-px-ctl: 16px;
     --rax-row-h: 48px;
     --rax-cell-px: 16px;
+    --rax-pad-x: 20px;
+    --rax-pad-y: 16px;
+    --rax-gap: 16px;
+  }
+
+  /* phones: tighter spacing; compact, below, is tighter still */
+  @media (max-width: 639.98px) {
+    :root, [data-density="default"], :root[data-density="default"] {
+      --rax-pad-x: 14px;
+      --rax-pad-y: 12px;
+      --rax-gap: 8px;
+    }
   }
 
   :root[data-density="compact"], [data-density="compact"] {
@@ -198,6 +213,9 @@
     --rax-px-ctl: 12px;
     --rax-row-h: 34px;
     --rax-cell-px: 12px;
+    --rax-pad-x: 12px;
+    --rax-pad-y: 8px;
+    --rax-gap: 8px;
   }
 
   /* coarse pointers win over every density: this block must stay after the density blocks */

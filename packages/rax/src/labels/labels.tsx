@@ -33,7 +33,7 @@ export const defaultLabels = {
     tooLarge: (name: string, size: string) => `${name} is larger than ${size}.`,
   },
   field: { optional: "Optional" },
-  filterBar: { search: "Search" },
+  filterBar: { search: "Search", filters: "Filters", active: (count: string) => `Filters, ${count} active` },
   pagination: {
     label: "Pagination", previous: "Previous", next: "Next",
     pageOf: (page: string, total: string) => `Page ${page} of ${total}`,

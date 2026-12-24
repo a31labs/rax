@@ -1,8 +1,10 @@
 @layer rax {
   .rax-panel { background: var(--rax-surface); border: 1px solid var(--rax-line); border-radius: var(--rax-r-panel); overflow: clip; }
-  .rax-panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; background: var(--rax-surface-2); border-bottom: 1px solid var(--rax-line); }
+  .rax-panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: var(--rax-pad-y) var(--rax-pad-x); background: var(--rax-surface-2); border-bottom: 1px solid var(--rax-line); }
   /* basis 16rem: below heading + actions the actions move under the heading instead of squeezing it */
   .rax-panel__heading { flex: 1 1 16rem; min-width: 0; }
+  /* phones: a short title keeps a single action beside it */
+  @media (max-width: 639.98px) { .rax-panel__heading { flex-basis: 10rem; } }
   .rax-panel__title-row { display: flex; align-items: center; gap: 10px; }
   /* the description lines up with the title text, not the icon: icon 20px + gap 10px */
   .rax-panel__heading--icon .rax-panel__desc { padding-left: 30px; }
@@ -19,9 +21,9 @@
   .rax-panel__title { margin: 0; overflow-wrap: anywhere; font-size: var(--rax-fs-h); font-weight: 700; }
   .rax-panel__desc { margin: 0; font-size: var(--rax-fs); color: var(--rax-ink-2); }
   .rax-panel__actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .rax-panel__body { padding: 20px; }
+  .rax-panel__body { padding: var(--rax-pad-x); }
   .rax-panel__body--flush { padding: 0; }
-  .rax-panel__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 20px; background: var(--rax-surface-2); border-top: 1px solid var(--rax-line); }
+  .rax-panel__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; padding: var(--rax-pad-y) var(--rax-pad-x); background: var(--rax-surface-2); border-top: 1px solid var(--rax-line); }
   .rax-panel__foot[hidden] { display: none; }
   /* `disabled` wraps content in a fieldset that adds no box */
   .rax-panel__fieldset { display: contents; }

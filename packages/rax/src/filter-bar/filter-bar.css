@@ -1,7 +1,16 @@
 @layer rax {
   .rax-filter-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .rax-filter-bar__search { flex: 1 1 220px; max-width: 320px; }
-  @media (max-width: 640px) {
+  .rax-filter-bar > .rax-filter-bar__toggle { display: none; } /* beats .rax-indicator */
+  .rax-filter-bar__filters { display: contents; }
+  /* phones: search and the Filters button in one row, the filters below once opened; active FilterChips always show */
+  @media (max-width: 639.98px) {
     .rax-filter-bar__search { flex-basis: 100%; max-width: none; }
+    .rax-filter-bar:has(> .rax-filter-bar__filters > :not(.rax-chips--filters)) {
+      > .rax-filter-bar__search { flex: 1 1 calc(100% - var(--rax-h-ctl) - 12px); }
+      > .rax-filter-bar__toggle { display: inline-flex; flex: none; }
+    }
+    /* important: the app's own display utilities on a filter (Tailwind's `flex`) would win otherwise */
+    .rax-filter-bar__filters:not(.rax-filter-bar__filters--open) > :not(.rax-chips--filters) { display: none !important; }
   }
 }

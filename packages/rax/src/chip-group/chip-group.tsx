@@ -53,7 +53,7 @@ export function FilterChips<T extends string>({ items, onRemove, label = "Active
   }, [items]);
   if (!items.length) return null;
   return (
-    <div {...rest} role="group" aria-label={label} className={cx("rax-chips", className)}>
+    <div {...rest} role="group" aria-label={label} className={cx("rax-chips rax-chips--filters", className)}>
       {items.map((i, index) => (
         <span key={i.value} {...i.attrs} className="rax-chip rax-chip--filter">
           {i.label}

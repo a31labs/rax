@@ -49,3 +49,19 @@ test("DataTable: sortable header toggles aria-sort", async ({ page }) => {
   await btn.click();
   await expect(th).toHaveAttribute("aria-sort", "descending");
 });
+
+test("FilterBar collapses its filters behind a button on phones only", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/components/filter-bar");
+  const bar = page.locator(".rax-filter-bar").first();
+  const toggle = bar.getByRole("button", { name: "Filters" });
+  const region = bar.getByRole("combobox", { name: "Region" });
+  await expect(region).toBeVisible();
+  await expect(toggle).toBeHidden();
+  // an app's own display class on a filter must not keep it open
+  await region.evaluate((el) => { for (let e: HTMLElement | null = el as HTMLElement; e && !e.classList.contains("rax-filter-bar__filters"); e = e.parentElement) e.style.display = "flex"; });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(region).toBeHidden();
+  await toggle.click();
+  await expect(region).toBeVisible();
+});

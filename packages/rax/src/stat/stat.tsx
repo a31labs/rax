@@ -19,8 +19,8 @@ export type StatProps = {
   iconTone?: "accent" | "accent-2" | "ok" | "warn" | "danger" | "info" | "neutral";
   /** Colours the value when the figure needs attention (pair it with a word or icon: colour alone is no signal). */
   tone?: "danger" | "warn" | "ok";
-  /** `lg`: a larger value for the few figures a page leads with. */
-  size?: "default" | "lg";
+  /** `lg`: a larger value for the few figures a page leads with. `sm`: tight, for three figures side by side on a phone. */
+  size?: "default" | "sm" | "lg";
   /** The whole stat links to the rows it counts (stretched link on the value). */
   href?: string;
   renderLink?: (p: StatLinkProps) => ReactNode;
@@ -33,7 +33,7 @@ export function Stat({ label, value, hint, icon, iconTone = "accent", tone, size
   const name = typeof value === "string" || typeof value === "number" ? `${label}: ${value}` : undefined;
   const shown = href != null ? renderLink({ href, className: "rax-stat__link", "aria-label": name, children: value }) : ownText(value);
   return (
-    <div {...rest} className={cx("rax-stat", icon != null && "rax-stat--icon", href != null && "rax-stat--linked", size === "lg" && "rax-stat--lg", tone && `rax-stat--${tone}`, className)}>
+    <div {...rest} className={cx("rax-stat", icon != null && "rax-stat--icon", href != null && "rax-stat--linked", size !== "default" && `rax-stat--${size}`, tone && `rax-stat--${tone}`, className)}>
       <div className="rax-stat__label">{label}</div>
       {icon != null && <span className={cx("rax-stat__icon", `rax-stat__icon--${iconTone}`)} aria-hidden>{icon}</span>}
       <div className="rax-stat__value">{shown}{hint != null && <span className="rax-stat__hint">{hint}</span>}</div>

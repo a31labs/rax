@@ -146,3 +146,14 @@ test("every var(--rax-*) without a fallback is defined", () => {
   expect(files.length).toBeGreaterThan(100);
   expect(undefinedVars(files)).toEqual([]);
 });
+
+test("padding follows the density, and compact stays tighter than phones", () => {
+  const css = strip(read("tokens.css"));
+  const phone = css.indexOf("@media (max-width: 639.98px)"), compact = css.indexOf(':root[data-density="compact"]');
+  expect(phone).toBeGreaterThan(0);
+  expect(compact).toBeGreaterThan(phone);
+  const px = (from: number) => Number(css.slice(from).match(/--rax-pad-x:\s*(\d+)px/)![1]);
+  expect(px(compact)).toBeLessThan(px(phone));
+  expect(px(phone)).toBeLessThan(px(0));
+  for (const f of ["panel/panel.css", "stat/stat.css", "data-table/data-table.css"]) expect(read(f), f).toContain("var(--rax-pad-x)");
+});

@@ -67,7 +67,7 @@ Set `data-mode="light"` or `data-mode="dark"` on `<html>` (or on any element, to
 
 ### Density
 
-`data-density="default"` or `data-density="compact"` on any element. Compact shrinks controls and table rows. An explicit `data-density="default"` on a descendant overrides a compact ancestor. On coarse pointers (touch) the coarse sizes win over every density, so compact tables are larger on touch devices.
+`data-density="default"` or `data-density="compact"` on any element. Compact shrinks controls, table rows and the padding of pages (RailShell), panels and stats. An explicit `data-density="default"` on a descendant overrides a compact ancestor. On coarse pointers (touch) the coarse control and row sizes win over every density, so compact tables are larger on touch devices; the padding still follows the density.
 
 ## Foundations
 
@@ -102,11 +102,14 @@ All custom properties are prefixed `--rax-`; all classes `rax-`. No colour or fo
 | `--rax-px-ctl` (control side padding) | 16px | 12px | 16px |
 | `--rax-row-h` (table row) | 48px | 34px | 48px |
 | `--rax-cell-px` (table cell side padding) | 16px | 12px | 16px |
+| `--rax-pad-x` (side padding of panels, stats, table footers) | 20px, phones 14px | 12px | as density |
+| `--rax-pad-y` (head and footer padding) | 16px, phones 12px | 8px | as density |
+| `--rax-gap` (between separate stats) | 16px, phones 8px | 8px | as density |
 | `--rax-fs-input` (text field font size) | unset: `--rax-fs`, mono `--rax-fs-sm` | unset | 16px |
 
 On coarse pointers every text field (Input, Textarea, Combobox, TagInput and the inputs built on them) is 16px, because iOS zooms into a field below 16px on focus. A custom text field takes `font-size: var(--rax-fs-input, var(--rax-fs))`.
 
-- Panel: head padding 16px 20px, body 20px, footer 16px 20px with a 12px gap.
+- Panel: head and footer padding `--rax-pad-y` `--rax-pad-x`, body `--rax-pad-x`, footer gap 12px.
 - Field: 8px between label, control and hint. Forms: 20px between fields, one column.
 - Key-value lists: 12px row gap, 24px column gap. Page: 24px between sections.
 - Spacing follows a 4px scale; control internals may use 2px steps.
@@ -329,7 +332,7 @@ Props: `title`, `description`, `actions`, `footer`, `flush`, `icon` (a lucide ic
 `collapsible` (needs `title`) turns the title into a toggle button (`aria-expanded`, `aria-controls` the body, described by `description`) whose hit area and inset focus ring cover the whole head; hover surface-3. A 20px ink-2 chevron at the right end of the head rotates 180° when open (static under reduced motion). Closed by default (`defaultOpen`, or controlled with `open` and `onOpenChange`). While closed, body and footer are `hidden` but stay mounted (form state survives) and `actions` are not rendered; while open, `actions` sit outside the toggle, before the chevron. `disabled` puts body, actions and footer in a disabled fieldset, for read-only users: Rax controls inside follow it, and the toggle keeps working so the content stays viewable.
 
 #### Stat and StatGrid, `@a31labs/rax/stat`
-`Stat` takes `label`, `value`, `hint` (a short note beside the value in ink-2) and `icon` with `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `info` | `neutral`): a 36px tile in the tone's soft fill, top right, and the label turns into a 600 title. `StatGrid` lays cells in a panel divided by `line`; with `separate` each stat is its own card with a 16px gap. Label 14px ink-2, value 24px 700 tabular. `href` (with `renderLink` or the LinkProvider) makes the whole stat a link to the rows it counts: the value is the link, named "<label>: <value>", stretched over the stat; hover tints the cell surface-2 (a separate card darkens its border instead), never an underline, keyboard focus outlines the stat. Link an overview figure this way rather than putting a link on the number. `tone` (`danger` | `warn` | `ok`) colours the value in the status ink for a figure that needs attention; pair it with a word or icon, colour alone is no signal. `size="lg"` sets the value at 30px for the few figures a page leads with.
+`Stat` takes `label`, `value`, `hint` (a short note beside the value in ink-2) and `icon` with `iconTone` (`accent` default | `accent-2` | `ok` | `warn` | `danger` | `info` | `neutral`): a 36px tile in the tone's soft fill, top right, and the label turns into a 600 title. `StatGrid` lays cells in a panel divided by `line`; with `separate` each stat is its own card with a `--rax-gap` gap, two per row on phones. `size`: `lg` for the few figures a page leads with, `sm` for three side by side on a phone. Label 14px ink-2, value 24px 700 tabular. `href` (with `renderLink` or the LinkProvider) makes the whole stat a link to the rows it counts: the value is the link, named "<label>: <value>", stretched over the stat; hover tints the cell surface-2 (a separate card darkens its border instead), never an underline, keyboard focus outlines the stat. Link an overview figure this way rather than putting a link on the number. `tone` (`danger` | `warn` | `ok`) colours the value in the status ink for a figure that needs attention; pair it with a word or icon, colour alone is no signal. `size="lg"` sets the value at 30px for the few figures a page leads with.
 
 #### KeyValueList, `@a31labs/rax/key-value-list`
 Prop `items` (`{ key, value, mono }`). Keys in ink-2, values in ink; `mono` for code values.
@@ -338,7 +341,7 @@ Prop `items` (`{ key, value, mono }`). Keys in ink-2, values in ink; `mono` for 
 Props: `title`, `description` (text or inline content such as `<code>`), `action`. Title 700, one sentence in ink-2, optional primary action.
 
 #### FilterBar, `@a31labs/rax/filter-bar`
-Props: `query`, `onQueryChange`, `placeholder`, `searchLabel` (the input's accessible name, default `placeholder`), `loading` (SearchInput's spinner), `inputRef` (the search input), children (selects, a SegmentedControl). One row above a table, wrapping on small screens.
+Props: `query`, `onQueryChange`, `placeholder`, `searchLabel` (the input's accessible name, default `placeholder`), `loading` (SearchInput's spinner), `inputRef` (the search input), `active` (how many filters among the children are set), children (selects, a SegmentedControl). One row above a table. On phones only the search shows, with a Filters button (a count from `active`) that opens the children below it; FilterChips among the children always stay visible, so do not count them in `active`.
 
 #### Pagination, `@a31labs/rax/pagination`
 Props: `page` (0-based, like DataTable's `manual.page`; the label shows "Page 1 of 3" for page 0), `pageCount`, `onPageChange` (called with the 0-based target page). At the first and last page Previous and Next are `aria-disabled`, not `disabled`, so they keep keyboard focus. Used by DataTable's footer; usable on its own.
