@@ -1,5 +1,14 @@
 # @a31labs/rax
 
+## 0.17.3
+
+### Patch Changes
+
+- f42754a: RailShell sets `--rax-shell-bottom` to the height of its tab bar on phones; a sticky SelectionBar uses it and is no longer hidden behind the bar.
+- f42754a: Drawer: clicks with the mouse reach every control in the body. Radio tiles (TileGroup) ignored them, because the press started a swipe.
+- f42754a: SortableList: a row with long content shrinks instead of making the list wider than its container.
+- f42754a: DataTable: a table with row actions no longer makes the whole page wider than the screen, and from 640px the actions stay in view while the table scrolls sideways.
+
 ## 0.17.2
 
 ### Patch Changes
