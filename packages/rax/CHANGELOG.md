@@ -1,5 +1,12 @@
 # @a31labs/rax
 
+## 0.18.0
+
+### Minor Changes
+
+- f5fd793: Compact density and phones also narrow the padding of panels, stats, table footers and the RailShell page (`--rax-pad-x`, `--rax-pad-y`, `--rax-gap`). Separate stats sit two per row on phones, and Stat has `size="sm"`.
+- f5fd793: FilterBar: on phones only the search shows, with a Filters button that opens the other filters; `active` puts a count on it. Active FilterChips stay visible.
+
 ## 0.17.3
 
 ### Patch Changes
