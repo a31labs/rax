@@ -1,5 +1,11 @@
 # @a31labs/rax
 
+## 0.18.1
+
+### Patch Changes
+
+- 6c26836: SegmentedControl: hover no longer covers the selected item's fill. On touch screens, where hover stays after a tap, the item just selected looked barely selected.
+
 ## 0.18.0
 
 ### Minor Changes
