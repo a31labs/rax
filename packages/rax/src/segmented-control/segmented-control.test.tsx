@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
@@ -28,4 +29,17 @@ test("SegmentedControl items take disabled and a title tooltip", async () => {
   expect(dark).toHaveAttribute("title", "Needs a plan");
   await userEvent.click(dark);
   expect(onValueChange).not.toHaveBeenCalled();
+});
+
+// A touch screen keeps :hover on the item just tapped, so a hover fill would cover the pressed one.
+test("SegmentedControl: hover does not restyle the pressed item", () => {
+  const cssFile = "./segmented-control.css"; // a variable, so Vite does not rewrite the URL
+  const css = readFileSync(new URL(cssFile, import.meta.url), "utf8");
+  const hover = /(\.rax-seg__item:is\(:hover[^{]*)\{/.exec(css)![1]!.replace(":hover, ", "").trim();
+  const item = document.createElement("button");
+  item.className = "rax-seg__item";
+  item.dataset.state = "hover";
+  expect(item.matches(hover)).toBe(true);
+  item.dataset.pressed = "";
+  expect(item.matches(hover)).toBe(false);
 });
