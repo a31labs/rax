@@ -8,7 +8,7 @@ ARG DOCS_SITE_URL=https://rax.a31.at
 ARG DOCS_BASE=/
 RUN DOCS_SITE_URL=$DOCS_SITE_URL DOCS_BASE=$DOCS_BASE pnpm --filter docs build
 
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 COPY apps/docs/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/apps/docs/dist /usr/share/nginx/html
 EXPOSE 80
